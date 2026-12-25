@@ -213,7 +213,7 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
 
 	// The Snap to Grid and Show Grid menu items are toggles.
 	BOOL menuItemIsOn = action==@selector(toggleGridConstraining:) ? [_grid isConstraining] : [_grid isAlwaysShown];
-	[menuItem setState:(menuItemIsOn ? NSOnState : NSOffState)];
+	[menuItem setState:(menuItemIsOn ? NSControlStateValueOn : NSControlStateValueOff)];
 
     } else {
 	enabled = [super validateMenuItem:menuItem];
