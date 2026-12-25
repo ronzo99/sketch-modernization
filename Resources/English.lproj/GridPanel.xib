@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
+        <deployment identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -11,35 +12,35 @@
             </connections>
         </customObject>
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
-        <customObject id="-3" userLabel="Application"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <window title="Grid" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="5" userLabel="Panel" customClass="NSPanel">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" utility="YES" nonactivatingPanel="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" topStrut="YES"/>
-            <rect key="contentRect" x="540" y="512" width="306" height="168"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1280" height="1002"/>
+            <rect key="contentRect" x="540" y="512" width="306" height="200"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1409"/>
             <view key="contentView" autoresizesSubviews="NO" id="6">
-                <rect key="frame" x="1" y="1" width="306" height="168"/>
+                <rect key="frame" x="0.0" y="0.0" width="306" height="200"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <box autoresizesSubviews="NO" title="Title" titlePosition="noTitle" id="20">
-                        <rect key="frame" x="152" y="90" width="137" height="60"/>
-                        <autoresizingMask key="autoresizingMask"/>
+                    <box title="Title" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="20">
+                        <rect key="frame" x="161" y="102" width="125" height="78"/>
                         <view key="contentView" id="zYW-yR-4b8">
-                            <rect key="frame" x="2" y="2" width="133" height="56"/>
-                            <autoresizingMask key="autoresizingMask"/>
+                            <rect key="frame" x="0.0" y="0.0" width="125" height="78"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <colorWell id="13">
-                                    <rect key="frame" x="64" y="15" width="53" height="30"/>
-                                    <autoresizingMask key="autoresizingMask"/>
+                                <colorWell translatesAutoresizingMaskIntoConstraints="NO" id="13">
+                                    <rect key="frame" x="59" y="24" width="53" height="30"/>
                                     <color key="color" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                     <connections>
                                         <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.canSetColor" id="63"/>
                                         <binding destination="32" name="value" keyPath="mainWindow.windowController.grid.color" id="64"/>
                                     </connections>
                                 </colorWell>
-                                <textField verticalHuggingPriority="750" id="14">
-                                    <rect key="frame" x="13" y="22" width="46" height="16"/>
-                                    <autoresizingMask key="autoresizingMask"/>
+                                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="14">
+                                    <rect key="frame" x="13" y="31" width="41" height="16"/>
+                                    <constraints>
+                                        <constraint firstAttribute="width" constant="37" id="TrK-Tc-BAf"/>
+                                    </constraints>
                                     <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="left" title="Color:" id="76">
                                         <font key="font" metaFont="system"/>
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -50,19 +51,25 @@
                                     </connections>
                                 </textField>
                             </subviews>
+                            <constraints>
+                                <constraint firstAttribute="trailing" secondItem="13" secondAttribute="trailing" constant="13" id="Oc4-7Z-NkW"/>
+                                <constraint firstItem="14" firstAttribute="centerY" secondItem="zYW-yR-4b8" secondAttribute="centerY" id="b6j-0y-y90"/>
+                                <constraint firstItem="14" firstAttribute="leading" secondItem="zYW-yR-4b8" secondAttribute="leading" constant="15" id="iRI-ev-oVf"/>
+                                <constraint firstItem="13" firstAttribute="top" secondItem="zYW-yR-4b8" secondAttribute="top" constant="24" id="nog-Wu-Vtb"/>
+                                <constraint firstItem="14" firstAttribute="centerY" secondItem="13" secondAttribute="centerY" id="v14-fW-ESj"/>
+                                <constraint firstItem="13" firstAttribute="leading" secondItem="14" secondAttribute="trailing" constant="7" id="x5t-GB-Mtx"/>
+                            </constraints>
                         </view>
                         <font key="titleFont" metaFont="system"/>
                     </box>
-                    <box autoresizesSubviews="NO" title="Spacing" id="16">
-                        <rect key="frame" x="17" y="22" width="272" height="64"/>
-                        <autoresizingMask key="autoresizingMask"/>
+                    <box title="Spacing" titlePosition="aboveTop" translatesAutoresizingMaskIntoConstraints="NO" id="16">
+                        <rect key="frame" x="20" y="20" width="266" height="74"/>
                         <view key="contentView" id="fCx-li-zhb">
-                            <rect key="frame" x="2" y="2" width="268" height="44"/>
-                            <autoresizingMask key="autoresizingMask"/>
+                            <rect key="frame" x="0.0" y="0.0" width="266" height="60"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <slider verticalHuggingPriority="750" id="10">
-                                    <rect key="frame" x="14" y="12" width="240" height="16"/>
-                                    <autoresizingMask key="autoresizingMask"/>
+                                <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="10">
+                                    <rect key="frame" x="14" y="22" width="238" height="16"/>
                                     <sliderCell key="cell" continuous="YES" alignment="left" maxValue="72" doubleValue="9" tickMarkPosition="below" numberOfTickMarks="17" sliderType="linear" id="73">
                                         <font key="font" metaFont="system"/>
                                     </sliderCell>
@@ -72,49 +79,73 @@
                                     </connections>
                                 </slider>
                             </subviews>
+                            <constraints>
+                                <constraint firstItem="10" firstAttribute="leading" secondItem="fCx-li-zhb" secondAttribute="leading" constant="14" id="PzB-zC-47b"/>
+                                <constraint firstItem="10" firstAttribute="top" secondItem="fCx-li-zhb" secondAttribute="top" constant="22" id="V9S-jl-mlj"/>
+                                <constraint firstItem="10" firstAttribute="centerX" secondItem="fCx-li-zhb" secondAttribute="centerX" id="hja-B8-Z3a"/>
+                            </constraints>
                         </view>
                         <font key="titleFont" metaFont="system"/>
                     </box>
-                    <box autoresizesSubviews="NO" title="Title" titlePosition="noTitle" id="18">
-                        <rect key="frame" x="17" y="90" width="133" height="60"/>
-                        <autoresizingMask key="autoresizingMask"/>
+                    <box title="Title" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="18">
+                        <rect key="frame" x="20" y="102" width="133" height="78"/>
                         <view key="contentView" id="4NI-fW-uCI">
-                            <rect key="frame" x="2" y="2" width="129" height="56"/>
-                            <autoresizingMask key="autoresizingMask"/>
+                            <rect key="frame" x="0.0" y="0.0" width="133" height="78"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <button imageHugsTitle="YES" id="11">
-                                    <rect key="frame" x="14" y="29" width="86" height="18"/>
-                                    <autoresizingMask key="autoresizingMask"/>
+                                <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="11">
+                                    <rect key="frame" x="14" y="42" width="85" height="16"/>
                                     <buttonCell key="cell" type="check" title="Show Grid" imagePosition="leading" alignment="left" inset="2" id="74">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.usable" id="68"/>
                                         <binding destination="32" name="value" keyPath="mainWindow.windowController.grid.alwaysShown" id="67"/>
+                                        <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.usable" id="68"/>
                                     </connections>
                                 </button>
-                                <button imageHugsTitle="YES" id="12">
-                                    <rect key="frame" x="14" y="9" width="101" height="18"/>
-                                    <autoresizingMask key="autoresizingMask"/>
+                                <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="12">
+                                    <rect key="frame" x="14" y="20" width="98" height="16"/>
                                     <buttonCell key="cell" type="check" title="Snap to Grid" imagePosition="leading" alignment="left" inset="2" id="75">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.usable" id="70"/>
                                         <binding destination="32" name="value" keyPath="mainWindow.windowController.grid.constraining" id="71"/>
+                                        <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.usable" id="70"/>
                                     </connections>
                                 </button>
                             </subviews>
+                            <constraints>
+                                <constraint firstAttribute="bottom" secondItem="12" secondAttribute="bottom" constant="20" symbolic="YES" id="4jy-TQ-zof"/>
+                                <constraint firstAttribute="trailing" secondItem="12" secondAttribute="trailing" constant="21" id="7wR-sf-oYC"/>
+                                <constraint firstItem="11" firstAttribute="leading" secondItem="12" secondAttribute="leading" id="Buj-Ko-zG5"/>
+                                <constraint firstItem="11" firstAttribute="top" secondItem="4NI-fW-uCI" secondAttribute="top" constant="20" symbolic="YES" id="FlX-jm-NVP"/>
+                                <constraint firstItem="12" firstAttribute="top" secondItem="11" secondAttribute="bottom" constant="6" symbolic="YES" id="KSS-zL-L9g"/>
+                                <constraint firstItem="11" firstAttribute="leading" secondItem="4NI-fW-uCI" secondAttribute="leading" constant="14" id="Rtr-5u-RzG"/>
+                                <constraint firstAttribute="trailing" secondItem="11" secondAttribute="trailing" constant="34" id="gRJ-hF-0gc"/>
+                            </constraints>
                         </view>
                         <font key="titleFont" metaFont="system"/>
                     </box>
                 </subviews>
+                <constraints>
+                    <constraint firstAttribute="trailing" secondItem="20" secondAttribute="trailing" constant="20" symbolic="YES" id="1iG-CQ-V9c"/>
+                    <constraint firstAttribute="bottom" secondItem="16" secondAttribute="bottom" constant="20" symbolic="YES" id="2kx-xQ-WfD"/>
+                    <constraint firstItem="18" firstAttribute="bottom" secondItem="20" secondAttribute="bottom" id="4v6-m6-mGM"/>
+                    <constraint firstItem="18" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="20" symbolic="YES" id="DDq-ta-JMh"/>
+                    <constraint firstItem="18" firstAttribute="top" secondItem="20" secondAttribute="top" id="KMr-HG-9Oq"/>
+                    <constraint firstItem="18" firstAttribute="leading" secondItem="16" secondAttribute="leading" id="TZR-Ww-hBf"/>
+                    <constraint firstItem="16" firstAttribute="top" secondItem="18" secondAttribute="bottom" constant="8" symbolic="YES" id="UdA-jd-tNH"/>
+                    <constraint firstItem="20" firstAttribute="leading" secondItem="18" secondAttribute="trailing" constant="8" symbolic="YES" id="jod-kF-ZTz"/>
+                    <constraint firstItem="20" firstAttribute="trailing" secondItem="16" secondAttribute="trailing" id="lEG-13-hXM"/>
+                    <constraint firstItem="18" firstAttribute="top" secondItem="6" secondAttribute="top" constant="20" symbolic="YES" id="lik-R9-hcS"/>
+                </constraints>
             </view>
             <connections>
                 <outlet property="delegate" destination="-2" id="30"/>
             </connections>
+            <point key="canvasLocation" x="-87" y="-335"/>
         </window>
         <customObject id="32" userLabel="Shared App" customClass="NSApplication"/>
     </objects>
