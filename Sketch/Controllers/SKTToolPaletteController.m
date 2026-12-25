@@ -52,7 +52,7 @@
 #import "SKTText.h"
 
 // The tags of the tool buttons in ToolPalette.xib.
-enum {
+typedef NS_ENUM(NSInteger, SKTToolTag) {
 	SKTArrowToolTag = 0,
 	SKTRectToolTag,
 	SKTCircleToolTag,
@@ -60,24 +60,35 @@ enum {
 	SKTTextToolTag,
 };
 
-NSString *SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
+NSNotificationName const SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
+
+
+@interface SKTToolPaletteController ()
+
+// The stack of tool buttons. Each button's tag identifies its tool.
+@property (nonatomic, nullable) IBOutlet NSStackView *toolButtonStack;
+
+// The tag of the selected tool's button.
+@property (nonatomic) SKTToolTag selectedToolTag;
+
+@end
+
 
 @implementation SKTToolPaletteController
 
-+ (id)sharedToolPaletteController {
++ (SKTToolPaletteController *)sharedToolPaletteController {
 	static SKTToolPaletteController *sharedToolPaletteController = nil;
-
-	if (!sharedToolPaletteController) {
-		sharedToolPaletteController = [[SKTToolPaletteController allocWithZone:NULL] init];
-	}
-
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		sharedToolPaletteController = [[SKTToolPaletteController alloc] init];
+	});
 	return sharedToolPaletteController;
 }
 
-- (id)init {
+- (instancetype)init {
 	self = [self initWithWindowNibName:@"ToolPalette"];
 	if (self) {
-		[self setWindowFrameAutosaveName:@"ToolPalette"];
+		self.windowFrameAutosaveName = @"ToolPalette";
 	}
 	return self;
 }
@@ -85,17 +96,17 @@ NSString *SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
 - (void)windowDidLoad {
 	[super windowDidLoad];
 
-	for (NSButton *button in [toolButtonStack arrangedSubviews]) {
-		[button setRefusesFirstResponder:YES];
+	for (NSButton *button in self.toolButtonStack.arrangedSubviews) {
+		button.refusesFirstResponder = YES;
 	}
-	[(NSPanel *)[self window] setBecomesKeyOnlyIfNeeded:YES];
+	((NSPanel *)self.window).becomesKeyOnlyIfNeeded = YES;
 }
 
 // Turns on the button of the tool with the given tag and turns off all the others, which an NSMatrix used to do for us, then tells observers.
-- (void)selectToolWithTag:(NSInteger)tag {
-	_selectedToolTag = tag;
-	for (NSButton *button in [toolButtonStack arrangedSubviews]) {
-		[button setState:([button tag] == tag ? NSControlStateValueOn : NSControlStateValueOff)];
+- (void)selectToolWithTag:(SKTToolTag)tag {
+	self.selectedToolTag = tag;
+	for (NSButton *button in self.toolButtonStack.arrangedSubviews) {
+		button.state = (button.tag == tag) ? NSControlStateValueOn : NSControlStateValueOff;
 	}
 	[[NSNotificationCenter defaultCenter] postNotificationName:SKTSelectedToolDidChangeNotification object:self];
 }
@@ -105,17 +116,19 @@ NSString *SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
 }
 
 - (Class)currentGraphicClass {
-	Class theClass = nil;
-	if (_selectedToolTag == SKTRectToolTag) {
-		theClass = [SKTRectangle class];
-	} else if (_selectedToolTag == SKTCircleToolTag) {
-		theClass = [SKTCircle class];
-	} else if (_selectedToolTag == SKTLineToolTag) {
-		theClass = [SKTLine class];
-	} else if (_selectedToolTag == SKTTextToolTag) {
-		theClass = [SKTText class];
+	switch (self.selectedToolTag) {
+		case SKTRectToolTag:
+			return [SKTRectangle class];
+		case SKTCircleToolTag:
+			return [SKTCircle class];
+		case SKTLineToolTag:
+			return [SKTLine class];
+		case SKTTextToolTag:
+			return [SKTText class];
+		case SKTArrowToolTag:
+			return nil;
 	}
-	return theClass;
+	return nil;
 }
 
 - (void)selectArrowTool {

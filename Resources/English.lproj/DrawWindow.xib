@@ -8,9 +8,9 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="SKTWindowController">
             <connections>
-                <outlet property="_graphicView" destination="22" id="25"/>
-                <outlet property="_graphicsController" destination="23" id="24"/>
-                <outlet property="_zoomingScrollView" destination="11" id="31"/>
+                <outlet property="graphicView" destination="22" id="25"/>
+                <outlet property="graphicsController" destination="23" id="24"/>
+                <outlet property="zoomingScrollView" destination="11" id="31"/>
                 <outlet property="window" destination="5" id="8"/>
             </connections>
         </customObject>

@@ -47,21 +47,16 @@
 
 #import <Cocoa/Cocoa.h>
 
-@class SKTGraphicView, SKTGrid, SKTZoomingScrollView;
+@class SKTGrid;
 
-@interface SKTWindowController : NSWindowController<NSMenuItemValidation> {
-	@private
+NS_ASSUME_NONNULL_BEGIN
 
-	// The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. 
-	IBOutlet NSArrayController *_graphicsController;
-	SKTGrid *_grid;
-	CGFloat _zoomFactor;
+@interface SKTWindowController : NSWindowController<NSMenuItemValidation>
 
-	// Other objects we expect to find in the nib.
-	IBOutlet SKTGraphicView *_graphicView;
-	IBOutlet SKTZoomingScrollView *_zoomingScrollView;
-
-}
+// The properties described below. graphicsController is an outlet, so it's nil until the window is loaded.
+@property (nonatomic, readonly, nullable) NSArrayController *graphicsController;
+@property (nonatomic, readonly) SKTGrid *grid;
+@property (nonatomic) CGFloat zoomFactor;
 
 /* This class is KVC and KVO compliant for this key:
 
@@ -88,10 +83,12 @@ Grids and zoom factors are owned by window controllers instead of the views that
 */
 
 // An action that will create a sibling window for the same document.
-- (IBAction)newDocumentWindow:(id)sender;
+- (IBAction)newDocumentWindow:(nullable id)sender;
 
 // Actions in the Grid menu.
-- (IBAction)toggleGridConstraining:(id)sender;
-- (IBAction)toggleGridShowing:(id)sender;
+- (IBAction)toggleGridConstraining:(nullable id)sender;
+- (IBAction)toggleGridShowing:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

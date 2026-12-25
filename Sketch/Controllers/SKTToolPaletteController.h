@@ -47,21 +47,24 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface SKTToolPaletteController : NSWindowController {
-	// The stack of tool buttons. Each button's tag identifies its tool.
-	IBOutlet NSStackView *toolButtonStack;
+NS_ASSUME_NONNULL_BEGIN
 
-	// The tag of the selected tool's button.
-	NSInteger _selectedToolTag;
-}
+// Posted by the shared tool palette controller when the user selects a tool.
+extern NSNotificationName const SKTSelectedToolDidChangeNotification;
 
-+ (id)sharedToolPaletteController;
+@interface SKTToolPaletteController : NSWindowController
 
+// The one tool palette.
+@property (class, nonatomic, readonly) SKTToolPaletteController *sharedToolPaletteController;
+
+// The class of graphic that the selected tool creates, or nil for the selection tool.
+@property (nonatomic, readonly, nullable) Class currentGraphicClass;
+
+// The action of the tool buttons. The sender's tag identifies the tool.
 - (IBAction)selectToolAction:(id)sender;
-- (Class)currentGraphicClass;
 
 - (void)selectArrowTool;
 
 @end
 
-extern NSString *SKTSelectedToolDidChangeNotification;
+NS_ASSUME_NONNULL_END
