@@ -8,13 +8,13 @@ Apple's classic **Sketch** AppKit sample (a vector drawing app, Objective-C), is
 
 ## Build
 
-One target and one scheme, both named `Sketch`. There are no tests and no linter at this time.
+The app target and the scheme are both named `Sketch`. The `Unit Tests` target holds Objective-C XCTest cases in `Unit Tests/`, hosted in the app, and runs with the `Sketch` scheme. There is no linter at this time.
 
 ```sh
 xcodebuild -project Sketch.xcodeproj -scheme Sketch -configuration Debug build
 ```
 
-Inside Xcode, prefer the `BuildProject` MCP tool and check `XcodeListNavigatorIssues` (severity `warning`). The build is currently **warning-free**, so keep it that way. Fix deprecations by moving to the modern API rather than silencing them. The only accepted `#pragma clang diagnostic ignored "-Wdeprecated-declarations"` is the legacy `NSUnarchiver` fallback in `SKTGraphic.m`.
+Inside Xcode, prefer the `BuildProject` MCP tool and check `XcodeListNavigatorIssues` (severity `warning`). The build is currently **warning-free**, so keep it that way. Fix deprecations by moving to the modern API rather than silencing them, and don't add `#pragma clang diagnostic ignored "-Wdeprecated-declarations"`. Clang hides deprecation warnings inside any `-validateMenuItem:` body (the SDK still declares that method in a deprecated `NSObject` category), so check new code there by hand.
 
 ## Things that currently differ from the usual defaults
 
@@ -41,7 +41,7 @@ Graphics do **not** register their own undo. `SKTDocument` KVO-observes every ke
 
 ### File and pasteboard format
 
-A document is a binary property list: a version number (`SKTDocumentCurrentVersion = 2`), a `graphics` array and `printInfo`. Each graphic is a dictionary from `-properties`, with the class name stored under `SKTGraphicClassNameKey` and rebuilt via `+graphicsWithProperties:` / `-initWithProperties:`. Copy and paste uses the same per-graphic dictionaries. Object values (colors, `NSImage`, `NSTextStorage`, `NSPrintInfo`) are stored as data via `SKTArchivedDataForObject()` (`NSKeyedArchiver` with secure coding). They are read back with `SKTUnarchivedObjectOfClassFromData()`, which takes the expected class and returns `nil` for damaged input or any other class. With keyed archives, secure coding also keeps it from instantiating any other class. It still accepts legacy `NSArchiver` data, which can't be restricted that way. Callers keep their defaults on `nil`, because file and pasteboard data is untrusted. An archived `NSTextStorage` must not have a delegate, so `SKTText` archives a copy of its contents.
+A document is a binary property list: a version number (`SKTDocumentCurrentVersion = 2`), a `graphics` array and `printInfo`. Each graphic is a dictionary from `-properties`, with the class name stored under `SKTGraphicClassNameKey` and rebuilt via `+graphicsWithProperties:` / `-initWithProperties:`. Copy and paste uses the same per-graphic dictionaries. Object values (colors, `NSImage`, `NSTextStorage`, `NSPrintInfo`) are stored as data via `SKTArchivedDataForObject()` (`NSKeyedArchiver` with secure coding). They are read back with `SKTUnarchivedObjectOfClassFromData()`, which takes the expected class and returns `nil` for damaged input, non-keyed (`NSArchiver`) data, or any other class. Secure coding also keeps it from instantiating any other class. Callers keep their defaults on `nil`, because file and pasteboard data is untrusted. An archived `NSTextStorage` must not have a delegate, so `SKTText` archives a copy of its contents.
 
 Document types are UTIs (`com.apple.sketch2`, `com.apple.sketch1`), checked with `UTType` conformance in `SKTDocument.m`. Legacy pre-UTI type names are still matched by string.
 

@@ -47,7 +47,6 @@
 
 #import "SKTGraphic.h"
 #import "SKTError.h"
-#import <string.h>
 
 
 NSData *SKTArchivedDataForObject(id<NSSecureCoding> object) {
@@ -57,26 +56,11 @@ NSData *SKTArchivedDataForObject(id<NSSecureCoding> object) {
     return data;
 }
 
-// Returns nil if the data is damaged or doesn't hold an objectClass. Document and pasteboard data can come from outside this process, so a bad value must not crash the app, and secure coding makes sure no class other than objectClass is instantiated from keyed archives; callers skip any value they can't read. Keyed archives that older versions of Sketch wrote without secure coding still read correctly this way.
+// Returns nil if the data is damaged, isn't a keyed archive, or doesn't hold an objectClass. Document and pasteboard data can come from outside this process, so a bad value must not crash the app, and secure coding makes sure no class other than objectClass is instantiated; callers skip any value they can't read.
 id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data) {
-    static const char keyedArchiveSignature[] = "bplist00";
-    if ([data length] >= sizeof(keyedArchiveSignature) - 1 && memcmp([data bytes], keyedArchiveSignature, sizeof(keyedArchiveSignature) - 1) == 0) {
-        id object = [NSKeyedUnarchiver unarchivedObjectOfClass:objectClass fromData:data error:NULL];
+    id object = [NSKeyedUnarchiver unarchivedObjectOfClass:objectClass fromData:data error:NULL];
 
-        // Secure coding still lets basic property list values like strings and numbers through, so check the class.
-        return [object isKindOfClass:objectClass] ? object : nil;
-    }
-
-    // Legacy data written by older versions of Sketch with NSArchiver. NSUnarchiver is the only way to read it, and it raises an exception on damaged data. It has no secure coding, so it can't limit which classes it instantiates; only the class check below applies.
-    id object = nil;
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    @try {
-        object = [NSUnarchiver unarchiveObjectWithData:data];
-    } @catch (NSException *exception) {
-        object = nil;
-    }
-#pragma clang diagnostic pop
+    // Secure coding still lets basic property list values like strings and numbers through, so check the class.
     return [object isKindOfClass:objectClass] ? object : nil;
 }
 

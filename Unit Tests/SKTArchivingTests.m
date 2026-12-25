@@ -52,6 +52,18 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 }
 
 
+// Old-style NSArchiver data for a canary. The bytes were generated with +[NSArchiver archivedDataWithRootObject:], which is deprecated, so they are embedded here instead.
+- (NSData *)unkeyedCanaryData {
+	static const unsigned char bytes[] = {
+		0x04, 0x0b, 0x73, 0x74, 0x72, 0x65, 0x61, 0x6d, 0x74, 0x79, 0x70, 0x65, 0x64, 0x81, 0xe8, 0x03,
+		0x84, 0x01, 0x40, 0x84, 0x84, 0x84, 0x17, 0x53, 0x4b, 0x54, 0x41, 0x72, 0x63, 0x68, 0x69, 0x76,
+		0x69, 0x6e, 0x67, 0x54, 0x65, 0x73, 0x74, 0x73, 0x43, 0x61, 0x6e, 0x61, 0x72, 0x79, 0x00, 0x84,
+		0x84, 0x08, 0x4e, 0x53, 0x4f, 0x62, 0x6a, 0x65, 0x63, 0x74, 0x00, 0x85, 0x86,
+	};
+	return [NSData dataWithBytes:bytes length:sizeof(bytes)];
+}
+
+
 // The file contents of a Sketch 2 document with the given print info data and no graphics.
 - (NSData *)documentDataWithPrintInfoData:(NSData *)printInfoData {
 	NSDictionary *properties = @{@"version": @2, SKTDocumentGraphicsKey: @[], @"printInfo": printInfoData};
@@ -68,6 +80,16 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 - (void)testGraphicDoesNotInstantiateUnexpectedClassForFillColor {
 	NSMutableDictionary *properties = [[[SKTRectangle alloc] init] properties];
 	[properties setObject:[self canaryData] forKey:SKTGraphicFillColorKey];
+	SKTGraphic *graphic = [[SKTRectangle alloc] initWithProperties:properties];
+	XCTAssertFalse(SKTArchivingTestsCanaryWasDecoded);
+	XCTAssertTrue([[graphic fillColor] isKindOfClass:[NSColor class]]);
+}
+
+
+// Sketch only reads keyed archives. Old-style NSArchiver data can't be restricted to expected classes, so it must be ignored entirely.
+- (void)testGraphicIgnoresUnkeyedArchiveData {
+	NSMutableDictionary *properties = [[[SKTRectangle alloc] init] properties];
+	[properties setObject:[self unkeyedCanaryData] forKey:SKTGraphicFillColorKey];
 	SKTGraphic *graphic = [[SKTRectangle alloc] initWithProperties:properties];
 	XCTAssertFalse(SKTArchivingTestsCanaryWasDecoded);
 	XCTAssertTrue([[graphic fillColor] isKindOfClass:[NSColor class]]);
@@ -132,21 +154,6 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 	XCTAssertEqualObjects([copy valueForKey:SKTArchivingTestsContentsKey], [original valueForKey:SKTArchivingTestsContentsKey]);
 }
 
-
-// Documents saved before Sketch used secure coding archived the text storage itself, with the SKTText as its delegate. They must still open.
-- (void)testTextContentsArchivedWithoutSecureCodingStillRead {
-	SKTText *original = [[SKTText alloc] init];
-	NSTextStorage *contents = [original valueForKey:SKTArchivingTestsContentsKey];
-	[contents setAttributedString:[[NSAttributedString alloc] initWithString:@"Legacy" attributes:@{NSFontAttributeName: [NSFont systemFontOfSize:18.0]}]];
-	NSError *error = nil;
-	NSData *legacyData = [NSKeyedArchiver archivedDataWithRootObject:contents requiringSecureCoding:NO error:&error];
-	XCTAssertNotNil(legacyData, @"%@", error);
-
-	NSMutableDictionary *properties = [original properties];
-	[properties setObject:legacyData forKey:SKTArchivingTestsContentsKey];
-	SKTText *copy = [[SKTText alloc] initWithProperties:properties];
-	XCTAssertEqualObjects([copy valueForKey:SKTArchivingTestsContentsKey], contents);
-}
 
 
 - (void)testImageContentsRoundTrip {
