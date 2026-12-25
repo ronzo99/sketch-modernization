@@ -332,7 +332,7 @@ enum {
     [keys removeObject:SKTGraphicBoundsKey];
     [keys addObject:SKTLineBeginPointKey];
     [keys addObject:SKTLineEndPointKey];
-    return [keys autorelease];
+    return keys;
     
 }
 

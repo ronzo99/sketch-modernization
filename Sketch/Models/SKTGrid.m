@@ -67,7 +67,7 @@ static NSTimeInterval SKTGridTemporaryShowingTime = 1.0;
     if (self) {
 
 	// Establish reasonable defaults. 9 points is an eighth of an inch, which is a reasonable default.
-	_color = [[NSColor lightGrayColor] retain];
+	_color = [NSColor lightGrayColor];
 	_spacing = 9.0f;
 	
     }
@@ -80,10 +80,6 @@ static NSTimeInterval SKTGridTemporaryShowingTime = 1.0;
 
     // If we've set a timer to hide the grid invalidate it so it doesn't send a message to this object's zombie.
     [_hidingTimer invalidate];
-
-    // Do the regular Cocoa thing.
-    [_color release];
-    [super dealloc];
 
 }
 
@@ -199,7 +195,6 @@ static NSTimeInterval SKTGridTemporaryShowingTime = 1.0;
 	// If we're temporarily showing the grid then there's a timer that's going to hide it. If we're supposed to show the grid right now then we don't want the timer to undo that. If we're supposed to hide the grid right now then the hiding that the timer would do is redundant.
 	if (_hidingTimer) {
 	    [_hidingTimer invalidate];
-	    [_hidingTimer release];
 	    _hidingTimer = nil;
 	}
 

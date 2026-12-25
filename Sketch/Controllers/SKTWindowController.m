@@ -55,7 +55,7 @@
 
 
 // A value that's used as a context by this class' invocation of a KVO observer registration method. See the comment near the top of SKTGraphicView.m for a discussion of this.
-static NSString *SKTWindowControllerCanvasSizeObservationContext = @"com.apple.SKTWindowController.canvasSize";
+static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControllerCanvasSizeObservationContext;
 
 
 @implementation SKTWindowController
@@ -86,10 +86,6 @@ static NSString *SKTWindowControllerCanvasSizeObservationContext = @"com.apple.S
     
     // Stop observing the document's canvas size.
     [[self document] removeObserver:self forKeyPath:SKTDocumentCanvasSizeKey];
-
-    // Do the regular Cocoa thing.
-    [_grid release];
-    [super dealloc];
 
 }
 
@@ -233,7 +229,6 @@ static NSString *SKTWindowControllerCanvasSizeObservationContext = @"com.apple.S
     SKTWindowController *windowController = [[SKTWindowController alloc] init];
     [[self document] addWindowController:windowController];
     [windowController showWindow:self];
-    [windowController release];
 
 }
 

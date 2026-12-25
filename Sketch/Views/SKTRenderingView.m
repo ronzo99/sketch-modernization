@@ -59,7 +59,6 @@
     NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
     SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:bounds graphics:graphics printJobTitle:nil];
     NSData *pdfData = [view dataWithPDFInsideRect:bounds];
-    [view release];
     return pdfData;
 
 }
@@ -98,7 +97,6 @@
 	// We're done drawing.
 	[image unlockFocus];
 	tiffData = [image TIFFRepresentation];
-	[image release];
 	
     } else if (outError) {
 	
@@ -120,16 +118,6 @@
 	_printJobTitle = [printJobTitle copy];
     }
     return self;
-
-}
-
-
-- (void)dealloc {
-
-    // Do the regular Cocoa thing.
-    [_printJobTitle release];
-    [_graphics release];
-    [super dealloc];
 
 }
 
@@ -183,7 +171,7 @@
 - (NSString *)printJobTitle {
     
     // Do the regular Cocoa thing.
-    return [[_printJobTitle retain] autorelease];
+    return _printJobTitle;
 
 }
 

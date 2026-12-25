@@ -86,10 +86,8 @@ NSString *SKTTextContentsKey = @"contents";
 
 - (void)dealloc {
 
-    // Do the regular Cocoa thing.
+    // The text storage may outlive this object, so stop being its delegate.
     [_contents setDelegate:nil];
-    [_contents release];
-    [super dealloc];
 
 }
 
@@ -108,7 +106,6 @@ NSString *SKTTextContentsKey = @"contents";
 	[textContainer setWidthTracksTextView:NO];
         [textContainer setHeightTracksTextView:NO];
         [layoutManager addTextContainer:textContainer];
-        [textContainer release];
     }
     return layoutManager;
 
@@ -232,8 +229,8 @@ NSString *SKTTextContentsKey = @"contents";
 
 - (NSAttributedString *)undoContents {
 
-    // Never return an object whose value will change after it's been returned. This is generally good behavior for any getter method that returns the value of an attribute or a to-many relationship. (For to-one relationships just returning the related object is the right thing to do, as in this class' -contents method.) However, this particular implementation of this good behavior might not be fast enough for all situations. If the copying here causes a performance problem, an alternative might be to return [[contents retain] autorelease], set a bit that indicates that the contents should be lazily replaced with a copy before any mutation, and then heed that bit in other methods of this class.
-    return [[[self contents] copy] autorelease];
+    // Never return an object whose value will change after it's been returned. This is generally good behavior for any getter method that returns the value of an attribute or a to-many relationship. (For to-one relationships just returning the related object is the right thing to do, as in this class' -contents method.) However, this particular implementation of this good behavior might not be fast enough for all situations. If the copying here causes a performance problem, an alternative might be to return the contents directly, set a bit that indicates that the contents should be lazily replaced with a copy before any mutation, and then heed that bit in other methods of this class.
+    return [[self contents] copy];
 
 }
 
@@ -260,7 +257,7 @@ NSString *SKTTextContentsKey = @"contents";
 	if ([contentsData isKindOfClass:[NSData class]]) {
 	    NSTextStorage *contents = SKTUnarchivedObjectFromData(contentsData);
 	    if ([contents isKindOfClass:[NSTextStorage class]]) {
-		_contents = [contents retain];
+		_contents = contents;
 
 		// We need to be notified whenever the text storage changes.
 		[_contents setDelegate:self];
@@ -389,10 +386,8 @@ NSString *SKTTextContentsKey = @"contents";
     // Create a layout manager that will manage the communication between our text storage and the text container, and hook it up.
     NSLayoutManager *layoutManager = [[NSLayoutManager alloc] init];
     [layoutManager addTextContainer:textContainer];
-    [textContainer release];
     NSTextStorage *contents = [self contents]; 
     [contents addLayoutManager:layoutManager];
-    [layoutManager release];
 
     // Of course text editing should be as undoable as anything else.
     [textView setAllowsUndo:YES];
@@ -414,8 +409,7 @@ NSString *SKTTextContentsKey = @"contents";
     [textView setMaxSize:NSMakeSize(bounds.size.width, superviewBounds.size.height - bounds.origin.y)];
     [textView setVerticallyResizable:YES];
 
-    // The invoker doesn't have to release this object.
-    return [textView autorelease];
+    return textView;
 
 }
 
@@ -440,7 +434,7 @@ NSString *SKTTextContentsKey = @"contents";
 	if (_boundsBeingChangedToMatchContents) {
 	    [keys removeObject:SKTGraphicBoundsKey];
 	}
-	keysToReturn = [keys autorelease];
+	keysToReturn = keys;
     }
     return keysToReturn;
 

@@ -83,8 +83,8 @@ id SKTUnarchivedObjectFromData(NSData *data);
     NSColor *_strokeColor;
     CGFloat _strokeWidth;
 
-    // The object that contains the graphic (unretained), from the point of view of scriptability. This is here only for use by this class' override of scripting's -objectSpecifier method. In Sketch this is an SKTDocument.
-    NSObject *_scriptingContainer;
+    // The object that contains the graphic (weak), from the point of view of scriptability. This is here only for use by this class' override of scripting's -objectSpecifier method. In Sketch this is an SKTDocument.
+    __weak NSObject *_scriptingContainer;
 
 }
 
@@ -246,7 +246,7 @@ In Sketch various properties of the controls of the grid inspector are bound to 
 
 #pragma mark *** Scripting ***
 
-// Given that the receiver is now contained by some other object, or is no longer contained by another, take a pointer to its container, but do not retain it.
+// Given that the receiver is now contained by some other object, or is no longer contained by another, take a weak pointer to its container.
 - (void)setScriptingContainer:(NSObject *)scriptingContainer;
 
 @end

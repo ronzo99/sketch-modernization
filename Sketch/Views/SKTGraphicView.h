@@ -69,7 +69,7 @@ extern NSString *SKTGraphicViewGridBindingName;
     // The bounds of moved objects that is echoed in the ruler, if objects are being moved right now.
     NSRect _rulerEchoedBounds;
 
-    // The graphic that is being created right now, if a graphic is being created right now (not explicitly retained, because it's always allocated and forgotten about in the same method).
+    // The graphic that is being created right now, if a graphic is being created right now. It's always created and forgotten about in the same method.
     SKTGraphic *_creatingGraphic;
 
     // The graphic that is being edited right now, the view that it gave us to present its editing interface, and the last known frame of that view, if a graphic is being edited right now. We have to record the editing view frame because when it changes we need its old value, and the old value isn't available when this view gets the NSViewFrameDidChangeNotification. Also, the reserved thickness for the horizontal ruler accessory view before editing began, so we can restore it after editing is done. (We could do the same for the vertical ruler, but so far in Sketch there are no vertical ruler accessory views.)
@@ -85,7 +85,7 @@ extern NSString *SKTGraphicViewGridBindingName;
     BOOL _isHidingHandles;
 
     // Sometimes we temporarily hide the selection handles when the user moves graphics using the keyboard. When we do that this is the timer to start showing them again.
-    NSTimer *_handleShowingTimer;
+    __weak NSTimer *_handleShowingTimer;
 
     // The state of the cascading of graphics that we do during repeated pastes.
     NSInteger _pasteboardChangeCount;

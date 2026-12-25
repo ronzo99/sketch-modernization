@@ -59,10 +59,10 @@ NSString *SKTGraphicViewSelectionIndexesBindingName = @"selectionIndexes";
 NSString *SKTGraphicViewGridBindingName = @"grid";
 
 // The values that are used as contexts by this class' invocations of KVO observer registration methods. When an object like this one receives an -observeValueForKeyPath:ofObject:change:context: message it has to figure out why it's getting the message. It could distinguish based on the observed object and key path, but that's not perfectly safe, because code in the superclass might be observing the same thing for a different reason, and there's a danger of intercepting observer notifications that are meant for superclass code. The way to make sure that doesn't happen is to use a context, and make sure it's unlikely to be used as a context by superclass or subclass code. Strings like these whose pointers are not available to other compiled modules are pretty unlikely to be used by superclass or subclass code. In practice this is not a common problem, especially in a simple application like Sketch, but you should know how to do things like this the perfect way even if you decide it's not worth the hassle in your application.
-static NSString *SKTGraphicViewGraphicsObservationContext = @"com.apple.SKTGraphicView.graphics";
-static NSString *SKTGraphicViewIndividualGraphicObservationContext = @"com.apple.SKTGraphicView.individualGraphic";
-static NSString *SKTGraphicViewSelectionIndexesObservationContext = @"com.apple.SKTGraphicView.selectionIndexes";
-static NSString *SKTGraphicViewAnyGridPropertyObservationContext = @"com.apple.SKTGraphicView.anyGridProperty";
+static void *SKTGraphicViewGraphicsObservationContext = &SKTGraphicViewGraphicsObservationContext;
+static void *SKTGraphicViewIndividualGraphicObservationContext = &SKTGraphicViewIndividualGraphicObservationContext;
+static void *SKTGraphicViewSelectionIndexesObservationContext = &SKTGraphicViewSelectionIndexesObservationContext;
+static void *SKTGraphicViewAnyGridPropertyObservationContext = &SKTGraphicViewAnyGridPropertyObservationContext;
 
 // The type name that this class uses when putting flattened graphics on the pasteboard during cut, copy, and paste operations. The format that's identified by it is not the exact same thing as the native document format used by SKTDocument, because SKTDocuments store NSPrintInfos (and maybe other stuff too in the future). We could easily use the exact same format for pasteboard data and document files if we decide it's worth it, but so far we haven't.
 static NSString *SKTGraphicViewPasteboardType = @"Apple Sketch 2 pasteboard type";
@@ -123,10 +123,6 @@ static CGFloat SKTGraphicViewDefaultPasteCascadeDelta = 10.0;
     // Stop observing objects for the bindings whose support isn't implemented using NSObject's default implementations.
     [self unbind:SKTGraphicViewGraphicsBindingName];
     [self unbind:SKTGraphicViewSelectionIndexesBindingName];
-
-    // Do the regular Cocoa thing.
-    [_grid release];
-    [super dealloc];
 
 }
 
@@ -197,8 +193,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	[_grid removeObserver:self forKeyPath:SKTGridAnyKey];
 
 	// Do the regular Cocoa thing.
-	[_grid release];
-	_grid = [grid retain];
+	_grid = grid;
 
 	// Start observing changes in the new grid so we know when to redraw it.
 	[_grid addObserver:self forKeyPath:SKTGridAnyKey options:0 context:SKTGraphicViewAnyGridPropertyObservationContext];
@@ -245,7 +240,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	}
 
 	// Record the information about the binding.
-	_graphicsContainer = [observableObject retain];
+	_graphicsContainer = observableObject;
 	_graphicsKeyPath = [observableKeyPath copy];
 
 	// Start observing changes to the array of graphics to which we're bound, and also start observing properties of the graphics themselves that might require redrawing.
@@ -266,7 +261,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	}
 
 	// Record the information about the binding.
-	_selectionIndexesContainer = [observableObject retain];
+	_selectionIndexesContainer = observableObject;
 	_selectionIndexesKeyPath = [observableKeyPath copy];
 
 	// Start observing changes to the selection indexes to which we're bound.
@@ -292,16 +287,12 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     if ([bindingName isEqualToString:SKTGraphicViewGraphicsBindingName]) {
 	[self stopObservingGraphics:[self graphics]];
 	[_graphicsContainer removeObserver:self forKeyPath:_graphicsKeyPath];
-	[_graphicsContainer release];
 	_graphicsContainer = nil;
-	[_graphicsKeyPath release];
 	_graphicsKeyPath = nil;
 	[self setNeedsDisplay:YES];
     } else if ([bindingName isEqualToString:SKTGraphicViewSelectionIndexesBindingName]) {
 	[_selectionIndexesContainer removeObserver:self forKeyPath:_selectionIndexesKeyPath];
-	[_selectionIndexesContainer release];
 	_selectionIndexesContainer = nil;
-	[_selectionIndexesKeyPath release];
 	_selectionIndexesKeyPath = nil;
 	[self setNeedsDisplay:YES];
     } else {
@@ -575,11 +566,11 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     NSAssert((!_editingGraphic && !_editingView), @"-[SKTGraphicView startEditingGraphic:] is being mis-invoked.");
 
     // Can the graphic even provide an editing view?
-    _editingView = [[graphic newEditingViewWithSuperviewBounds:[self bounds]] retain];
+    _editingView = [graphic newEditingViewWithSuperviewBounds:[self bounds]];
     if (_editingView) {
 
 	// Keep a pointer to the graphic around so we can ask it to draw its "being edited" look, and eventually send it a -finalizeEditingView: message.
-	_editingGraphic = [graphic retain];
+	_editingGraphic = graphic;
 
 	// If the editing view adds a ruler accessory view we're going to remove it when editing is done, so we have to remember the old reserved accessory view thickness so we can restore it. Otherwise there will be a big blank space in the ruler.
 	_oldReservedThicknessForRulerAccessoryView = [[[self enclosingScrollView] horizontalRulerView] reservedThicknessForAccessoryView];
@@ -624,9 +615,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	    
 	// Give the graphic that created the editing view a chance to tear down their relationships and then forget about them both.
 	[_editingGraphic finalizeEditingView:_editingView];
-	[_editingGraphic release];
 	_editingGraphic = nil;
-	[_editingView release];
 	_editingView = nil;
 
     }
@@ -864,7 +853,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     [undoManager setGroupsByEvent:undoManagerWasGroupingByEvent];
 
     // Done.
-    [_creatingGraphic release];
     _creatingGraphic = nil;
     
 }
@@ -900,7 +888,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 		}
 	    }
 	    [self changeSelectionIndexes:newSelectionIndexes];
-	    [newSelectionIndexes release];
 
 	}
     }
@@ -943,7 +930,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 		    NSMutableIndexSet *newSelectionIndexes = [[self selectionIndexes] mutableCopy];
 		    [newSelectionIndexes removeIndex:clickedGraphicIndex];
 		    [self changeSelectionIndexes:newSelectionIndexes];
-		    [newSelectionIndexes release];
 		    clickedGraphicIsSelected = NO;
 		    
 		} else {
@@ -952,7 +938,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 		    NSMutableIndexSet *newSelectionIndexes = [[self selectionIndexes] mutableCopy];
 		    [newSelectionIndexes addIndex:clickedGraphicIndex];
 		    [self changeSelectionIndexes:newSelectionIndexes];
-		    [newSelectionIndexes release];
 		    clickedGraphicIsSelected = YES;
 		    
 		}
@@ -1139,9 +1124,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     }
 
     SKTImage *newImage = [[SKTImage alloc] initWithPosition:point contents:contents];
-    [contents release];
     [[self mutableGraphics] insertObject:newImage atIndex:0];
-    [newImage release];
     [self changeSelectionIndexes:[NSIndexSet indexSetWithIndex:0]];
     return YES;
 }
@@ -1153,9 +1136,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
         if (contents) {
 	    NSPoint imageOrigin = NSMakePoint(point.x, (point.y - [contents size].height));
             SKTImage *newImage = [[SKTImage alloc] initWithPosition:imageOrigin contents:contents];
-            [contents release];
             [[self mutableGraphics] insertObject:newImage atIndex:0];
-            [newImage release];
 	    [self changeSelectionIndexes:[NSIndexSet indexSetWithIndex:0]];
             return YES;
         }
@@ -1411,8 +1392,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
     } // else apparently nothing happening while undoing except maybe the removal of graphics, so we leave the selection alone.
 
-    // Don't leak, and don't let -observeValueForKeyPath:ofObject:change:context: message a zombie.
-    [_undoSelectionIndexes release];
+    // Forget the saved selection.
     _undoSelectionIndexes = nil;
 
     // We overrode this method to find out when undoing is done, instead of observing NSUndoManagerWillUndoChangeNotification and NSUndoManagerDidUndoChangeNotification, because we only want to do what we do here when the user is focused on this view, and those notifications won't tell us the focused view. In Sketch this matters when the user has more than one window open for a document, but the concept applies whenever there are multiple views of the same data. Most of the time actions taken by the user in a view shouldn't affect the selection used in other views of the same data, with the obvious exception that removed items can no longer be selected in any view.
@@ -1427,7 +1407,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     if ([_undoSelectionIndexes count]>0) {
 	[self changeSelectionIndexes:_undoSelectionIndexes];
     }
-    [_undoSelectionIndexes release];
     _undoSelectionIndexes = nil;
 }
 
@@ -1575,7 +1554,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	[self changeSelectionIndexes:insertionIndexes];
 	[[self undoManager] setActionName:NSLocalizedStringFromTable(@"Bring To Front", @"UndoStrings", @"Action name for bring to front.")];
     }
-    [selectedObjects release];
 }
 
 
@@ -1590,7 +1568,6 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	[self changeSelectionIndexes:insertionIndexes];
         [[self undoManager] setActionName:NSLocalizedStringFromTable(@"Send To Back", @"UndoStrings", @"Action name for send to back.")];
     }
-    [selectedObjects release];
 }
 
 

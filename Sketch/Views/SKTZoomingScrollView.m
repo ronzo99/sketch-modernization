@@ -93,9 +93,8 @@ NSLocalizedStringFromTable(@"1600%", @"SKTZoomingScrollView", @"A level of zoomi
         }
         [_factorPopUpButton sizeToFit];
 
-	// Make it appear, and then release it right away, which is safe because -addSubview: retains it.
+	// Make it appear.
         [self addSubview:_factorPopUpButton];
-	[_factorPopUpButton release];
 
     }
 

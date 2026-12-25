@@ -87,6 +87,7 @@
       ],
       "build-settings": {
         "ALWAYS_SEARCH_USER_PATHS": "NO",
+        "CLANG_ENABLE_OBJC_ARC": "YES",
         "CLANG_ENABLE_OBJC_WEAK": "YES",
         "CURRENT_PROJECT_VERSION": "51",
         "DEAD_CODE_STRIPPING": "YES",

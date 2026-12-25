@@ -73,7 +73,6 @@ id SKTUnarchivedObjectFromData(NSData *data) {
         } @catch (NSException *exception) {
             object = nil;
         }
-        [unarchiver release];
         return object;
     }
 
@@ -145,9 +144,9 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	// Set up decent defaults for a new graphic.
 	_bounds = NSZeroRect;
 	_isDrawingFill = NO;
-	_fillColor = [[NSColor whiteColor] retain];
+	_fillColor = [NSColor whiteColor];
 	_isDrawingStroke = YES;
-	_strokeColor = [[NSColor blackColor] retain];
+	_strokeColor = [NSColor blackColor];
 	_strokeWidth = 1.0f;
 	
     }
@@ -168,16 +167,6 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
     copy->_strokeColor = [_strokeColor copy];
     copy->_strokeWidth = _strokeWidth;
     return copy;
-
-}
-
-
-- (void)dealloc {
-
-    // Do the regular Cocoa thing.
-    [_strokeColor release];
-    [_fillColor release];
-    [super dealloc];
 
 }
 
@@ -340,7 +329,6 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 		    SKTGraphic *graphic = [[class alloc] initWithProperties:properties];
 		    if (graphic) {
 			[graphics addObject:graphic];
-			[graphic release];
 		    }
 
 		}
@@ -349,7 +337,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 	}
     }
-    return [graphics autorelease];
+    return graphics;
 
 }
 
@@ -376,7 +364,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	[propertiesArray addObject:properties];
 
     }
-    return [propertiesArray autorelease];
+    return propertiesArray;
 
 }
 
@@ -403,8 +391,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	if ([fillColorData isKindOfClass:dataClass]) {
 	    NSColor *fillColor = SKTUnarchivedObjectFromData(fillColorData);
 	    if ([fillColor isKindOfClass:[NSColor class]]) {
-		[_fillColor release];
-		_fillColor = [fillColor retain];
+		_fillColor = fillColor;
 	    }
 	}
 	NSNumber *isDrawingStrokeNumber = [properties objectForKey:SKTGraphicIsDrawingStrokeKey];
@@ -415,8 +402,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	if ([strokeColorData isKindOfClass:dataClass]) {
 	    NSColor *strokeColor = SKTUnarchivedObjectFromData(strokeColorData);
 	    if ([strokeColor isKindOfClass:[NSColor class]]) {
-		[_strokeColor release];
-		_strokeColor = [strokeColor retain];
+		_strokeColor = strokeColor;
 	    }
 	}
 	NSNumber *strokeWidthNumber = [properties objectForKey:SKTGraphicStrokeWidthKey];
@@ -462,13 +448,13 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
     return _isDrawingFill;
 }
 - (NSColor *)fillColor {
-    return [[_fillColor retain] autorelease];
+    return _fillColor;
 }
 - (BOOL)isDrawingStroke {
     return _isDrawingStroke;
 }
 - (NSColor *)strokeColor {
-    return [[_strokeColor retain] autorelease];
+    return _strokeColor;
 }
 - (CGFloat)strokeWidth {
     return _strokeWidth;
@@ -878,7 +864,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 - (void)setScriptingContainer:(NSObject *)scriptingContainer {
 
-    // Don't retain the container. It's supposed to be retaining this object.
+    // The instance variable is weak, because the container is supposed to own this object.
     _scriptingContainer = scriptingContainer;
 
 }

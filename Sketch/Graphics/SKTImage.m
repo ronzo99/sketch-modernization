@@ -69,15 +69,6 @@ static NSString *SKTImageContentsKey = @"contents";
 }
 
 
-- (void)dealloc {
-
-    // Do the regular Cocoa thing.
-    [_contents release];
-    [super dealloc];
-
-}
-
-
 #pragma mark *** Private KVC-Compliance for Public Properties ***
 
 
@@ -100,11 +91,7 @@ static NSString *SKTImageContentsKey = @"contents";
 - (void)setFilePath:(NSString *)filePath {
 
     // If there's a transformed version of the contents being held as a cache, it's invalid now.
-    NSImage *newContents = [[NSImage alloc] initWithContentsOfFile:[filePath stringByStandardizingPath]];
-    if (_contents) {
-	[_contents release];
-    }
-    _contents = [newContents retain];
+    _contents = [[NSImage alloc] initWithContentsOfFile:[filePath stringByStandardizingPath]];
     
 }
 
@@ -117,7 +104,7 @@ static NSString *SKTImageContentsKey = @"contents";
     // Do the regular Cocoa thing.
     self = [self init];
     if (self) {
-	_contents = [contents retain];
+	_contents = contents;
 
 	// Leave the image centered on the mouse pointer.
 	NSSize contentsSize = [_contents size];
@@ -143,7 +130,7 @@ static NSString *SKTImageContentsKey = @"contents";
 	if ([contentsData isKindOfClass:[NSData class]]) {
 	    NSImage *contents = SKTUnarchivedObjectFromData(contentsData);
 	    if ([contents isKindOfClass:[NSImage class]]) {
-		_contents = [contents retain];
+		_contents = contents;
 	    }
 	}
 	NSNumber *isFlippedHorizontallyNumber = [properties objectForKey:SKTImageIsFlippedHorizontallyKey];
@@ -195,7 +182,7 @@ static NSString *SKTImageContentsKey = @"contents";
     NSMutableSet *keys = [[super keyPathsForValuesAffectingDrawingContents] mutableCopy];
     [keys addObject:SKTImageIsFlippedHorizontallyKey];
     [keys addObject:SKTImageIsFlippedVerticallyKey];
-    return [keys autorelease];
+    return keys;
 
 }
 
@@ -295,7 +282,7 @@ static NSString *SKTImageContentsKey = @"contents";
     NSMutableSet *keys = [[super keysForValuesToObserveForUndo] mutableCopy];
     [keys addObject:SKTImageIsFlippedHorizontallyKey];
     [keys addObject:SKTImageIsFlippedVerticallyKey];
-    return [keys autorelease];
+    return keys;
     
 }
 

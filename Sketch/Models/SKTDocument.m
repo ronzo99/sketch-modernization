@@ -63,8 +63,8 @@ NSString *SKTDocumentCanvasSizeKey = @"canvasSize";
 NSString *SKTDocumentGraphicsKey = @"graphics";
 
 // Values that are used as contexts by this class' invocation of KVO observer registration methods. See the comment near the top of SKTGraphicView.m for a discussion of this.
-static NSString *SKTDocumentUndoKeysObservationContext = @"com.apple.SKTDocument.undoKeys";
-static NSString *SKTDocumentUndoObservationContext = @"com.apple.SKTDocument.undo";
+static void *SKTDocumentUndoKeysObservationContext = &SKTDocumentUndoKeysObservationContext;
+static void *SKTDocumentUndoObservationContext = &SKTDocumentUndoObservationContext;
 
 // These identifiers match the document types declared in the application's Info.plist. The old names remain supported when opening documents created before UTI-based file types were introduced.
 static NSString *SKTDocumentOldTypeName = @"Apple Sketch document";
@@ -90,28 +90,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 - (NSArray *)graphics;
 - (void)startObservingGraphics:(NSArray *)graphics;
 - (void)stopObservingGraphics:(NSArray *)graphics;
-@end
-
-
-// A class we use to add reference counting to NSMapTable, which was not an object in Mac OS 10.4 and earlier. Why bother with a -mapTable accessor instead of a public instance variable for such a trivial case? Because Foundation's zombie debugging feature kicks in for method invocations but not public instance variable access.
-@interface SKTMapTableOwner : NSObject {
-    @private
-    NSMapTable *_mapTable;
-}
-@end
-@implementation SKTMapTableOwner
-- (id)init {
-    self = [super init];
-    _mapTable = NSCreateMapTable(NSObjectMapKeyCallBacks, NSObjectMapValueCallBacks, 0);
-    return self;
-}
-- (void)dealloc {
-    NSFreeMapTable(_mapTable);
-    [super dealloc];
-}
-- (NSMapTable *)mapTable {
-    return _mapTable;
-}
 @end
 
 
@@ -141,13 +119,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
     // Undo what we did in -init.
     [[NSNotificationCenter defaultCenter] removeObserver:self name:NSUndoManagerCheckpointNotification object:[self undoManager]];
-
-    // Do the regular Cocoa thing.
-    [_undoGroupPresentablePropertyName release];
-    [_undoGroupOldPropertiesPerGraphic release];
-    [_undoGroupInsertedGraphics release];
-    [_graphics release];
-    [super dealloc];
 
 }
 
@@ -267,7 +238,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 	    NSData *printInfoData = [properties objectForKey:SKTDocumentPrintInfoKey];
 	    printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectFromData(printInfoData) : nil;
 	    if (![printInfo isKindOfClass:[NSPrintInfo class]]) {
-		printInfo = [[[NSPrintInfo alloc] init] autorelease];
+		printInfo = [[NSPrintInfo alloc] init];
 	    }
 
 	} else if (outError) {
@@ -283,7 +254,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
 	// The file uses Sketch's old format. Sketch is still a work in progress.
 	graphics = [NSArray array];
-	printInfo = [[[NSPrintInfo alloc] init] autorelease];
+	printInfo = [[NSPrintInfo alloc] init];
 	readSuccessfully = YES;
 
     }
@@ -368,7 +339,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     
     // Create a print operation.
     NSPrintOperation *printOperation = [NSPrintOperation printOperationWithView:renderingView printInfo:[self printInfo]];
-    [renderingView release];
     
     // Specify that the print operation can run in a separate thread. This will cause the print progress panel to appear as a sheet on the document window.
     [printOperation setCanSpawnSeparateThread:YES];
@@ -376,7 +346,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     // Set any print settings that might have been specified in a Print Document Apple event. We do it this way because we shouldn't be mutating the result of [self printInfo] here, and using the result of [printOperation printInfo], a copy of the original print info, means we don't have to make yet another temporary copy of [self printInfo].
     [[[printOperation printInfo] dictionary] addEntriesFromDictionary:printSettings];
     
-    // We don't have to autorelease the print operation because +[NSPrintOperation printOperationWithView:printInfo:] of course already autoreleased it. Nothing in this method can fail, so we never return nil, so we don't have to worry about setting *outError.
+    // Nothing in this method can fail, so we never return nil, so we don't have to worry about setting *outError.
     return printOperation;
     
 }
@@ -387,7 +357,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     // Start off with one document window.
     SKTWindowController *windowController = [[SKTWindowController alloc] init];
     [self addWindowController:windowController];
-    [windowController release];
 
 }
 
@@ -395,19 +364,16 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 #pragma mark *** Undo ***
 
 
-- (void)setGraphicProperties:(SKTMapTableOwner *)propertiesPerGraphic {
+- (void)setGraphicProperties:(NSMapTable *)propertiesPerGraphic {
 
-    // The passed-in dictionary is keyed by graphic with values that are dictionaries of properties, keyed by key-value coding key.
-    SKTGraphic *graphic;
-    NSDictionary *graphicProperties;
-    NSMapEnumerator propertiesPerGraphicEnumerator = NSEnumerateMapTable([propertiesPerGraphic mapTable]);
-    while (NSNextMapEnumeratorPair(&propertiesPerGraphicEnumerator, (void **)&graphic, (void **)&graphicProperties)) {
+    // The passed-in map table is keyed by graphic with values that are dictionaries of properties, keyed by key-value coding key.
+    for (SKTGraphic *graphic in propertiesPerGraphic) {
+	NSDictionary *graphicProperties = [propertiesPerGraphic objectForKey:graphic];
 
 	// Use a relatively unpopular method. Here we're effectively "casting" a key path to a key (see how these dictionaries get built in -observeValueForKeyPath:ofObject:change:context:). It had better really be a key or things will get confused. For example, this is one of the things that would need updating if -[SKTGraphic keysForValuesToObserveForUndo] someday becomes -[SKTGraphic keyPathsForValuesToObserveForUndo].
 	[graphic setValuesForKeysWithDictionary:graphicProperties];
 
     }
-    NSEndMapTableEnumeration(&propertiesPerGraphicEnumerator);
 
 }
 
@@ -416,11 +382,8 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
     // Start the coalescing of graphic property changes over.
     _undoGroupHasChangesToMultipleProperties = NO;
-    [_undoGroupPresentablePropertyName release];
     _undoGroupPresentablePropertyName = nil;
-    [_undoGroupOldPropertiesPerGraphic release];
     _undoGroupOldPropertiesPerGraphic = nil;
-    [_undoGroupInsertedGraphics release];
     _undoGroupInsertedGraphics = nil;
 
 }
@@ -509,21 +472,20 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 		if (!_undoGroupOldPropertiesPerGraphic) {
 
 		    // We haven't recorded changes for any graphics at all since the last undo manager checkpoint. Get ready to start collecting them.
-		    _undoGroupOldPropertiesPerGraphic = [[SKTMapTableOwner alloc] init];
+		    _undoGroupOldPropertiesPerGraphic = [NSMapTable strongToStrongObjectsMapTable];
 
-		    // Register an undo operation for any graphic property changes that are going to be coalesced between now and the next invocation of -observeUndoManagerCheckpoint:. The fact that the object: argument here must really be an object is why _undoGroupOldPropertiesPerGraphic is an SKTMapTableOwner instead of just an NSMapTable.
+		    // Register an undo operation for any graphic property changes that are going to be coalesced between now and the next invocation of -observeUndoManagerCheckpoint:.
 		    [undoManager registerUndoWithTarget:self selector:@selector(setGraphicProperties:) object:_undoGroupOldPropertiesPerGraphic];
 
 		}
 
 		// Find the dictionary in which we're recording the old values of properties for the changed graphic.
-		NSMutableDictionary *oldGraphicProperties = NSMapGet([_undoGroupOldPropertiesPerGraphic mapTable], graphic);
+		NSMutableDictionary *oldGraphicProperties = [_undoGroupOldPropertiesPerGraphic objectForKey:graphic];
 		if (!oldGraphicProperties) {
 
-		    // We have to create a dictionary to hold old values for the changed graphic. -[NSMutableDictionary setObject:forKey:] always makes a copy of the key object, but we don't want to make copies of SKTGraphics here, so we can't use NSMutableDictionary. That's why _undoGroupOldPropertiesPerGraphic uses NSMapTable despite the hassle of having to wrap it in SKTMapTableOwner.
+		    // We have to create a dictionary to hold old values for the changed graphic. -[NSMutableDictionary setObject:forKey:] always makes a copy of the key object, but we don't want to make copies of SKTGraphics here, so we can't use NSMutableDictionary. That's why _undoGroupOldPropertiesPerGraphic is an NSMapTable.
 		    oldGraphicProperties = [[NSMutableDictionary alloc] init];
-		    NSMapInsert([_undoGroupOldPropertiesPerGraphic mapTable], graphic, oldGraphicProperties);
-		    [oldGraphicProperties release];
+		    [_undoGroupOldPropertiesPerGraphic setObject:oldGraphicProperties forKey:graphic];
 
 		}
 
@@ -560,7 +522,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 				_undoGroupHasChangesToMultipleProperties = YES;
 
 				// This is useless now.
-				[_undoGroupPresentablePropertyName release];
 				_undoGroupPresentablePropertyName = nil;
 
 			    }
@@ -614,7 +575,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     NSUInteger graphicIndex = [[self graphics] indexOfObjectIdenticalTo:graphic];
     if (graphicIndex!=NSNotFound) {
 	NSScriptObjectSpecifier *objectSpecifier = [self objectSpecifier];
-	graphicObjectSpecifier = [[[NSIndexSpecifier alloc] initWithContainerClassDescription:[objectSpecifier keyClassDescription] containerSpecifier:objectSpecifier key:@"graphics" index:graphicIndex] autorelease];
+	graphicObjectSpecifier = [[NSIndexSpecifier alloc] initWithContainerClassDescription:[objectSpecifier keyClassDescription] containerSpecifier:objectSpecifier key:@"graphics" index:graphicIndex];
     }
     return graphicObjectSpecifier;
 
@@ -630,8 +591,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     NSArray *graphics = [[NSArray alloc] initWithObjects:graphic, nil];
     NSIndexSet *indexes = [[NSIndexSet alloc] initWithIndex:index];
     [self insertGraphics:graphics atIndexes:indexes];
-    [indexes release];
-    [graphics release];
 
 }
 
@@ -641,7 +600,6 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
     // Just invoke the regular method up above.
     NSIndexSet *indexes = [[NSIndexSet alloc] initWithIndex:index];
     [self removeGraphicsAtIndexes:indexes];
-    [indexes release];
 
 }
 

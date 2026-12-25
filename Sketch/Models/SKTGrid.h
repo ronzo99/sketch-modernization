@@ -60,7 +60,7 @@ extern NSString *SKTGridAnyKey;
     BOOL _isConstraining;
 
     // Sometimes we temporarily show the grid to provide feedback for user changes to the grid spacing. When we do that we use a timer to turn it off again.
-    NSTimer *_hidingTimer;
+    __weak NSTimer *_hidingTimer;
     
 }
 
