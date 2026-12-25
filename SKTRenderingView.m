@@ -74,12 +74,14 @@
 	
 	// Create a new image and prepare to draw in it. Get the graphics context for it after we lock focus, not before.
 	NSImage *image = [[NSImage alloc] initWithSize:bounds.size];
-	[image setFlipped:YES];
+	// The flipped coordinate system is applied to the drawing transform below.
 	[image lockFocus];
 	NSGraphicsContext *currentContext = [NSGraphicsContext currentContext];
 	
 	// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place.
 	NSAffineTransform *transform = [NSAffineTransform transform];
+	[transform translateXBy:0.0f yBy:bounds.size.height];
+	[transform scaleXBy:1.0f yBy:-1.0f];
 	[transform translateXBy:(0.0f - bounds.origin.x) yBy:(0.0f - bounds.origin.y)];
 	[transform concat];
 	
@@ -100,7 +102,7 @@
 	
     } else if (outError) {
 	
-	// In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSTIFFPboardType, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
+	// In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
 	*outError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
 	
     }

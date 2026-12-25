@@ -54,7 +54,7 @@ extern NSString *SKTGraphicViewGraphicsBindingName;
 extern NSString *SKTGraphicViewSelectionIndexesBindingName;
 extern NSString *SKTGraphicViewGridBindingName;
 
-@interface SKTGraphicView : NSView {
+@interface SKTGraphicView : NSView<NSMenuItemValidation, NSColorChanging> {
     @private
 
     // Information that is recorded when the "graphics" and "selectionIndexes" bindings are established. Notice that we don't keep around copies of the actual graphics array and selection indexes. Those would just be unnecessary (as far as we know, so far, without having ever done any relevant performance measurement) caches of values that really live in the bound-to objects.

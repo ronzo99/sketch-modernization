@@ -198,7 +198,7 @@ static NSString *SKTWindowControllerCanvasSizeObservationContext = @"com.apple.S
 #pragma mark *** Actions ***
 
 
-// Conformance to the NSObject(NSMenuValidation) informal protocol.
+// Conformance to the NSMenuItemValidation protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 
     // Which menu item?

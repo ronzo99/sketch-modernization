@@ -47,7 +47,7 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface SKTAppDelegate : NSObject {
+@interface SKTAppDelegate : NSObject<NSMenuItemValidation> {
     @private
     NSWindowController *_preferencesPanelController;
     NSWindowController *_graphicsInspectorController;

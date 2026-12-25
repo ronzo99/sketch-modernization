@@ -83,7 +83,7 @@ NSLocalizedStringFromTable(@"1600%", @"SKTZoomingScrollView", @"A level of zoomi
         _factorPopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
 	NSPopUpButtonCell *factorPopUpButtonCell = [_factorPopUpButton cell];
         [factorPopUpButtonCell setArrowPosition:NSPopUpArrowAtBottom];
-        [factorPopUpButtonCell setBezelStyle:NSShadowlessSquareBezelStyle];
+        [factorPopUpButtonCell setBezelStyle:NSBezelStyleSmallSquare];
         [_factorPopUpButton setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
 
         // Populate it and size it to fit the just-added menu item cells.

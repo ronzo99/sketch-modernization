@@ -67,6 +67,10 @@ extern NSString *SKTGraphicKeysForValuesToObserveForUndoKey;
 // The value that is returned by -handleUnderPoint: to indicate that no selection handle is under the point.
 extern const NSInteger SKTGraphicNoHandle;
 
+// Archive and unarchive document property values, preserving support for legacy NSArchiver data.
+NSData *SKTArchivedDataForObject(id object);
+id SKTUnarchivedObjectFromData(NSData *data);
+
 @interface SKTGraphic : NSObject<NSCopying> {
     @private
 

@@ -150,7 +150,7 @@ NSString *SKTTextContentsKey = @"contents";
 
 
 // Conformance to the NSTextStorageDelegate protocol.
-- (void)textStorageDidProcessEditing:(NSNotification *)notification {
+- (void)textStorage:(NSTextStorage *)textStorage didProcessEditing:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta {
 
     // The work we're going to do here involves sending -glyphRangeForTextContainer: to a layout manager, but you can't send that message to a layout manager attached to a text storage that's still responding to -endEditing, so defer the work to a point where -endEditing has returned.
     [self performSelector:@selector(setHeightToMatchContents) withObject:nil afterDelay:0.0];
@@ -258,7 +258,7 @@ NSString *SKTTextContentsKey = @"contents";
 	// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
 	NSData *contentsData = [properties objectForKey:SKTTextContentsKey];
 	if ([contentsData isKindOfClass:[NSData class]]) {
-	    NSTextStorage *contents = [NSUnarchiver unarchiveObjectWithData:contentsData];
+	    NSTextStorage *contents = SKTUnarchivedObjectFromData(contentsData);
 	    if ([contents isKindOfClass:[NSTextStorage class]]) {
 		_contents = [contents retain];
 
@@ -278,7 +278,7 @@ NSString *SKTTextContentsKey = @"contents";
 
     // Let SKTGraphic do its job and then handle the one additional property defined by this subclass. The dictionary must contain nothing but values that can be written in old-style property lists.
     NSMutableDictionary *properties = [super properties];
-    [properties setObject:[NSArchiver archivedDataWithRootObject:[self contents]] forKey:SKTTextContentsKey];
+    [properties setObject:SKTArchivedDataForObject([self contents]) forKey:SKTTextContentsKey];
     return properties;
 
 }
@@ -313,7 +313,7 @@ NSString *SKTTextContentsKey = @"contents";
     if (isBeingCreatedOrEditing) {
 
 	// Just draw a focus ring.
-	[[NSColor knobColor] set];
+	[[NSColor controlBackgroundColor] set];
 	NSFrameRect(NSInsetRect(bounds, -1.0, -1.0));
 
     } else {

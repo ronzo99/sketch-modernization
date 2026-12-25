@@ -47,6 +47,48 @@
 
 #import "SKTGraphic.h"
 #import "SKTError.h"
+#import <string.h>
+
+
+NSData *SKTArchivedDataForObject(id object) {
+    NSError *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:NO error:&error];
+    NSCAssert(data != nil, @"Unable to archive object: %@", error);
+    return data;
+}
+
+// Returns nil if the data is damaged. Document and pasteboard data can come from outside this process, so a bad value must not crash the app; callers skip any value they can't read.
+id SKTUnarchivedObjectFromData(NSData *data) {
+    static const char keyedArchiveSignature[] = "bplist00";
+    if ([data length] >= sizeof(keyedArchiveSignature) - 1 && memcmp([data bytes], keyedArchiveSignature, sizeof(keyedArchiveSignature) - 1) == 0) {
+        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:NULL];
+        if (!unarchiver) {
+            return nil;
+        }
+        [unarchiver setRequiresSecureCoding:NO];
+        id object = nil;
+        @try {
+            object = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+            [unarchiver finishDecoding];
+        } @catch (NSException *exception) {
+            object = nil;
+        }
+        [unarchiver release];
+        return object;
+    }
+
+    // Legacy data written by older versions of Sketch with NSArchiver. NSUnarchiver is the only way to read it, and it raises an exception on damaged data.
+    id object = nil;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    @try {
+        object = [NSUnarchiver unarchiveObjectWithData:data];
+    } @catch (NSException *exception) {
+        object = nil;
+    }
+#pragma clang diagnostic pop
+    return object;
+}
 
 
 // String constants declared in the header. A lot of them aren't used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
@@ -259,7 +301,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
     // Because this data may have come from outside this process, don't assume that any property list object we get back is the right type.
     NSArray *graphics = nil;
-    NSArray *propertiesArray = [NSPropertyListSerialization propertyListFromData:data mutabilityOption:NSPropertyListImmutable format:NULL errorDescription:NULL];
+    NSArray *propertiesArray = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
     if (![propertiesArray isKindOfClass:[NSArray class]]) {
 	propertiesArray = nil;
     }
@@ -270,7 +312,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
     } else if (outError) {
 
-	// If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error description returned by +[NSPropertyListSerialization propertyListFromData:mutabilityOption:format:errorDescription:] would be pretty technical, and not the sort of thing that we should show to a user.
+	// If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error returned by +[NSPropertyListSerialization propertyListWithData:options:format:error:] would be pretty technical, and not the sort of thing that we should show to a user.
 	*outError = SKTErrorWithCode(SKTUnknownPasteboardReadError);
 
     }
@@ -315,7 +357,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 + (NSData *)pasteboardDataWithGraphics:(NSArray *)graphics {
 
     // Convert the contents of the document to a property list and then flatten the property list.
-    return [NSPropertyListSerialization dataFromPropertyList:[self propertiesWithGraphics:graphics] format:NSPropertyListBinaryFormat_v1_0 errorDescription:NULL];
+    return [NSPropertyListSerialization dataWithPropertyList:[self propertiesWithGraphics:graphics] format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
 
 }
 
@@ -359,8 +401,11 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 	NSData *fillColorData = [properties objectForKey:SKTGraphicFillColorKey];
 	if ([fillColorData isKindOfClass:dataClass]) {
-	    [_fillColor release];
-	    _fillColor = [[NSUnarchiver unarchiveObjectWithData:fillColorData] retain];
+	    NSColor *fillColor = SKTUnarchivedObjectFromData(fillColorData);
+	    if ([fillColor isKindOfClass:[NSColor class]]) {
+		[_fillColor release];
+		_fillColor = [fillColor retain];
+	    }
 	}
 	NSNumber *isDrawingStrokeNumber = [properties objectForKey:SKTGraphicIsDrawingStrokeKey];
 	if ([isDrawingStrokeNumber isKindOfClass:numberClass]) {
@@ -368,8 +413,11 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 	NSData *strokeColorData = [properties objectForKey:SKTGraphicStrokeColorKey];
 	if ([strokeColorData isKindOfClass:dataClass]) {
-	    [_strokeColor release];
-	    _strokeColor = [[NSUnarchiver unarchiveObjectWithData:strokeColorData] retain];
+	    NSColor *strokeColor = SKTUnarchivedObjectFromData(strokeColorData);
+	    if ([strokeColor isKindOfClass:[NSColor class]]) {
+		[_strokeColor release];
+		_strokeColor = [strokeColor retain];
+	    }
 	}
 	NSNumber *strokeWidthNumber = [properties objectForKey:SKTGraphicStrokeWidthKey];
 	if ([strokeWidthNumber isKindOfClass:numberClass]) {
@@ -390,12 +438,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
     [properties setObject:[NSNumber numberWithBool:[self isDrawingFill]] forKey:SKTGraphicIsDrawingFillKey];
     NSColor *fillColor = [self fillColor];
     if (fillColor) {
-        [properties setObject:[NSArchiver archivedDataWithRootObject:fillColor] forKey:SKTGraphicFillColorKey];
+        [properties setObject:SKTArchivedDataForObject(fillColor) forKey:SKTGraphicFillColorKey];
     }
     [properties setObject:[NSNumber numberWithBool:[self isDrawingStroke]] forKey:SKTGraphicIsDrawingStrokeKey];
     NSColor *strokeColor = [self strokeColor];
     if (strokeColor) {
-        [properties setObject:[NSArchiver archivedDataWithRootObject:strokeColor] forKey:SKTGraphicStrokeColorKey];
+        [properties setObject:SKTArchivedDataForObject(strokeColor) forKey:SKTGraphicStrokeColorKey];
     }
     [properties setObject:[NSNumber numberWithDouble:[self strokeWidth]] forKey:SKTGraphicStrokeWidthKey];
     return properties;
@@ -521,11 +569,11 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
     
     // Draw the shadow of the handle.
     NSRect handleShadowBounds = NSOffsetRect(handleBounds, 1.0f, 1.0f);
-    [[NSColor controlDarkShadowColor] set];
+    [[NSColor separatorColor] set];
     NSRectFill(handleShadowBounds);
 
     // Draw the handle itself.
-    [[NSColor knobColor] set];
+    [[NSColor controlBackgroundColor] set];
     NSRectFill(handleBounds);
 
 }

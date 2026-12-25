@@ -49,7 +49,7 @@
 
 @class SKTGraphicView, SKTGrid, SKTZoomingScrollView;
 
-@interface SKTWindowController : NSWindowController {
+@interface SKTWindowController : NSWindowController<NSMenuItemValidation> {
     @private
 
     // The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. 

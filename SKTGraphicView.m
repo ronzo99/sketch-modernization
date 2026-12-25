@@ -97,7 +97,7 @@ static CGFloat SKTGraphicViewDefaultPasteCascadeDelta = 10.0;
     if (self) {
 
 	// Specify what kind of pasteboard types this view can handle being dropped on it.
-        [self registerForDraggedTypes:[[NSArray arrayWithObjects:NSColorPboardType, NSFilenamesPboardType, nil] arrayByAddingObjectsFromArray:[NSImage imagePasteboardTypes]]];
+        [self registerForDraggedTypes:[[NSArray arrayWithObjects:NSPasteboardTypeColor, NSPasteboardTypeFileURL, nil] arrayByAddingObjectsFromArray:[NSImage imageTypes]]];
 
 	// Initalize the cascading of pasted graphics.
         _pasteboardChangeCount = -1;
@@ -490,7 +490,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
     // If the user is in the middle of selecting draw the selection rectangle.
     if (!NSEqualRects(_marqueeSelectionBounds, NSZeroRect)) {
-        [[NSColor knobColor] set];
+        [[NSColor controlBackgroundColor] set];
         NSFrameRect(_marqueeSelectionBounds);
     }
 
@@ -712,8 +712,8 @@ A person who assumes that a -set... method always succeeds, and always sets the 
         [self beginEchoingMoveToRulers:selBounds];
     }
     
-    while ([event type]!=NSLeftMouseUp) {
-        event = [[self window] nextEventMatchingMask:(NSLeftMouseDraggedMask | NSLeftMouseUpMask)];
+    while ([event type]!=NSEventTypeLeftMouseUp) {
+        event = [[self window] nextEventMatchingMask:(NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp)];
 	[self autoscroll:event];
         curPoint = [self convertPoint:[event locationInWindow] fromView:nil];
         if (!isMoving && ((fabs(curPoint.x - lastPoint.x) >= 2.0) || (fabs(curPoint.y - lastPoint.y) >= 2.0))) {
@@ -764,8 +764,8 @@ A person who assumes that a -set... method always succeeds, and always sets the 
         [self beginEchoingMoveToRulers:[graphic bounds]];
     }
 
-    while ([event type]!=NSLeftMouseUp) {
-        event = [[self window] nextEventMatchingMask:(NSLeftMouseDraggedMask | NSLeftMouseUpMask)];
+    while ([event type]!=NSEventTypeLeftMouseUp) {
+        event = [[self window] nextEventMatchingMask:(NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp)];
 	[self autoscroll:event];
         NSPoint handleLocation = [self convertPoint:[event locationInWindow] fromView:nil];
 	if (_grid) {
@@ -875,8 +875,8 @@ A person who assumes that a -set... method always succeeds, and always sets the 
     // Dequeue and handle mouse events until the user lets go of the mouse button.
     NSIndexSet *oldSelectionIndexes = [self selectionIndexes];
     NSPoint originalMouseLocation = [self convertPoint:[event locationInWindow] fromView:nil];
-    while ([event type]!=NSLeftMouseUp) {
-	event = [[self window] nextEventMatchingMask:(NSLeftMouseDraggedMask | NSLeftMouseUpMask)];
+    while ([event type]!=NSEventTypeLeftMouseUp) {
+	event = [[self window] nextEventMatchingMask:(NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp)];
 	[self autoscroll:event];
 	NSPoint currentMouseLocation = [self convertPoint:[event locationInWindow] fromView:nil];
 
@@ -917,7 +917,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 - (void)selectAndTrackMouseWithEvent:(NSEvent *)event {
 
     // Are we changing the existing selection instead of setting a new one?
-    BOOL modifyingExistingSelection = ([event modifierFlags] & NSShiftKeyMask) ? YES : NO;
+    BOOL modifyingExistingSelection = ([event modifierFlags] & NSEventModifierFlagShift) ? YES : NO;
 
     // Has the user clicked on a graphic?
     NSPoint mouseLocation = [self convertPoint:[event locationInWindow] fromView:nil];
@@ -975,8 +975,8 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 	    } else {
 		
 		// No. Just swallow mouse events until the user lets go of the mouse button. We don't even bother autoscrolling here.
-		while ([event type]!=NSLeftMouseUp) {
-		    event = [[self window] nextEventMatchingMask:(NSLeftMouseDraggedMask | NSLeftMouseUpMask)];
+		while ([event type]!=NSEventTypeLeftMouseUp) {
+		    event = [[self window] nextEventMatchingMask:(NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp)];
 		}
 		
 	    }
@@ -1133,25 +1133,22 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 
 - (BOOL)makeNewImageFromContentsOfFile:(NSString *)filename atPoint:(NSPoint)point {
-    NSString *extension = [filename pathExtension];
-    if ([[NSImage imageFileTypes] containsObject:extension]) {
-        NSImage *contents = [[NSImage alloc] initWithContentsOfFile:filename];
-        if (contents) {
-            SKTImage *newImage = [[SKTImage alloc] initWithPosition:point contents:contents];
-            [contents release];
-            [[self mutableGraphics] insertObject:newImage atIndex:0];
-            [newImage release];
-	    [self changeSelectionIndexes:[NSIndexSet indexSetWithIndex:0]];
-	    return YES;
-        }
+    NSImage *contents = [[NSImage alloc] initWithContentsOfFile:filename];
+    if (!contents) {
+        return NO;
     }
-    return NO;
+
+    SKTImage *newImage = [[SKTImage alloc] initWithPosition:point contents:contents];
+    [contents release];
+    [[self mutableGraphics] insertObject:newImage atIndex:0];
+    [newImage release];
+    [self changeSelectionIndexes:[NSIndexSet indexSetWithIndex:0]];
+    return YES;
 }
 
 
 - (BOOL)makeNewImageFromPasteboard:(NSPasteboard *)pboard atPoint:(NSPoint)point {
-    NSString *type = [pboard availableTypeFromArray:[NSImage imagePasteboardTypes]];
-    if (type) {
+    if ([pboard canReadObjectForClasses:[NSArray arrayWithObject:[NSImage class]] options:nil]) {
         NSImage *contents = [[NSImage alloc] initWithPasteboard:pboard];
         if (contents) {
 	    NSPoint imageOrigin = NSMakePoint(point.x, (point.y - [contents size].height));
@@ -1170,10 +1167,10 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 - (IBAction)copy:(id)sender {
     NSArray *selectedGraphics = [self selectedGraphics];
     NSPasteboard *pasteboard = [NSPasteboard generalPasteboard];
-    [pasteboard declareTypes:[NSArray arrayWithObjects:SKTGraphicViewPasteboardType, NSPDFPboardType, NSTIFFPboardType, nil] owner:nil];
+    [pasteboard declareTypes:[NSArray arrayWithObjects:SKTGraphicViewPasteboardType, NSPasteboardTypePDF, NSPasteboardTypeTIFF, nil] owner:nil];
     [pasteboard setData:[[SKTGraphic class] pasteboardDataWithGraphics:selectedGraphics] forType:SKTGraphicViewPasteboardType];
-    [pasteboard setData:[[SKTRenderingView class] pdfDataWithGraphics:selectedGraphics] forType:NSPDFPboardType];
-    [pasteboard setData:[[SKTRenderingView class] tiffDataWithGraphics:selectedGraphics error:NULL] forType:NSTIFFPboardType];
+    [pasteboard setData:[[SKTRenderingView class] pdfDataWithGraphics:selectedGraphics] forType:NSPasteboardTypePDF];
+    [pasteboard setData:[[SKTRenderingView class] tiffDataWithGraphics:selectedGraphics error:NULL] forType:NSPasteboardTypeTIFF];
     _pasteboardChangeCount = [pasteboard changeCount];
     _pasteCascadeNumber = 1;
     _pasteCascadeDelta = NSMakePoint(SKTGraphicViewDefaultPasteCascadeDelta, SKTGraphicViewDefaultPasteCascadeDelta);
@@ -1191,7 +1188,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
     // We let the user paste graphics, image files, and image data.
     NSPasteboard *pasteboard = [NSPasteboard generalPasteboard];
-    NSString *typeName = [pasteboard availableTypeFromArray:[NSArray arrayWithObjects:SKTGraphicViewPasteboardType, NSFilenamesPboardType, nil]];
+    NSString *typeName = [pasteboard availableTypeFromArray:[NSArray arrayWithObjects:SKTGraphicViewPasteboardType, NSPasteboardTypeFileURL, nil]];
     if ([typeName isEqualToString:SKTGraphicViewPasteboardType]) {
 
 	// You can't trust anything that might have been put on the pasteboard by another application, so be ready for +[SKTGraphic graphicsWithPasteboardData:error:] to fail and return nil.
@@ -1235,11 +1232,11 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 	}
 
-    } else if ([typeName isEqualToString:NSFilenamesPboardType]) {
-	NSArray *filenames = [pasteboard propertyListForType:NSFilenamesPboardType];
-	if ([filenames count] == 1) {
-	    NSString *filename = [filenames objectAtIndex:0];
-	    if ([self makeNewImageFromContentsOfFile:filename atPoint:NSMakePoint(50, 50)]) {
+    } else if ([typeName isEqualToString:NSPasteboardTypeFileURL]) {
+	NSArray *fileURLs = [pasteboard readObjectsForClasses:[NSArray arrayWithObject:[NSURL class]] options:[NSDictionary dictionaryWithObject:[NSNumber numberWithBool:YES] forKey:NSPasteboardURLReadingFileURLsOnlyKey]];
+	if ([fileURLs count] == 1) {
+	    NSURL *fileURL = [fileURLs objectAtIndex:0];
+	    if ([self makeNewImageFromContentsOfFile:[fileURL path] atPoint:NSMakePoint(50, 50)]) {
 		[[self undoManager] setActionName:NSLocalizedStringFromTable(@"Paste", @"UndoStrings", @"Action name for paste.")];
 	    }
 	}
@@ -1253,24 +1250,23 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 #pragma mark *** Drag and Drop ***
 
 
-- (NSUInteger)dragOperationForDraggingInfo:(id <NSDraggingInfo>)sender {
+- (NSDragOperation)dragOperationForDraggingInfo:(id <NSDraggingInfo>)sender {
     NSPasteboard *pboard = [sender draggingPasteboard];
-    NSString *type = [pboard availableTypeFromArray:[NSArray arrayWithObjects:NSColorPboardType, NSFilenamesPboardType, nil]];
+    NSString *type = [pboard availableTypeFromArray:[NSArray arrayWithObjects:NSPasteboardTypeColor, NSPasteboardTypeFileURL, nil]];
     
     if (type) {
-        if ([type isEqualToString:NSColorPboardType]) {
+        if ([type isEqualToString:NSPasteboardTypeColor]) {
             NSPoint point = [self convertPoint:[sender draggingLocation] fromView:nil];
             if ([self graphicUnderPoint:point index:NULL isSelected:NULL handle:NULL]) {
                 return NSDragOperationGeneric;
             }
         }
-        if ([type isEqualToString:NSFilenamesPboardType]) {
+        if ([type isEqualToString:NSPasteboardTypeFileURL]) {
             return NSDragOperationCopy;
         }
     }
     
-    type = [pboard availableTypeFromArray:[NSImage imagePasteboardTypes]];
-    if (type) {
+    if ([pboard canReadObjectForClasses:[NSArray arrayWithObject:[NSImage class]] options:nil]) {
         return NSDragOperationCopy;
     }
     
@@ -1279,10 +1275,10 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 
 // Conformance to the NSObject(NSDraggingDestination) informal protocol.
-- (NSUInteger)draggingEntered:(id <NSDraggingInfo>)sender {
+- (NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender {
     return [self dragOperationForDraggingInfo:sender];
 }
-- (NSUInteger)draggingUpdated:(id <NSDraggingInfo>)sender {
+- (NSDragOperation)draggingUpdated:(id <NSDraggingInfo>)sender {
     return [self dragOperationForDraggingInfo:sender];
 }
 - (void)draggingExited:(id <NSDraggingInfo>)sender {
@@ -1296,24 +1292,24 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 }
 - (void)concludeDragOperation:(id <NSDraggingInfo>)sender {
     NSPasteboard *pboard = [sender draggingPasteboard];
-    NSString *type = [pboard availableTypeFromArray:[NSArray arrayWithObjects:NSColorPboardType, NSFilenamesPboardType, nil]];
+    NSString *type = [pboard availableTypeFromArray:[NSArray arrayWithObjects:NSPasteboardTypeColor, NSPasteboardTypeFileURL, nil]];
     NSPoint point = [self convertPoint:[sender draggingLocation] fromView:nil];
     NSPoint draggedImageLocation = [self convertPoint:[sender draggedImageLocation] fromView:nil];
     
     if (type) {
-        if ([type isEqualToString:NSColorPboardType]) {
+        if ([type isEqualToString:NSPasteboardTypeColor]) {
             SKTGraphic *hitGraphic = [self graphicUnderPoint:point index:NULL isSelected:NULL handle:NULL];
             
             if (hitGraphic) {
                 NSColor *color = [[NSColor colorFromPasteboard:pboard] colorWithAlphaComponent:1.0];
                 [hitGraphic setColor:color];
             }
-        } else if ([type isEqualToString:NSFilenamesPboardType]) {
-            NSArray *filenames = [pboard propertyListForType:NSFilenamesPboardType];
+        } else if ([type isEqualToString:NSPasteboardTypeFileURL]) {
+            NSArray *fileURLs = [pboard readObjectsForClasses:[NSArray arrayWithObject:[NSURL class]] options:[NSDictionary dictionaryWithObject:[NSNumber numberWithBool:YES] forKey:NSPasteboardURLReadingFileURLsOnlyKey]];
             // Handle multiple files (cascade them?)
-            if ([filenames count] == 1) {
-                NSString *filename = [filenames objectAtIndex:0];
-                [self makeNewImageFromContentsOfFile:filename atPoint:point];
+            if ([fileURLs count] == 1) {
+                NSURL *fileURL = [fileURLs objectAtIndex:0];
+                [self makeNewImageFromContentsOfFile:[fileURL path] atPoint:point];
             }
         }
         return;
@@ -1353,7 +1349,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 }
 
 
-// Conformance to the NSObject(NSMenuValidation) informal protocol.
+// Conformance to the NSMenuItemValidation protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     SEL action = [item action];
     
@@ -1598,7 +1594,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 }
 
 
-// Conformance to the NSObject(NSColorPanelResponderMethod) informal protocol.
+// Conformance to the NSColorChanging protocol.
 - (void)changeColor:(id)sender {
     
     // Change the color of every selected graphic.

@@ -55,6 +55,7 @@
 #import "SKTRectangle.h"
 #import "SKTText.h"
 #import "SKTWindowController.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 
 // String constants declared in the header.
@@ -65,7 +66,7 @@ NSString *SKTDocumentGraphicsKey = @"graphics";
 static NSString *SKTDocumentUndoKeysObservationContext = @"com.apple.SKTDocument.undoKeys";
 static NSString *SKTDocumentUndoObservationContext = @"com.apple.SKTDocument.undo";
 
-// The document type names that must also be used in the application's Info.plist file. We'll take out all uses of SKTDocumentOldTypeName and SKTDocumentOldVersion1TypeName (and NSPDFPboardType and NSTIFFPboardType) someday when we drop 10.4 compatibility and we can just use UTIs everywhere.
+// These identifiers match the document types declared in the application's Info.plist. The old names remain supported when opening documents created before UTI-based file types were introduced.
 static NSString *SKTDocumentOldTypeName = @"Apple Sketch document";
 static NSString *SKTDocumentNewTypeName = @"com.apple.sketch2";
 static NSString *SKTDocumentOldVersion1TypeName = @"Apple Sketch 1 document";
@@ -74,7 +75,14 @@ static NSString *SKTDocumentNewVersion1TypeName = @"com.apple.sketch1";
 // More keys, and a version number, which are just used in Sketch's property-list-based file format.
 static NSString *SKTDocumentVersionKey = @"version";
 static NSString *SKTDocumentPrintInfoKey = @"printInfo";
-static NSInteger SKTDocumentCurrentVersion = 2;
+static NSInteger SKTDocumentCurrentVersion = 3;
+
+static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIdentifier) {
+    UTType *type = [UTType typeWithIdentifier:typeName];
+    UTType *supertype = [UTType typeWithIdentifier:supertypeIdentifier];
+    return type && supertype && [type conformsToType:supertype];
+}
+
 
 
 // Some methods are invoked by methods above them in this file.
@@ -241,16 +249,14 @@ static NSInteger SKTDocumentCurrentVersion = 2;
 // This method will only be invoked on Mac 10.4 and later. If you're writing an application that has to run on 10.3.x and earlier you should override -loadDataRepresentation:ofType: instead.
 - (BOOL)readFromData:(NSData *)data ofType:(NSString *)typeName error:(NSError **)outError {
 
-    // This application's Info.plist only declares two document types, which go by the names SKTDocumentOldTypeName/SKTDocumentOldVersion1TypeName (on Mac OS 10.4) or SKTDocumentNewTypeName/SKTDocumentNewVersion1TypeName (on 10.5), for which it can play the "editor" role, and none for which it can play the "viewer" role, so the type better match one of those. Notice that we don't compare uniform type identifiers (UTIs) with -isEqualToString:. We use -[NSWorkspace type:conformsToType:] (new in 10.5), which is nearly always the correct thing to do with UTIs.
+    // This application's Info.plist only declares two document types, which go by the names SKTDocumentOldTypeName/SKTDocumentOldVersion1TypeName (on Mac OS 10.4) or SKTDocumentNewTypeName/SKTDocumentNewVersion1TypeName (on 10.5), for which it can play the "editor" role, and none for which it can play the "viewer" role, so the type better match one of those. Notice that we don't compare uniform type identifiers (UTIs) with -isEqualToString:. We use Uniform Type Identifiers conformance checks for modern file types while retaining legacy names for older documents.
     BOOL readSuccessfully;
     NSArray *graphics = nil;
     NSPrintInfo *printInfo = nil;
-    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-    BOOL useTypeConformance = [workspace respondsToSelector:@selector(type:conformsToType:)];
-    if ((useTypeConformance && [workspace type:typeName conformsToType:SKTDocumentNewTypeName]) || [typeName isEqualToString:SKTDocumentOldTypeName]) {
+    if (SKTTypeNameConformsToType(typeName, SKTDocumentNewTypeName) || [typeName isEqualToString:SKTDocumentOldTypeName]) {
 
 	// The file uses Sketch 2's new format. Read in the property list.
-	NSDictionary *properties = [NSPropertyListSerialization propertyListFromData:data mutabilityOption:NSPropertyListImmutable format:NULL errorDescription:NULL];
+	NSDictionary *properties = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
 	if (properties) {
 
 	    // Get the graphics. Strictly speaking the property list of an empty document should have an empty graphics array, not no graphics array, but we cope easily with either. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
@@ -259,18 +265,21 @@ static NSInteger SKTDocumentCurrentVersion = 2;
 
 	    // Get the page setup. There's no point in considering the opening of the document to have failed if we can't get print info. A more finished app might present a panel warning the user that something's fishy though.
 	    NSData *printInfoData = [properties objectForKey:SKTDocumentPrintInfoKey];
-	    printInfo = [printInfoData isKindOfClass:[NSData class]] ? [NSUnarchiver unarchiveObjectWithData:printInfoData] : [[[NSPrintInfo alloc] init] autorelease];
+	    printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectFromData(printInfoData) : nil;
+	    if (![printInfo isKindOfClass:[NSPrintInfo class]]) {
+		printInfo = [[[NSPrintInfo alloc] init] autorelease];
+	    }
 
 	} else if (outError) {
 
-	    // If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error description returned by +[NSPropertyListSerialization propertyListFromData:mutabilityOption:format:errorDescription:] would be pretty technical, and not the sort of thing that we should show to a user.
+	    // If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error returned by +[NSPropertyListSerialization propertyListWithData:options:format:error:] would be pretty technical, and not the sort of thing that we should show to a user.
 	    *outError = SKTErrorWithCode(SKTUnknownFileReadError);
 	
 	}
 	readSuccessfully = properties ? YES : NO;
 
     } else {
-	NSParameterAssert((useTypeConformance && [workspace type:typeName conformsToType:SKTDocumentNewVersion1TypeName]) || [typeName isEqualToString:SKTDocumentOldVersion1TypeName]);
+	NSParameterAssert(SKTTypeNameConformsToType(typeName, SKTDocumentNewVersion1TypeName) || [typeName isEqualToString:SKTDocumentOldVersion1TypeName]);
 
 	// The file uses Sketch's old format. Sketch is still a work in progress.
 	graphics = [NSArray array];
@@ -305,27 +314,25 @@ static NSInteger SKTDocumentCurrentVersion = 2;
     // - Sketch has a "Save a Copy As..." file menu item that results in NSSaveToOperations,
     // we know that that the type names we have to handle here include:
     // - SKTDocumentOldTypeName (on Mac OS 10.4) or SKTDocumentNewTypeName (on 10.5), because this application's Info.plist file declares that instances of this class can play the "editor" role for it, and
-    // - NSPDFPboardType (on 10.4) or kUTTypePDF (on 10.5) and NSTIFFPboardType (on 10.4) or kUTTypeTIFF (on 10.5), because according to the Info.plist a Sketch document is exportable as them.
-    // We use -[NSWorkspace type:conformsToType:] (new in 10.5), which is nearly always the correct thing to do with UTIs, but the arguments are reversed here compared to what's typical. Think about it: this method doesn't know how to write any particular subtype of the supported types, so it should assert if it's asked to. It does however effectively know how to write all of the supertypes of the supported types (like public.data), and there's no reason for it to refuse to do so. Not particularly useful in the context of an app like Sketch, but correct.
+    // - NSPasteboardTypePDF and NSPasteboardTypeTIFF, because according to the Info.plist a Sketch document is exportable as them.
+    // We use Uniform Type Identifiers conformance checks; the arguments are reversed here so this method accepts supertypes of its supported output formats. Think about it: this method doesn't know how to write any particular subtype of the supported types, so it should assert if it's asked to. It does however effectively know how to write all of the supertypes of the supported types (like public.data), and there's no reason for it to refuse to do so. Not particularly useful in the context of an app like Sketch, but correct.
     // If we had reason to believe that +[SKTRenderingView pdfDataWithGraphics:] or +[SKTGraphic propertiesWithGraphics:] could return nil we would have to arrange for *outError to be set to a real value when that happens. If you signal failure in a method that takes an error: parameter and outError!=NULL you must set *outError to something decent.
     NSData *data;
     NSArray *graphics = [self graphics];
     NSPrintInfo *printInfo = [self printInfo];
-    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-    BOOL useTypeConformance = [workspace respondsToSelector:@selector(type:conformsToType:)];
-    if ((useTypeConformance && [workspace type:SKTDocumentNewTypeName conformsToType:typeName]) || [typeName isEqualToString:SKTDocumentOldTypeName]) {
+    if (SKTTypeNameConformsToType(SKTDocumentNewTypeName, typeName) || [typeName isEqualToString:SKTDocumentOldTypeName]) {
 
 	// Convert the contents of the document to a property list and then flatten the property list.
 	NSMutableDictionary *properties = [NSMutableDictionary dictionary];
 	[properties setObject:[NSNumber numberWithInteger:SKTDocumentCurrentVersion] forKey:SKTDocumentVersionKey];
 	[properties setObject:[SKTGraphic propertiesWithGraphics:graphics] forKey:SKTDocumentGraphicsKey];
-	[properties setObject:[NSArchiver archivedDataWithRootObject:printInfo] forKey:SKTDocumentPrintInfoKey];
-	data = [NSPropertyListSerialization dataFromPropertyList:properties format:NSPropertyListBinaryFormat_v1_0 errorDescription:NULL];
+	[properties setObject:SKTArchivedDataForObject(printInfo) forKey:SKTDocumentPrintInfoKey];
+	data = [NSPropertyListSerialization dataWithPropertyList:properties format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
 
-    } else if ((useTypeConformance && [workspace type:(NSString *)kUTTypePDF conformsToType:typeName]) || [typeName isEqualToString:NSPDFPboardType]) {
+    } else if (SKTTypeNameConformsToType(NSPasteboardTypePDF, typeName)) {
 	data = [SKTRenderingView pdfDataWithGraphics:graphics];
     } else {
-	NSParameterAssert((useTypeConformance && [workspace type:(NSString *)kUTTypeTIFF conformsToType:typeName]) || [typeName isEqualToString:NSTIFFPboardType]);
+	NSParameterAssert(SKTTypeNameConformsToType(NSPasteboardTypeTIFF, typeName));
 	data = [SKTRenderingView tiffDataWithGraphics:graphics error:outError];
     }
     return data;

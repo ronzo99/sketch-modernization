@@ -75,7 +75,7 @@
 - (NSAppleEventDescriptor *)scriptingRGBColorDescriptor {
 
     // RGBColors contain 16-bit red, green, and blue components.
-    NSColor *colorAsCalibratedRGB = [self colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+    NSColor *colorAsCalibratedRGB = [self colorUsingColorSpace:[NSColorSpace genericRGBColorSpace]];
     RGBColor qdColor;
     qdColor.red = (unsigned short)([colorAsCalibratedRGB redComponent] * 65535.0f);
     qdColor.green = (unsigned short)([colorAsCalibratedRGB greenComponent] * 65535.0f);
