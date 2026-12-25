@@ -50,6 +50,10 @@
 #import "SKTGraphic.h"
 
 
+// The resolution of the TIFFs that Sketch makes, which matches a Retina display.
+static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
+
+
 @implementation SKTRenderingView
 
 
@@ -71,13 +75,18 @@
     NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
     if (!NSIsEmptyRect(bounds)) {
 	
-	// Create a new image and prepare to draw in it. Get the graphics context for it after we lock focus, not before.
-	NSImage *image = [[NSImage alloc] initWithSize:bounds.size];
-	// The flipped coordinate system is applied to the drawing transform below.
-	[image lockFocus];
-	NSGraphicsContext *currentContext = [NSGraphicsContext currentContext];
-	
-	// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place.
+	// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
+	NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+	NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+	[bitmap setSize:bounds.size];
+
+	// Prepare to draw in the bitmap.
+	[NSGraphicsContext saveGraphicsState];
+	NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+	[NSGraphicsContext setCurrentContext:currentContext];
+
+	// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place. Sketch's coordinate system is flipped, so flip it.
 	NSAffineTransform *transform = [NSAffineTransform transform];
 	[transform translateXBy:0.0f yBy:bounds.size.height];
 	[transform scaleXBy:1.0f yBy:-1.0f];
@@ -95,8 +104,8 @@
 	}
 	
 	// We're done drawing.
-	[image unlockFocus];
-	tiffData = [image TIFFRepresentation];
+	[NSGraphicsContext restoreGraphicsState];
+	tiffData = [bitmap TIFFRepresentation];
 	
     } else if (outError) {
 	
