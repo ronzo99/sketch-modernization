@@ -255,8 +255,8 @@ NSString *SKTTextContentsKey = @"contents";
 	// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
 	NSData *contentsData = [properties objectForKey:SKTTextContentsKey];
 	if ([contentsData isKindOfClass:[NSData class]]) {
-	    NSTextStorage *contents = SKTUnarchivedObjectFromData(contentsData);
-	    if ([contents isKindOfClass:[NSTextStorage class]]) {
+	    NSTextStorage *contents = SKTUnarchivedObjectOfClassFromData([NSTextStorage class], contentsData);
+	    if (contents) {
 		_contents = contents;
 
 		// We need to be notified whenever the text storage changes.
@@ -275,7 +275,10 @@ NSString *SKTTextContentsKey = @"contents";
 
     // Let SKTGraphic do its job and then handle the one additional property defined by this subclass. The dictionary must contain nothing but values that can be written in old-style property lists.
     NSMutableDictionary *properties = [super properties];
-    [properties setObject:SKTArchivedDataForObject([self contents]) forKey:SKTTextContentsKey];
+
+    // Archive a copy of the text storage. The original's delegate is this object, which secure coding can't archive.
+    NSTextStorage *contents = [[NSTextStorage alloc] initWithAttributedString:[self contents]];
+    [properties setObject:SKTArchivedDataForObject(contents) forKey:SKTTextContentsKey];
     return properties;
 
 }

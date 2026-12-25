@@ -50,33 +50,24 @@
 #import <string.h>
 
 
-NSData *SKTArchivedDataForObject(id object) {
+NSData *SKTArchivedDataForObject(id<NSSecureCoding> object) {
     NSError *error = nil;
-    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:NO error:&error];
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:YES error:&error];
     NSCAssert(data != nil, @"Unable to archive object: %@", error);
     return data;
 }
 
-// Returns nil if the data is damaged. Document and pasteboard data can come from outside this process, so a bad value must not crash the app; callers skip any value they can't read.
-id SKTUnarchivedObjectFromData(NSData *data) {
+// Returns nil if the data is damaged or doesn't hold an objectClass. Document and pasteboard data can come from outside this process, so a bad value must not crash the app, and secure coding makes sure no class other than objectClass is instantiated from keyed archives; callers skip any value they can't read. Keyed archives that older versions of Sketch wrote without secure coding still read correctly this way.
+id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data) {
     static const char keyedArchiveSignature[] = "bplist00";
     if ([data length] >= sizeof(keyedArchiveSignature) - 1 && memcmp([data bytes], keyedArchiveSignature, sizeof(keyedArchiveSignature) - 1) == 0) {
-        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:NULL];
-        if (!unarchiver) {
-            return nil;
-        }
-        [unarchiver setRequiresSecureCoding:NO];
-        id object = nil;
-        @try {
-            object = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
-            [unarchiver finishDecoding];
-        } @catch (NSException *exception) {
-            object = nil;
-        }
-        return object;
+        id object = [NSKeyedUnarchiver unarchivedObjectOfClass:objectClass fromData:data error:NULL];
+
+        // Secure coding still lets basic property list values like strings and numbers through, so check the class.
+        return [object isKindOfClass:objectClass] ? object : nil;
     }
 
-    // Legacy data written by older versions of Sketch with NSArchiver. NSUnarchiver is the only way to read it, and it raises an exception on damaged data.
+    // Legacy data written by older versions of Sketch with NSArchiver. NSUnarchiver is the only way to read it, and it raises an exception on damaged data. It has no secure coding, so it can't limit which classes it instantiates; only the class check below applies.
     id object = nil;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -86,7 +77,7 @@ id SKTUnarchivedObjectFromData(NSData *data) {
         object = nil;
     }
 #pragma clang diagnostic pop
-    return object;
+    return [object isKindOfClass:objectClass] ? object : nil;
 }
 
 
@@ -389,8 +380,8 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 	NSData *fillColorData = [properties objectForKey:SKTGraphicFillColorKey];
 	if ([fillColorData isKindOfClass:dataClass]) {
-	    NSColor *fillColor = SKTUnarchivedObjectFromData(fillColorData);
-	    if ([fillColor isKindOfClass:[NSColor class]]) {
+	    NSColor *fillColor = SKTUnarchivedObjectOfClassFromData([NSColor class], fillColorData);
+	    if (fillColor) {
 		_fillColor = fillColor;
 	    }
 	}
@@ -400,8 +391,8 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 	NSData *strokeColorData = [properties objectForKey:SKTGraphicStrokeColorKey];
 	if ([strokeColorData isKindOfClass:dataClass]) {
-	    NSColor *strokeColor = SKTUnarchivedObjectFromData(strokeColorData);
-	    if ([strokeColor isKindOfClass:[NSColor class]]) {
+	    NSColor *strokeColor = SKTUnarchivedObjectOfClassFromData([NSColor class], strokeColorData);
+	    if (strokeColor) {
 		_strokeColor = strokeColor;
 	    }
 	}

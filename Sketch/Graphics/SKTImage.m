@@ -128,8 +128,8 @@ static NSString *SKTImageContentsKey = @"contents";
 	// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
 	NSData *contentsData = [properties objectForKey:SKTImageContentsKey];
 	if ([contentsData isKindOfClass:[NSData class]]) {
-	    NSImage *contents = SKTUnarchivedObjectFromData(contentsData);
-	    if ([contents isKindOfClass:[NSImage class]]) {
+	    NSImage *contents = SKTUnarchivedObjectOfClassFromData([NSImage class], contentsData);
+	    if (contents) {
 		_contents = contents;
 	    }
 	}

@@ -236,8 +236,8 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
 	    // Get the page setup. There's no point in considering the opening of the document to have failed if we can't get print info. A more finished app might present a panel warning the user that something's fishy though.
 	    NSData *printInfoData = [properties objectForKey:SKTDocumentPrintInfoKey];
-	    printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectFromData(printInfoData) : nil;
-	    if (![printInfo isKindOfClass:[NSPrintInfo class]]) {
+	    printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectOfClassFromData([NSPrintInfo class], printInfoData) : nil;
+	    if (!printInfo) {
 		printInfo = [[NSPrintInfo alloc] init];
 	    }
 
@@ -297,7 +297,8 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 	NSMutableDictionary *properties = [NSMutableDictionary dictionary];
 	[properties setObject:[NSNumber numberWithInteger:SKTDocumentCurrentVersion] forKey:SKTDocumentVersionKey];
 	[properties setObject:[SKTGraphic propertiesWithGraphics:graphics] forKey:SKTDocumentGraphicsKey];
-	[properties setObject:SKTArchivedDataForObject(printInfo) forKey:SKTDocumentPrintInfoKey];
+	// NSPrintInfo supports secure coding at runtime even though the SDK only declares NSCoding conformance.
+	[properties setObject:SKTArchivedDataForObject((id<NSSecureCoding>)printInfo) forKey:SKTDocumentPrintInfoKey];
 	data = [NSPropertyListSerialization dataWithPropertyList:properties format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
 
     } else if (SKTTypeNameConformsToType(NSPasteboardTypePDF, typeName)) {
