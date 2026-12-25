@@ -47,22 +47,21 @@
 
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 // The "any" key described down below.
-extern NSString *SKTGridAnyKey;
+extern NSString *const SKTGridAnyKey;
 
-@interface SKTGrid : NSObject {
-	@private
+@interface SKTGrid : NSObject
 
-	// The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. There isn't a full complement of corresponding getter or setter methods. KVC's direct instance variable access, KVO's autonotifying, and KVO's property dependency mechanism make them unnecessary. If in the future we decide that we need to do more complicated things when these values are gotten or set we can add getter and setter methods then, and no bound object will know the difference (so don't let me hear any more guff about direct ivar access "breaking encapsulation").
-	NSColor *_color;
-	CGFloat _spacing;
-	BOOL _isAlwaysShown;
-	BOOL _isConstraining;
-
-	// Sometimes we temporarily show the grid to provide feedback for user changes to the grid spacing. When we do that we use a timer to turn it off again.
-	__weak NSTimer *_hidingTimer;
-    
-}
+// The properties described below. KVO autonotifying and KVO's property dependency mechanism keep observers up to date.
+@property (nonatomic, copy) NSColor *color;
+@property (nonatomic) CGFloat spacing;
+@property (nonatomic, getter=isAlwaysShown) BOOL alwaysShown;
+@property (nonatomic, getter=isConstraining) BOOL constraining;
+@property (nonatomic, readonly, getter=isUsable) BOOL usable;
+@property (nonatomic, readonly) BOOL canSetColor;
+@property (nonatomic, readonly) BOOL canSetSpacing;
 
 /* This class is KVC and KVO compliant for these keys:
 
@@ -86,13 +85,6 @@ In Sketch various properties of the controls of the grid inspector are bound to 
 
 */
 
-// Simple accessors.
-- (BOOL)isAlwaysShown;
-- (BOOL)isConstraining;
-- (BOOL)isUsable;
-- (void)setAlwaysShown:(BOOL)isAlwaysShown;
-- (void)setConstraining:(BOOL)isConstraining;
-
 // Given a point, return a point that is constrained to the grid, if constraining is being done. Otherwise just return the passed-in point.
 - (NSPoint)constrainedPoint:(NSPoint)point;
 
@@ -106,3 +98,5 @@ In Sketch various properties of the controls of the grid inspector are bound to 
 - (void)drawRect:(NSRect)rect inView:(NSView *)view;
 
 @end
+
+NS_ASSUME_NONNULL_END
