@@ -1,0 +1,412 @@
+#import <XCTest/XCTest.h>
+#import "SKTCircle.h"
+#import "SKTDocument.h"
+#import "SKTError.h"
+#import "SKTImage.h"
+#import "SKTLine.h"
+#import "SKTRectangle.h"
+#import "SKTText.h"
+
+
+// Counts notifications for a key.
+@interface SKTDocumentTestsObserver : NSObject
+@property (nonatomic) NSUInteger notificationCount;
+@end
+
+@implementation SKTDocumentTestsObserver
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey, id> *)change context:(void *)context {
+	self.notificationCount++;
+}
+@end
+
+
+@interface SKTDocumentTests : XCTestCase
+@end
+
+
+@implementation SKTDocumentTests
+
+
+// A document whose undo groups the tests open and close themselves, because there's no event loop to do it.
+- (SKTDocument *)document {
+	SKTDocument *document = [[SKTDocument alloc] init];
+	document.undoManager.groupsByEvent = NO;
+	return document;
+}
+
+
+- (void)inUndoGroupOfDocument:(SKTDocument *)document do:(void (^)(void))block {
+	[document.undoManager beginUndoGrouping];
+	block();
+	[document.undoManager endUndoGrouping];
+}
+
+
+// Adds graphics without registering undo, the way reading a document does.
+- (void)addGraphics:(NSArray<SKTGraphic *> *)graphics toDocument:(SKTDocument *)document {
+	[document.undoManager disableUndoRegistration];
+	[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] addObjectsFromArray:graphics];
+	[document.undoManager enableUndoRegistration];
+}
+
+
+// NSUndoManager keeps an undo group even if nothing was registered in it, so check that the document didn't name an action, which it does whenever it registers a property change.
+- (void)assertNoUndoActionWasRegisteredInDocument:(SKTDocument *)document {
+	XCTAssertEqualObjects(document.undoManager.undoActionName, @"");
+}
+
+
+- (NSImage *)image {
+	NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(4.0, 2.0)];
+	[image addRepresentation:[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:4 pixelsHigh:2 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0]];
+	return image;
+}
+
+
+#pragma mark *** Graphics ***
+
+
+- (void)testNewDocumentHasNoGraphics {
+	XCTAssertEqualObjects(self.document.graphics, @[]);
+}
+
+
+- (void)testInsertingIsUndoableAndSetsTheScriptingContainer {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] addObject:rectangle];
+	}];
+	XCTAssertEqualObjects(document.graphics, @[rectangle]);
+	XCTAssertEqual(rectangle.scriptingContainer, document);
+
+	[document.undoManager undo];
+	XCTAssertEqualObjects(document.graphics, @[]);
+	XCTAssertNil(rectangle.scriptingContainer);
+
+	[document.undoManager redo];
+	XCTAssertEqualObjects(document.graphics, @[rectangle]);
+	XCTAssertEqual(rectangle.scriptingContainer, document);
+}
+
+
+- (void)testRemovingIsUndoable {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	SKTCircle *circle = [[SKTCircle alloc] init];
+	[self addGraphics:@[rectangle, circle] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] removeObjectAtIndex:0];
+	}];
+	XCTAssertEqualObjects(document.graphics, @[circle]);
+	[document.undoManager undo];
+	XCTAssertEqualObjects(document.graphics, (@[rectangle, circle]));
+}
+
+
+#pragma mark *** Undo of Graphic Changes ***
+
+
+- (void)testChangingAGraphicPropertyIsUndoableAndNamed {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self addGraphics:@[rectangle] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		rectangle.fillColor = [NSColor systemRedColor];
+	}];
+	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Fill Color");
+	[document.undoManager undo];
+	XCTAssertEqualObjects(rectangle.fillColor, [NSColor whiteColor]);
+	[document.undoManager redo];
+	XCTAssertEqualObjects(rectangle.fillColor, [NSColor systemRedColor]);
+}
+
+
+- (void)testChangingTheSamePropertyOfSeveralGraphicsKeepsTheSpecificName {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	SKTCircle *circle = [[SKTCircle alloc] init];
+	[self addGraphics:@[rectangle, circle] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		rectangle.strokeWidth = 3.0;
+		circle.strokeWidth = 4.0;
+		rectangle.strokeWidth = 5.0;
+	}];
+	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Stroke Width");
+	[document.undoManager undo];
+	XCTAssertEqual(rectangle.strokeWidth, 1.0);
+	XCTAssertEqual(circle.strokeWidth, 1.0);
+}
+
+
+- (void)testChangingSeveralPropertiesUsesAGenericName {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self addGraphics:@[rectangle] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		rectangle.fillColor = [NSColor systemRedColor];
+		rectangle.strokeWidth = 3.0;
+	}];
+	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Multiple Graphic Properties");
+	[document.undoManager undo];
+	XCTAssertEqualObjects(rectangle.fillColor, [NSColor whiteColor]);
+	XCTAssertEqual(rectangle.strokeWidth, 1.0);
+}
+
+
+// The inspector sets a value on every selected graphic, even ones that already have it.
+- (void)testSettingAnUnchangedValueRegistersNoUndo {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self addGraphics:@[rectangle] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		[rectangle setValue:@NO forKey:SKTGraphicIsDrawingFillKey];
+		[rectangle setValue:[NSValue valueWithRect:NSZeroRect] forKey:SKTGraphicBoundsKey];
+	}];
+	[self assertNoUndoActionWasRegisteredInDocument:document];
+}
+
+
+// Undoing the insertion removes the graphic anyway, so changes to it in the same group aren't recorded.
+- (void)testChangesToAGraphicInsertedInTheSameGroupAreNotRecordedSeparately {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] addObject:rectangle];
+		rectangle.bounds = NSMakeRect(0.0, 0.0, 10.0, 10.0);
+	}];
+	[document.undoManager undo];
+	XCTAssertEqualObjects(document.graphics, @[]);
+	XCTAssertTrue(NSEqualRects(rectangle.bounds, NSMakeRect(0.0, 0.0, 10.0, 10.0)));
+}
+
+
+- (void)testRemovedGraphicsAreNoLongerObserved {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[self addGraphics:@[rectangle] toDocument:document];
+	[document.undoManager disableUndoRegistration];
+	[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] removeObjectAtIndex:0];
+	[document.undoManager enableUndoRegistration];
+	[self inUndoGroupOfDocument:document do:^{
+		rectangle.fillColor = [NSColor systemRedColor];
+	}];
+	[self assertNoUndoActionWasRegisteredInDocument:document];
+}
+
+
+#pragma mark *** Reading and Writing ***
+
+
+- (void)testFileRoundTrip {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	rectangle.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
+	SKTLine *line = [[SKTLine alloc] init];
+	[self addGraphics:@[rectangle, line] toDocument:document];
+	NSError *error = nil;
+	NSData *data = [document dataOfType:@"com.apple.sketch2" error:&error];
+	XCTAssertNotNil(data, @"%@", error);
+
+	NSDictionary *properties = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
+	XCTAssertEqualObjects(properties[@"version"], @3);
+
+	SKTDocument *readDocument = self.document;
+	XCTAssertTrue([readDocument readFromData:data ofType:@"com.apple.sketch2" error:&error], @"%@", error);
+	XCTAssertEqualObjects([readDocument.graphics valueForKey:@"class"], (@[[SKTRectangle class], [SKTLine class]]));
+	XCTAssertTrue(NSEqualRects(readDocument.graphics[0].bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
+	XCTAssertEqual(readDocument.graphics[0].scriptingContainer, readDocument);
+	XCTAssertFalse(readDocument.undoManager.canUndo);
+}
+
+
+- (void)testReadingReplacesTheGraphics {
+	SKTDocument *document = self.document;
+	[self addGraphics:@[[[SKTRectangle alloc] init]] toDocument:document];
+	NSData *data = [document dataOfType:@"com.apple.sketch2" error:NULL];
+	[self addGraphics:@[[[SKTCircle alloc] init]] toDocument:document];
+	XCTAssertTrue([document readFromData:data ofType:@"com.apple.sketch2" error:NULL]);
+	XCTAssertEqualObjects([document.graphics valueForKey:@"class"], @[[SKTRectangle class]]);
+}
+
+
+- (void)testReadingDamagedDataFails {
+	SKTDocument *document = self.document;
+	[self addGraphics:@[[[SKTRectangle alloc] init]] toDocument:document];
+	NSError *error = nil;
+	XCTAssertFalse([document readFromData:[@"not a property list" dataUsingEncoding:NSUTF8StringEncoding] ofType:@"com.apple.sketch2" error:&error]);
+	XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+	XCTAssertEqual(error.code, SKTUnknownFileReadError);
+	XCTAssertEqual(document.graphics.count, 1U);
+}
+
+
+// Files are untrusted, so a property list of the wrong kind must fail cleanly.
+- (void)testReadingAPropertyListThatIsNotADictionaryFails {
+	SKTDocument *document = self.document;
+	NSData *data = [NSPropertyListSerialization dataWithPropertyList:@[@"not", @"a", @"dictionary"] format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	NSError *error = nil;
+	BOOL read = YES;
+	XCTAssertNoThrow(read = [document readFromData:data ofType:@"com.apple.sketch2" error:&error]);
+	XCTAssertFalse(read);
+	XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+	XCTAssertEqual(error.code, SKTUnknownFileReadError);
+}
+
+
+- (void)testExportsPDF {
+	SKTDocument *document = self.document;
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	rectangle.bounds = NSMakeRect(0.0, 0.0, 10.0, 10.0);
+	[self addGraphics:@[rectangle] toDocument:document];
+	NSData *data = [document dataOfType:@"com.adobe.pdf" error:NULL];
+	XCTAssertTrue([[[NSString alloc] initWithData:[data subdataWithRange:NSMakeRange(0, 4)] encoding:NSASCIIStringEncoding] isEqualToString:@"%PDF"]);
+}
+
+
+#pragma mark *** Canvas Size ***
+
+
+- (void)testCanvasSizeIsThePaperSizeMinusTheMargins {
+	SKTDocument *document = self.document;
+	NSPrintInfo *printInfo = [[NSPrintInfo alloc] init];
+	printInfo.paperSize = NSMakeSize(600.0, 800.0);
+	printInfo.leftMargin = 10.0;
+	printInfo.rightMargin = 20.0;
+	printInfo.topMargin = 30.0;
+	printInfo.bottomMargin = 40.0;
+	SKTDocumentTestsObserver *observer = [[SKTDocumentTestsObserver alloc] init];
+	[document addObserver:observer forKeyPath:SKTDocumentCanvasSizeKey options:0 context:NULL];
+	[self inUndoGroupOfDocument:document do:^{
+		document.printInfo = printInfo;
+	}];
+	[document removeObserver:observer forKeyPath:SKTDocumentCanvasSizeKey];
+	XCTAssertEqual(observer.notificationCount, 1U);
+	XCTAssertTrue(NSEqualSizes(document.canvasSize, NSMakeSize(570.0, 730.0)));
+}
+
+
+#pragma mark *** Scripting ***
+
+
+// graphics: rectangle, circle, line, circle, text, image
+- (SKTDocument *)scriptingDocumentWithGraphics:(NSArray<SKTGraphic *> * __autoreleasing *)outGraphics {
+	SKTDocument *document = self.document;
+	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTCircle alloc] init], [[SKTLine alloc] init], [[SKTCircle alloc] init], [[SKTText alloc] init], [[SKTImage alloc] initWithPosition:NSZeroPoint contents:self.image]];
+	[self addGraphics:graphics toDocument:document];
+	*outGraphics = graphics;
+	return document;
+}
+
+
+- (void)testTypedSubsets {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	XCTAssertEqualObjects([document valueForKey:@"rectangles"], @[graphics[0]]);
+	XCTAssertEqualObjects([document valueForKey:@"circles"], (@[graphics[1], graphics[3]]));
+	XCTAssertEqualObjects([document valueForKey:@"lines"], @[graphics[2]]);
+	XCTAssertEqualObjects([document valueForKey:@"textAreas"], @[graphics[4]]);
+	XCTAssertEqualObjects([document valueForKey:@"images"], @[graphics[5]]);
+}
+
+
+- (void)testInsertingIntoASubsetPutsTheGraphicBeforeTheSubsetMemberAtThatIndex {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	SKTCircle *circle = [[SKTCircle alloc] init];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:@"circles"] insertObject:circle atIndex:1];
+	}];
+	XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:circle], 3U);
+	XCTAssertEqual(circle.scriptingContainer, document);
+
+	// At the end of the subset means at the end of all of the graphics.
+	SKTLine *line = [[SKTLine alloc] init];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:@"lines"] insertObject:line atIndex:1];
+	}];
+	XCTAssertEqual(document.graphics.lastObject, line);
+}
+
+
+- (void)testRemovingFromASubset {
+	for (NSString *key in @[@"rectangles", @"circles", @"lines", @"textAreas", @"images"]) {
+		NSArray<SKTGraphic *> *graphics = nil;
+		SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+		SKTGraphic *removed = [[document valueForKey:key] lastObject];
+		[self inUndoGroupOfDocument:document do:^{
+			[[document mutableArrayValueForKey:key] removeObjectAtIndex:[[document valueForKey:key] count] - 1];
+		}];
+		XCTAssertEqual(document.graphics.count, 5U, @"%@", key);
+		XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:removed], (NSUInteger)NSNotFound, @"%@", key);
+	}
+}
+
+
+- (void)testInsertingIntoEachSubset {
+	NSDictionary<NSString *, SKTGraphic *> *newGraphics = @{@"rectangles": [[SKTRectangle alloc] init], @"circles": [[SKTCircle alloc] init], @"lines": [[SKTLine alloc] init], @"textAreas": [[SKTText alloc] init], @"images": [[SKTImage alloc] init]};
+	for (NSString *key in newGraphics) {
+		NSArray<SKTGraphic *> *graphics = nil;
+		SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+		SKTGraphic *firstOfKind = [[document valueForKey:key] firstObject];
+		[self inUndoGroupOfDocument:document do:^{
+			[[document mutableArrayValueForKey:key] insertObject:newGraphics[key] atIndex:0];
+		}];
+		XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:newGraphics[key]] + 1, [document.graphics indexOfObjectIdenticalTo:firstOfKind], @"%@", key);
+	}
+}
+
+
+- (NSIndexSpecifier *)specifierForKey:(NSString *)key index:(NSInteger)index {
+	NSScriptClassDescription *documentDescription = [NSScriptClassDescription classDescriptionForClass:[SKTDocument class]];
+	return [[NSIndexSpecifier alloc] initWithContainerClassDescription:documentDescription containerSpecifier:nil key:key index:index];
+}
+
+
+- (NSArray<NSNumber *> *)indicesInDocument:(SKTDocument *)document forKey:(NSString *)key from:(NSScriptObjectSpecifier *)start to:(NSScriptObjectSpecifier *)end {
+	NSScriptClassDescription *documentDescription = [NSScriptClassDescription classDescriptionForClass:[SKTDocument class]];
+	NSRangeSpecifier *range = [[NSRangeSpecifier alloc] initWithContainerClassDescription:documentDescription containerSpecifier:nil key:key startSpecifier:start endSpecifier:end];
+	return [document indicesOfObjectsByEvaluatingObjectSpecifier:range];
+}
+
+
+- (NSArray<NSNumber *> *)indicesInDocument:(SKTDocument *)document forKey:(NSString *)key position:(NSRelativePosition)position base:(NSScriptObjectSpecifier *)base {
+	NSScriptClassDescription *documentDescription = [NSScriptClassDescription classDescriptionForClass:[SKTDocument class]];
+	NSRelativeSpecifier *relative = [[NSRelativeSpecifier alloc] initWithContainerClassDescription:documentDescription containerSpecifier:nil key:key relativePosition:position baseSpecifier:base];
+	return [document indicesOfObjectsByEvaluatingObjectSpecifier:relative];
+}
+
+
+// "circles from graphic 2 to graphic 5", and backwards.
+- (void)testRangeSpecifiersAcrossSubsets {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" from:[self specifierForKey:@"graphics" index:1] to:[self specifierForKey:@"graphics" index:4]], (@[@0, @1]));
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" from:[self specifierForKey:@"lines" index:0] to:[self specifierForKey:@"rectangles" index:0]], (@[@0, @1, @2]));
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" from:nil to:[self specifierForKey:@"lines" index:0]], @[@0]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" from:[self specifierForKey:@"textAreas" index:0] to:nil], (@[@4, @5]));
+	XCTAssertNil([self indicesInDocument:document forKey:@"circles" from:nil to:nil]);
+}
+
+
+// "circle after rectangle 1", "circle before text area 1", "rectangle after line 1".
+- (void)testRelativeSpecifiersAcrossSubsets {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" position:NSRelativeAfter base:[self specifierForKey:@"rectangles" index:0]], @[@0]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" position:NSRelativeBefore base:[self specifierForKey:@"textAreas" index:0]], @[@1]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"lines" index:0]], @[@1]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"rectangles" position:NSRelativeAfter base:[self specifierForKey:@"lines" index:0]], @[]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"rectangles" index:0]], @[]);
+}
+
+
+- (void)testUnhandledSpecifiersAreLeftToTheDefaultEvaluation {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	XCTAssertNil([document indicesOfObjectsByEvaluatingObjectSpecifier:[self specifierForKey:@"graphics" index:0]]);
+	XCTAssertNil([self indicesInDocument:document forKey:@"windows" from:[self specifierForKey:@"graphics" index:0] to:nil]);
+}
+
+
+@end
