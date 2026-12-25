@@ -51,12 +51,13 @@
 #import "SKTRectangle.h"
 #import "SKTText.h"
 
+// The tags of the tool buttons in ToolPalette.xib.
 enum {
-    SKTArrowToolRow = 0,
-    SKTRectToolRow,
-    SKTCircleToolRow,
-    SKTLineToolRow,
-    SKTTextToolRow,
+    SKTArrowToolTag = 0,
+    SKTRectToolTag,
+    SKTCircleToolTag,
+    SKTLineToolTag,
+    SKTTextToolTag,
 };
 
 NSString *SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
@@ -82,42 +83,43 @@ NSString *SKTSelectedToolDidChangeNotification = @"SKTSelectedToolDidChange";
 }
 
 - (void)windowDidLoad {
-    NSArray *cells = [toolButtons cells];
-    NSUInteger i, c = [cells count];
-    
     [super windowDidLoad];
 
-    for (i=0; i<c; i++) {
-        [[cells objectAtIndex:i] setRefusesFirstResponder:YES];
+    for (NSButton *button in [toolButtonStack arrangedSubviews]) {
+        [button setRefusesFirstResponder:YES];
     }
     [(NSPanel *)[self window] setBecomesKeyOnlyIfNeeded:YES];
-
-    // Interface Builder (IB 2.4.1, anyway) won't let us set the window's width to less than 59 pixels, but we really only need 42.
-    [[self window] setContentSize:[toolButtons frame].size];
 }
 
-- (IBAction)selectToolAction:(id)sender {
+// Turns on the button of the tool with the given tag and turns off all the others, which an NSMatrix used to do for us, then tells observers.
+- (void)selectToolWithTag:(NSInteger)tag {
+    _selectedToolTag = tag;
+    for (NSButton *button in [toolButtonStack arrangedSubviews]) {
+        [button setState:([button tag] == tag ? NSControlStateValueOn : NSControlStateValueOff)];
+    }
     [[NSNotificationCenter defaultCenter] postNotificationName:SKTSelectedToolDidChangeNotification object:self];
 }
 
+- (IBAction)selectToolAction:(id)sender {
+    [self selectToolWithTag:[sender tag]];
+}
+
 - (Class)currentGraphicClass {
-    NSInteger row = [toolButtons selectedRow];
     Class theClass = nil;
-    if (row == SKTRectToolRow) {
+    if (_selectedToolTag == SKTRectToolTag) {
         theClass = [SKTRectangle class];
-    } else if (row == SKTCircleToolRow) {
+    } else if (_selectedToolTag == SKTCircleToolTag) {
         theClass = [SKTCircle class];
-    } else if (row == SKTLineToolRow) {
+    } else if (_selectedToolTag == SKTLineToolTag) {
         theClass = [SKTLine class];
-    } else if (row == SKTTextToolRow) {
+    } else if (_selectedToolTag == SKTTextToolTag) {
         theClass = [SKTText class];
     }
     return theClass;
 }
 
 - (void)selectArrowTool {
-    [toolButtons selectCellAtRow:SKTArrowToolRow column:0];
-    [[NSNotificationCenter defaultCenter] postNotificationName:SKTSelectedToolDidChangeNotification object:self];
+    [self selectToolWithTag:SKTArrowToolTag];
 }
 
 @end

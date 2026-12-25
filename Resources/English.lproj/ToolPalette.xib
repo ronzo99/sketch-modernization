@@ -8,7 +8,7 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="SKTToolPaletteController">
             <connections>
-                <outlet property="toolButtons" destination="9" id="15"/>
+                <outlet property="toolButtonStack" destination="9" id="15"/>
                 <outlet property="window" destination="5" id="7"/>
             </connections>
         </customObject>
@@ -17,50 +17,108 @@
         <window allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="5" userLabel="Panel" customClass="NSPanel">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" utility="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" topStrut="YES"/>
-            <rect key="contentRect" x="5" y="771" width="59" height="210"/>
+            <rect key="contentRect" x="5" y="771" width="42" height="210"/>
             <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1409"/>
-            <view key="contentView" autoresizesSubviews="NO" id="6">
-                <rect key="frame" x="0.0" y="0.0" width="59" height="210"/>
+            <view key="contentView" id="6">
+                <rect key="frame" x="0.0" y="0.0" width="42" height="210"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <matrix verticalHuggingPriority="750" fixedFrame="YES" allowsEmptySelection="NO" autosizesCells="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9">
+                    <stackView distribution="fill" orientation="vertical" alignment="centerX" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9">
                         <rect key="frame" x="0.0" y="0.0" width="42" height="210"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                        <size key="cellSize" width="42" height="42"/>
-                        <buttonCell key="prototype" type="bevel" title="Button" bezelStyle="regularSquare" image="Arrow" imagePosition="only" alignment="center" borderStyle="border" tag="-1" inset="2" id="18">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system" size="14"/>
-                        </buttonCell>
-                        <cells>
-                            <column>
-                                <buttonCell type="bevel" title="Button" bezelStyle="regularSquare" image="Arrow" imagePosition="only" alignment="center" state="on" borderStyle="border" inset="2" id="11">
+                        <subviews>
+                            <button translatesAutoresizingMaskIntoConstraints="NO" id="30">
+                                <rect key="frame" x="0.0" y="168" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="30w"/>
+                                    <constraint firstAttribute="height" constant="42" id="30h"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Select" bezelStyle="regularSquare" image="Arrow" imagePosition="only" alignment="center" state="on" borderStyle="border" inset="2" id="31">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
-                                <buttonCell type="bevel" title="Button" bezelStyle="regularSquare" image="Rectangle" imagePosition="only" alignment="center" borderStyle="border" tag="1" inset="2" id="13">
+                                <connections>
+                                    <action selector="selectToolAction:" target="-2" id="30a"/>
+                                </connections>
+                            </button>
+                            <button tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="32">
+                                <rect key="frame" x="0.0" y="126" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="32w"/>
+                                    <constraint firstAttribute="height" constant="42" id="32h"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Rectangle" bezelStyle="regularSquare" image="Rectangle" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="33">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
-                                <buttonCell type="bevel" title="Button" bezelStyle="regularSquare" image="Circle" imagePosition="only" alignment="center" borderStyle="border" tag="2" inset="2" id="12">
+                                <connections>
+                                    <action selector="selectToolAction:" target="-2" id="32a"/>
+                                </connections>
+                            </button>
+                            <button tag="2" translatesAutoresizingMaskIntoConstraints="NO" id="34">
+                                <rect key="frame" x="0.0" y="84" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="34w"/>
+                                    <constraint firstAttribute="height" constant="42" id="34h"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Circle" bezelStyle="regularSquare" image="Circle" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="35">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
-                                <buttonCell type="bevel" title="Button" bezelStyle="regularSquare" image="Line" imagePosition="only" alignment="center" borderStyle="border" tag="3" inset="2" id="10">
+                                <connections>
+                                    <action selector="selectToolAction:" target="-2" id="34a"/>
+                                </connections>
+                            </button>
+                            <button tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="36">
+                                <rect key="frame" x="0.0" y="42" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="36w"/>
+                                    <constraint firstAttribute="height" constant="42" id="36h"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Line" bezelStyle="regularSquare" image="Line" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="37">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
-                                <buttonCell type="bevel" title="Button" bezelStyle="regularSquare" image="TextGraphic" imagePosition="only" alignment="center" borderStyle="border" tag="4" inset="2" id="14">
+                                <connections>
+                                    <action selector="selectToolAction:" target="-2" id="36a"/>
+                                </connections>
+                            </button>
+                            <button tag="4" translatesAutoresizingMaskIntoConstraints="NO" id="38">
+                                <rect key="frame" x="0.0" y="0" width="42" height="42"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="42" id="38w"/>
+                                    <constraint firstAttribute="height" constant="42" id="38h"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Text" bezelStyle="regularSquare" image="TextGraphic" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="39">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
-                            </column>
-                        </cells>
-                        <connections>
-                            <action selector="selectToolAction:" target="-2" id="16"/>
-                        </connections>
-                    </matrix>
+                                <connections>
+                                    <action selector="selectToolAction:" target="-2" id="38a"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <visibilityPriorities>
+                            <integer value="1000"/>
+                            <integer value="1000"/>
+                            <integer value="1000"/>
+                            <integer value="1000"/>
+                            <integer value="1000"/>
+                        </visibilityPriorities>
+                        <customSpacing>
+                            <real value="3.4028234663852886e+38"/>
+                            <real value="3.4028234663852886e+38"/>
+                            <real value="3.4028234663852886e+38"/>
+                            <real value="3.4028234663852886e+38"/>
+                            <real value="3.4028234663852886e+38"/>
+                        </customSpacing>
+                    </stackView>
                 </subviews>
+                <constraints>
+                    <constraint firstItem="9" firstAttribute="top" secondItem="6" secondAttribute="top" id="40"/>
+                    <constraint firstItem="9" firstAttribute="leading" secondItem="6" secondAttribute="leading" id="41"/>
+                    <constraint firstAttribute="trailing" secondItem="9" secondAttribute="trailing" id="42"/>
+                    <constraint firstAttribute="bottom" secondItem="9" secondAttribute="bottom" id="43"/>
+                </constraints>
             </view>
             <connections>
                 <outlet property="delegate" destination="-2" id="8"/>
