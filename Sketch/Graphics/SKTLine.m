@@ -49,14 +49,27 @@
 
 
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-NSString *SKTLineBeginPointKey = @"beginPoint";
-NSString *SKTLineEndPointKey = @"endPoint";
+NSString *const SKTLineBeginPointKey = @"beginPoint";
+NSString *const SKTLineEndPointKey = @"endPoint";
 
 // SKTGraphic's default selection handle machinery draws more handles than we need, so this class implements its own.
 enum {
 	SKTLineBeginHandle = 1,
 	SKTLineEndHandle = 2
 };
+
+
+@interface SKTLine ()
+
+// The setters are used by undo, through KVC, and by handle dragging.
+@property (nonatomic, readwrite) NSPoint beginPoint;
+@property (nonatomic, readwrite) NSPoint endPoint;
+
+// YES if the line's ending is to the right or below, respectively, it's beginning, NO otherwise. Because we reuse SKTGraphic's "bounds" property, we have to keep track of the corners of the bounds at which the line begins and ends. A more natural thing to do would be to just record two points, but then we'd be wasting an NSRect's worth of ivar space per instance, and have to override more SKTGraphic methods to boot. This of course raises the question of why SKTGraphic has a bounds property when it's not readily applicable to every conceivable subclass. Perhaps in the future it won't, but right now in Sketch it's the handy thing to do for four out of five subclasses.
+@property (nonatomic) BOOL pointsRight;
+@property (nonatomic) BOOL pointsDown;
+
+@end
 
 
 @implementation SKTLine
@@ -76,17 +89,17 @@ enum {
 #pragma mark *** Private KVC and KVO-Compliance for Public Properties ***
 
 
-// The only reason we have to have this many methods for simple KVC and KVO compliance for "beginPoint" and "endPoint" is because reusing SKTGraphic's "bounds" property is so complicated (see the instance variable comments in the header). If we just had _beginPoint and _endPoint we wouldn't need any of these methods because KVC's direct instance variable access and KVO's autonotification would just take care of everything for us (though maybe then we'd have to override -setBounds: and -bounds to fulfill the KVC and KVO compliance obligation for "bounds" that this class inherits from its superclass).
+// The only reason we have to have this many methods for simple KVC and KVO compliance for "beginPoint" and "endPoint" is because reusing SKTGraphic's "bounds" property is so complicated (see the property comments in the class extension above). If we just had _beginPoint and _endPoint we wouldn't need any of these methods because KVC's direct instance variable access and KVO's autonotification would just take care of everything for us (though maybe then we'd have to override -setBounds: and -bounds to fulfill the KVC and KVO compliance obligation for "bounds" that this class inherits from its superclass).
 
 
-+ (NSSet *)keyPathsForValuesAffectingBeginPoint {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingBeginPoint {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
 - (NSPoint)beginPoint {
 
 	// Convert from our odd storage format to something natural.
 	NSPoint beginPoint;
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	beginPoint.x = _pointsRight ? NSMinX(bounds) : NSMaxX(bounds);
 	beginPoint.y = _pointsDown ? NSMinY(bounds) : NSMaxY(bounds);
 	return beginPoint;
@@ -94,14 +107,14 @@ enum {
 }
 
 
-+ (NSSet *)keyPathsForValuesAffectingEndPoint {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingEndPoint {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
 - (NSPoint)endPoint {
     
 	// Convert from our odd storage format to something natural.
 	NSPoint endPoint;
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	endPoint.x = _pointsRight ? NSMaxX(bounds) : NSMinX(bounds);
 	endPoint.y = _pointsDown ? NSMaxY(bounds) : NSMinY(bounds);
 	return endPoint;
@@ -132,7 +145,7 @@ enum {
 - (void)setBeginPoint:(NSPoint)beginPoint {
     
 	// It's easiest to compute the results of setting these points together.
-	[self setBounds:[[self class] boundsWithBeginPoint:beginPoint endPoint:[self endPoint] pointsRight:&_pointsRight down:&_pointsDown]];
+	self.bounds = [[self class] boundsWithBeginPoint:beginPoint endPoint:self.endPoint pointsRight:&_pointsRight down:&_pointsDown];
     
 }
 
@@ -140,7 +153,7 @@ enum {
 - (void)setEndPoint:(NSPoint)endPoint {
     
 	// It's easiest to compute the results of setting these points together.
-	[self setBounds:[[self class] boundsWithBeginPoint:[self beginPoint] endPoint:endPoint pointsRight:&_pointsRight down:&_pointsDown]];
+	self.bounds = [[self class] boundsWithBeginPoint:self.beginPoint endPoint:endPoint pointsRight:&_pointsRight down:&_pointsDown];
 	
 }
 
@@ -148,7 +161,7 @@ enum {
 #pragma mark *** Overrides of SKTGraphic Methods ***
 
 
-- (id)initWithProperties:(NSDictionary *)properties {
+- (instancetype)initWithProperties:(NSDictionary<NSString *, id> *)properties {
 
 	// Let SKTGraphic do its job and then handle the additional properties defined by this subclass.
 	self = [super initWithProperties:properties];
@@ -156,11 +169,11 @@ enum {
 
 		// This object still doesn't have a bounds (because of what we do in our override of -properties), so set one and record the other information we need to place the begin and end points. The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
 		Class stringClass = [NSString class];
-		NSString *beginPointString = [properties objectForKey:SKTLineBeginPointKey];
+		NSString *beginPointString = properties[SKTLineBeginPointKey];
 		NSPoint beginPoint = [beginPointString isKindOfClass:stringClass] ? NSPointFromString(beginPointString) : NSZeroPoint;
-		NSString *endPointString = [properties objectForKey:SKTLineEndPointKey];
+		NSString *endPointString = properties[SKTLineEndPointKey];
 		NSPoint endPoint = [endPointString isKindOfClass:stringClass] ? NSPointFromString(endPointString) : NSZeroPoint;
-		[self setBounds:[[self class] boundsWithBeginPoint:beginPoint endPoint:endPoint pointsRight:&_pointsRight down:&_pointsDown]];
+		self.bounds = [[self class] boundsWithBeginPoint:beginPoint endPoint:endPoint pointsRight:&_pointsRight down:&_pointsDown];
 
 	}
 	return self;
@@ -168,13 +181,13 @@ enum {
 }
 
 
-- (NSMutableDictionary *)properties {
+- (NSMutableDictionary<NSString *, id> *)properties {
 
 	// Let SKTGraphic do its job but throw out the bounds entry in the dictionary it returned and add begin and end point entries insteads. We do this instead of simply recording the currnet value of _pointsRight and _pointsDown because bounds+pointsRight+pointsDown is just too unnatural to immortalize in a file format. The dictionary must contain nothing but values that can be written in old-style property lists.
-	NSMutableDictionary *properties = [super properties];
+	NSMutableDictionary<NSString *, id> *properties = [super properties];
 	[properties removeObjectForKey:SKTGraphicBoundsKey];
-	[properties setObject:NSStringFromPoint([self beginPoint]) forKey:SKTLineBeginPointKey];
-	[properties setObject:NSStringFromPoint([self endPoint]) forKey:SKTLineEndPointKey];
+	properties[SKTLineBeginPointKey] = NSStringFromPoint(self.beginPoint);
+	properties[SKTLineEndPointKey] = NSStringFromPoint(self.endPoint);
 	return properties;
 
 }
@@ -205,9 +218,9 @@ enum {
 
 	// Simple.
 	NSBezierPath *path = [NSBezierPath bezierPath];
-	[path moveToPoint:[self beginPoint]];
-	[path lineToPoint:[self endPoint]];
-	[path setLineWidth:[self strokeWidth]];
+	[path moveToPoint:self.beginPoint];
+	[path lineToPoint:self.endPoint];
+	[path setLineWidth:self.strokeWidth];
 	return path;
 
 }
@@ -216,8 +229,8 @@ enum {
 - (void)drawHandlesInView:(NSView *)view {
     
 	// A line only has two handles.
-	[self drawHandleInView:view atPoint:[self beginPoint]];
-	[self drawHandleInView:view atPoint:[self endPoint]];
+	[self drawHandleInView:view atPoint:self.beginPoint];
+	[self drawHandleInView:view atPoint:self.endPoint];
 
 }
 
@@ -258,16 +271,16 @@ enum {
 
 	// Do a gross check against the bounds.
 	BOOL isContentsUnderPoint = NO;
-	if (NSPointInRect(point, [self bounds])) {
+	if (NSPointInRect(point, self.bounds)) {
 
 		// Let the user click within the stroke width plus some slop.
-		CGFloat acceptableDistance = ([self strokeWidth] / 2.0f) + 2.0f;
+		CGFloat acceptableDistance = (self.strokeWidth / 2.0) + 2.0;
 
 		// Before doing anything avoid a divide by zero error.
-		NSPoint beginPoint = [self beginPoint];
-		NSPoint endPoint = [self endPoint];
+		NSPoint beginPoint = self.beginPoint;
+		NSPoint endPoint = self.endPoint;
 		CGFloat xDelta = endPoint.x - beginPoint.x;
-		if (xDelta==0.0f && fabs(point.x - beginPoint.x)<=acceptableDistance) {
+		if (xDelta==0.0 && fabs(point.x - beginPoint.x)<=acceptableDistance) {
 			isContentsUnderPoint = YES;
 		} else {
 
@@ -289,9 +302,9 @@ enum {
 
 	// A line just has handles at its ends.
 	NSInteger handle = SKTGraphicNoHandle;
-	if ([self isHandleAtPoint:[self beginPoint] underPoint:point]) {
+	if ([self isHandleAtPoint:self.beginPoint underPoint:point]) {
 		handle = SKTLineBeginHandle;
-	} else if ([self isHandleAtPoint:[self endPoint] underPoint:point]) {
+	} else if ([self isHandleAtPoint:self.endPoint underPoint:point]) {
 		handle = SKTLineEndHandle;
 	}
 	return handle;
@@ -317,18 +330,18 @@ enum {
 - (void)setColor:(NSColor *)color {
 
 	// Because lines aren't filled we'll consider the stroke's color to be the one.
-	[self setValue:color forKey:SKTGraphicStrokeColorKey];
+	self.strokeColor = color;
 
 }
 
 
-- (NSSet *)keysForValuesToObserveForUndo {
+- (NSSet<NSString *> *)keysForValuesToObserveForUndo {
     
 	// When the user drags one of the handles of a line we don't want to just have changes to "bounds" registered in the undo group. That would be:
 	// 1) Insufficient. We would also have to register changes of "pointsRight" and "pointsDown," but we already decided to keep those properties private (see the comments in the header).
 	// 2) Not very user-friendly. We don't want the user to see an "Undo Change of Bounds" item in the Edit menu. We want them to see "Undo Change of Endpoint."
 	// So, tell the observer of undoable properties (SKTDocument, in Sketch) to observe "beginPoint" and "endPoint" instead of "bounds."
-	NSMutableSet *keys = [[super keysForValuesToObserveForUndo] mutableCopy];
+	NSMutableSet<NSString *> *keys = [super.keysForValuesToObserveForUndo mutableCopy];
 	[keys removeObject:SKTGraphicBoundsKey];
 	[keys addObject:SKTLineBeginPointKey];
 	[keys addObject:SKTLineEndPointKey];
@@ -340,14 +353,15 @@ enum {
 + (NSString *)presentablePropertyNameForKey:(NSString *)key {
     
 	// Pretty simple. As is usually the case when a key is passed into a method like this, we have to invoke super if we don't recognize the key. As far as the user is concerned both points that define a line are "endpoints."
-	static NSDictionary *presentablePropertyNamesByKey = nil;
-	if (!presentablePropertyNamesByKey) {
-		presentablePropertyNamesByKey = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
-			NSLocalizedStringFromTable(@"Beginpoint", @"UndoStrings", @"Action name part for SKTLineBeginPointKey."), SKTLineBeginPointKey,
-			NSLocalizedStringFromTable(@"Endpoint", @"UndoStrings",@"Action name part for SKTLineEndPointKey."), SKTLineEndPointKey,
-			nil];
-	}
-	NSString *presentablePropertyName = [presentablePropertyNamesByKey objectForKey:key];
+	static NSDictionary<NSString *, NSString *> *presentablePropertyNamesByKey = nil;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		presentablePropertyNamesByKey = @{
+			SKTLineBeginPointKey: NSLocalizedStringFromTable(@"Beginpoint", @"UndoStrings", @"Action name part for SKTLineBeginPointKey."),
+			SKTLineEndPointKey: NSLocalizedStringFromTable(@"Endpoint", @"UndoStrings",@"Action name part for SKTLineEndPointKey."),
+		};
+	});
+	NSString *presentablePropertyName = presentablePropertyNamesByKey[key];
 	if (!presentablePropertyName) {
 		presentablePropertyName = [super presentablePropertyNameForKey:key];
 	}

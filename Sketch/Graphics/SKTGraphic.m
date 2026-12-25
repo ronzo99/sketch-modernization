@@ -66,28 +66,28 @@ id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data) {
 
 
 // String constants declared in the header. A lot of them aren't used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-// Why are there @"drawingFill" and @"drawingStroke" keys here when @"isDrawingFill" and @"isDrawingStroke" would be a little more consistent with Cocoa convention for boolean values? Because we might want to add setter methods for these properties some day, and key-value coding isn't smart enough to ignore "is" when looking for setter methods, and having to give methods ugly names -setIsDrawingFill: and -setIsDrawingStroke: would be irritating. In general it's best to leave the "is" off the front of keys that identify boolean values.
-NSString *SKTGraphicCanSetDrawingFillKey = @"canSetDrawingFill";
-NSString *SKTGraphicCanSetDrawingStrokeKey = @"canSetDrawingStroke";
-NSString *SKTGraphicIsDrawingFillKey = @"drawingFill";
-NSString *SKTGraphicFillColorKey = @"fillColor";
-NSString *SKTGraphicIsDrawingStrokeKey = @"drawingStroke";
-NSString *SKTGraphicStrokeColorKey = @"strokeColor";
-NSString *SKTGraphicStrokeWidthKey = @"strokeWidth";
-NSString *SKTGraphicXPositionKey = @"xPosition";
-NSString *SKTGraphicYPositionKey = @"yPosition";
-NSString *SKTGraphicWidthKey = @"width";
-NSString *SKTGraphicHeightKey = @"height";
-NSString *SKTGraphicBoundsKey = @"bounds";
-NSString *SKTGraphicDrawingBoundsKey = @"drawingBounds";
-NSString *SKTGraphicDrawingContentsKey = @"drawingContents";
-NSString *SKTGraphicKeysForValuesToObserveForUndoKey = @"keysForValuesToObserveForUndo";
+// Why are there @"drawingFill" and @"drawingStroke" keys here when @"isDrawingFill" and @"isDrawingStroke" would be a little more consistent with Cocoa convention for boolean values? Because key-value coding isn't smart enough to ignore "is" when looking for setter methods, and having to give methods ugly names -setIsDrawingFill: and -setIsDrawingStroke: would be irritating. In general it's best to leave the "is" off the front of keys that identify boolean values, and put it on the getter instead, as the property declarations in the header do.
+NSString *const SKTGraphicCanSetDrawingFillKey = @"canSetDrawingFill";
+NSString *const SKTGraphicCanSetDrawingStrokeKey = @"canSetDrawingStroke";
+NSString *const SKTGraphicIsDrawingFillKey = @"drawingFill";
+NSString *const SKTGraphicFillColorKey = @"fillColor";
+NSString *const SKTGraphicIsDrawingStrokeKey = @"drawingStroke";
+NSString *const SKTGraphicStrokeColorKey = @"strokeColor";
+NSString *const SKTGraphicStrokeWidthKey = @"strokeWidth";
+NSString *const SKTGraphicXPositionKey = @"xPosition";
+NSString *const SKTGraphicYPositionKey = @"yPosition";
+NSString *const SKTGraphicWidthKey = @"width";
+NSString *const SKTGraphicHeightKey = @"height";
+NSString *const SKTGraphicBoundsKey = @"bounds";
+NSString *const SKTGraphicDrawingBoundsKey = @"drawingBounds";
+NSString *const SKTGraphicDrawingContentsKey = @"drawingContents";
+NSString *const SKTGraphicKeysForValuesToObserveForUndoKey = @"keysForValuesToObserveForUndo";
 
 // Another constant that's declared in the header.
 const NSInteger SKTGraphicNoHandle = 0;
 
 // A key that's used in Sketch's property-list-based file and pasteboard formats.
-static NSString *SKTGraphicClassNameKey = @"className";
+static NSString *const SKTGraphicClassNameKey = @"className";
 
 // The values that might be returned by -[SKTGraphic creationSizingHandle] and -[SKTGraphic handleUnderPoint:], and that are understood by -[SKTGraphic resizeByMovingHandle:toPoint:]. We provide specific indexes in this enumeration so make sure none of them are zero (that's SKTGraphicNoHandle) and to make sure the flipping arrays in -[SKTGraphic resizeByMovingHandle:toPoint:] work.
 enum {
@@ -102,43 +102,43 @@ enum {
 };
 
 // The handles that graphics draw on themselves are 6 point by 6 point rectangles.
-static CGFloat SKTGraphicHandleWidth = 6.0f;
-static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
+static const CGFloat SKTGraphicHandleWidth = 6.0;
+static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 
 @implementation SKTGraphic
 
 
 // An override of the superclass' designated initializer.
-- (id)init {
+- (instancetype)init {
 
 	// Do the regular Cocoa thing.
 	self = [super init];
 	if (self) {
-	
+
 		// Set up decent defaults for a new graphic.
 		_bounds = NSZeroRect;
-		_isDrawingFill = NO;
+		_drawingFill = NO;
 		_fillColor = [NSColor whiteColor];
-		_isDrawingStroke = YES;
+		_drawingStroke = YES;
 		_strokeColor = [NSColor blackColor];
-		_strokeWidth = 1.0f;
-	
+		_strokeWidth = 1.0;
+
 	}
 	return self;
-    
+
 }
 
 
 // Conformance to the NSCopying protocol. SKTGraphics are copyable for the sake of scriptability.
 - (id)copyWithZone:(NSZone *)zone {
 
-	// Pretty simple, but there's plenty of opportunity for mistakes. We use [self class] instead of SKTGraphic so that overrides of this method can invoke super. We copy instead of retaining the fill and stroke color even though it probably doesn't make a difference because that's the correct thing to do for attributes (to-one relationships, that's another story). We don't copy _scriptingContainer because the copy doesn't have any scripting container until it's added to one.
+	// Pretty simple, but there's plenty of opportunity for mistakes. We use [self class] instead of SKTGraphic so that overrides of this method can invoke super. We copy instead of retaining the fill and stroke color even though it probably doesn't make a difference because that's the correct thing to do for attributes (to-one relationships, that's another story). We don't copy the scripting container because the copy doesn't have any scripting container until it's added to one.
 	SKTGraphic *copy = [[[self class] alloc] init];
 	copy->_bounds = _bounds;
-	copy->_isDrawingFill = _isDrawingFill;
+	copy->_drawingFill = _drawingFill;
 	copy->_fillColor = [_fillColor copy];
-	copy->_isDrawingStroke = _isDrawingStroke;
+	copy->_drawingStroke = _drawingStroke;
 	copy->_strokeColor = [_strokeColor copy];
 	copy->_strokeWidth = _strokeWidth;
 	return copy;
@@ -154,7 +154,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 	// We don't want KVO autonotification for these properties. Because the setters for all of them invoke -setBounds:, and this class is KVO-compliant for "bounds," and we declared that the values of these properties depend on "bounds," we would up end up with double notifications for them. That would probably be unnoticable, but it's a little wasteful. Something you have to think about with codependent mutable properties like these (regardless of what notification mechanism you're using).
 	BOOL automaticallyNotifies;
-	if ([[NSSet setWithObjects:SKTGraphicXPositionKey, SKTGraphicYPositionKey, SKTGraphicWidthKey, SKTGraphicHeightKey, nil] containsObject:key]) {
+	if ([@[SKTGraphicXPositionKey, SKTGraphicYPositionKey, SKTGraphicWidthKey, SKTGraphicHeightKey] containsObject:key]) {
 		automaticallyNotifies = NO;
 	} else {
 		automaticallyNotifies = [super automaticallyNotifiesObserversForKey:key];
@@ -164,65 +164,64 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-// In Mac OS 10.5 and newer KVO's dependency mechanism invokes class methods to find out what properties affect properties being observed, like these.
-+ (NSSet *)keyPathsForValuesAffectingXPosition {
+// KVO's dependency mechanism invokes class methods to find out what properties affect properties being observed, like these.
++ (NSSet<NSString *> *)keyPathsForValuesAffectingXPosition {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
-+ (NSSet *)keyPathsForValuesAffectingYPosition {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingYPosition {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
-+ (NSSet *)keyPathsForValuesAffectingWidth {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingWidth {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
-+ (NSSet *)keyPathsForValuesAffectingHeight {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingHeight {
 	return [NSSet setWithObject:SKTGraphicBoundsKey];
 }
 - (CGFloat)xPosition {
-	return [self bounds].origin.x;
+	return self.bounds.origin.x;
 }
 - (CGFloat)yPosition {
-	return [self bounds].origin.y;
+	return self.bounds.origin.y;
 }
 - (CGFloat)width {
-	return [self bounds].size.width;
+	return self.bounds.size.width;
 }
 - (CGFloat)height {
-	return [self bounds].size.height;
+	return self.bounds.size.height;
 }
 - (void)setXPosition:(CGFloat)xPosition {
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	bounds.origin.x = xPosition;
-	[self setBounds:bounds];
+	self.bounds = bounds;
 }
 - (void)setYPosition:(CGFloat)yPosition {
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	bounds.origin.y = yPosition;
-	[self setBounds:bounds];
+	self.bounds = bounds;
 }
 - (void)setWidth:(CGFloat)width {
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	bounds.size.width = width;
-	[self setBounds:bounds];
+	self.bounds = bounds;
 }
 - (void)setHeight:(CGFloat)height {
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	bounds.size.height = height;
-	[self setBounds:bounds];
+	self.bounds = bounds;
 }
 
 
 #pragma mark *** Convenience ***
 
 
-+ (NSRect)boundsOfGraphics:(NSArray *)graphics {
++ (NSRect)boundsOfGraphics:(NSArray<SKTGraphic *> *)graphics {
 
 	// The bounds of an array of graphics is the union of all of their bounds.
 	NSRect bounds = NSZeroRect;
-	NSUInteger graphicCount = [graphics count];
-	if (graphicCount>0) {
-		bounds = [[graphics objectAtIndex:0] bounds];
-		for (NSUInteger index = 1; index<graphicCount; index++) {
-			bounds = NSUnionRect(bounds, [[graphics objectAtIndex:index] bounds]);
+	if (graphics.count>0) {
+		bounds = graphics[0].bounds;
+		for (SKTGraphic *graphic in graphics) {
+			bounds = NSUnionRect(bounds, graphic.bounds);
 		}
 	}
 	return bounds;
@@ -230,15 +229,14 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-+ (NSRect)drawingBoundsOfGraphics:(NSArray *)graphics {
++ (NSRect)drawingBoundsOfGraphics:(NSArray<SKTGraphic *> *)graphics {
 
 	// The drawing bounds of an array of graphics is the union of all of their drawing bounds.
 	NSRect drawingBounds = NSZeroRect;
-	NSUInteger graphicCount = [graphics count];
-	if (graphicCount>0) {
-		drawingBounds = [[graphics objectAtIndex:0] drawingBounds];
-		for (NSUInteger index = 1; index<graphicCount; index++) {
-			drawingBounds = NSUnionRect(drawingBounds, [[graphics objectAtIndex:index] drawingBounds]);
+	if (graphics.count>0) {
+		drawingBounds = graphics[0].drawingBounds;
+		for (SKTGraphic *graphic in graphics) {
+			drawingBounds = NSUnionRect(drawingBounds, graphic.drawingBounds);
 		}
 	}
 	return drawingBounds;
@@ -246,13 +244,11 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-+ (void)translateGraphics:(NSArray *)graphics byX:(CGFloat)deltaX y:(CGFloat)deltaY {
++ (void)translateGraphics:(NSArray<SKTGraphic *> *)graphics byX:(CGFloat)deltaX y:(CGFloat)deltaY {
 
 	// Pretty simple.
-	NSUInteger graphicCount = [graphics count];
-	for (NSUInteger index = 0; index<graphicCount; index++) {
-		SKTGraphic *graphic = [graphics objectAtIndex:index];
-		[graphic setBounds:NSOffsetRect([graphic bounds], deltaX, deltaY)];
+	for (SKTGraphic *graphic in graphics) {
+		graphic.bounds = NSOffsetRect(graphic.bounds, deltaX, deltaY);
 	}
 
 }
@@ -261,10 +257,10 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 #pragma mark *** Persistence ***
 
 
-+ (NSArray *)graphicsWithPasteboardData:(NSData *)data error:(NSError **)outError {
++ (NSArray<SKTGraphic *> *)graphicsWithPasteboardData:(NSData *)data error:(NSError **)outError {
 
 	// Because this data may have come from outside this process, don't assume that any property list object we get back is the right type.
-	NSArray *graphics = nil;
+	NSArray<SKTGraphic *> *graphics = nil;
 	NSArray *propertiesArray = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
 	if (![propertiesArray isKindOfClass:[NSArray class]]) {
 		propertiesArray = nil;
@@ -285,17 +281,15 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-+ (NSArray *)graphicsWithProperties:(NSArray *)propertiesArray {
++ (NSArray<SKTGraphic *> *)graphicsWithProperties:(NSArray *)propertiesArray {
 
 	// Convert the array of graphic property dictionaries into an array of graphics. Again, don't assume that property list objects are the right type.
-	NSUInteger graphicCount = [propertiesArray count];
-	NSMutableArray *graphics = [[NSMutableArray alloc] initWithCapacity:graphicCount];
-	for (NSUInteger index = 0; index<graphicCount; index++) {
-		NSDictionary *properties = [propertiesArray objectAtIndex:index];
+	NSMutableArray<SKTGraphic *> *graphics = [[NSMutableArray alloc] initWithCapacity:propertiesArray.count];
+	for (NSDictionary<NSString *, id> *properties in propertiesArray) {
 		if ([properties isKindOfClass:[NSDictionary class]]) {
 
 			// Figure out the class of graphic to instantiate. The value of the SKTGraphicClassNameKey entry must be an Objective-C class name. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
-			NSString *className = [properties objectForKey:SKTGraphicClassNameKey];
+			NSString *className = properties[SKTGraphicClassNameKey];
 			if ([className isKindOfClass:[NSString class]]) {
 				Class class = NSClassFromString(className);
 				if (class) {
@@ -317,7 +311,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-+ (NSData *)pasteboardDataWithGraphics:(NSArray *)graphics {
++ (NSData *)pasteboardDataWithGraphics:(NSArray<SKTGraphic *> *)graphics {
 
 	// Convert the contents of the document to a property list and then flatten the property list.
 	return [NSPropertyListSerialization dataWithPropertyList:[self propertiesWithGraphics:graphics] format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
@@ -325,17 +319,15 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-+ (NSArray *)propertiesWithGraphics:(NSArray *)graphics {
++ (NSArray<NSMutableDictionary<NSString *, id> *> *)propertiesWithGraphics:(NSArray<SKTGraphic *> *)graphics {
 
 	// Convert the array of graphics dictionaries into an array of graphic property dictionaries.
-	NSUInteger graphicCount = [graphics count];
-	NSMutableArray *propertiesArray = [[NSMutableArray alloc] initWithCapacity:graphicCount];
-	for (NSUInteger index = 0; index<graphicCount; index++) {
-		SKTGraphic *graphic = [graphics objectAtIndex:index];
+	NSMutableArray<NSMutableDictionary<NSString *, id> *> *propertiesArray = [[NSMutableArray alloc] initWithCapacity:graphics.count];
+	for (SKTGraphic *graphic in graphics) {
 
 		// Get the properties of the graphic, add the class name that can be used by +graphicsWithProperties: to it, and add the properties to the array we're building.
-		NSMutableDictionary *properties = [graphic properties];
-		[properties setObject:NSStringFromClass([graphic class]) forKey:SKTGraphicClassNameKey];
+		NSMutableDictionary<NSString *, id> *properties = [graphic properties];
+		properties[SKTGraphicClassNameKey] = NSStringFromClass([graphic class]);
 		[propertiesArray addObject:properties];
 
 	}
@@ -344,7 +336,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-- (id)initWithProperties:(NSDictionary *)properties {
+- (instancetype)initWithProperties:(NSDictionary<NSString *, id> *)properties {
 
 	// Invoke the designated initializer.
 	self = [self init];
@@ -354,35 +346,35 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 		Class dataClass = [NSData class];
 		Class numberClass = [NSNumber class];
 		Class stringClass = [NSString class];
-		NSString *boundsString = [properties objectForKey:SKTGraphicBoundsKey];
+		NSString *boundsString = properties[SKTGraphicBoundsKey];
 		if ([boundsString isKindOfClass:stringClass]) {
 			_bounds = NSRectFromString(boundsString);
 		}
-		NSNumber *isDrawingFillNumber = [properties objectForKey:SKTGraphicIsDrawingFillKey];
+		NSNumber *isDrawingFillNumber = properties[SKTGraphicIsDrawingFillKey];
 		if ([isDrawingFillNumber isKindOfClass:numberClass]) {
-			_isDrawingFill = [isDrawingFillNumber boolValue];
+			_drawingFill = isDrawingFillNumber.boolValue;
 		}
-		NSData *fillColorData = [properties objectForKey:SKTGraphicFillColorKey];
+		NSData *fillColorData = properties[SKTGraphicFillColorKey];
 		if ([fillColorData isKindOfClass:dataClass]) {
 			NSColor *fillColor = SKTUnarchivedObjectOfClassFromData([NSColor class], fillColorData);
 			if (fillColor) {
 				_fillColor = fillColor;
 			}
 		}
-		NSNumber *isDrawingStrokeNumber = [properties objectForKey:SKTGraphicIsDrawingStrokeKey];
+		NSNumber *isDrawingStrokeNumber = properties[SKTGraphicIsDrawingStrokeKey];
 		if ([isDrawingStrokeNumber isKindOfClass:numberClass]) {
-			_isDrawingStroke = [isDrawingStrokeNumber boolValue];
+			_drawingStroke = isDrawingStrokeNumber.boolValue;
 		}
-		NSData *strokeColorData = [properties objectForKey:SKTGraphicStrokeColorKey];
+		NSData *strokeColorData = properties[SKTGraphicStrokeColorKey];
 		if ([strokeColorData isKindOfClass:dataClass]) {
 			NSColor *strokeColor = SKTUnarchivedObjectOfClassFromData([NSColor class], strokeColorData);
 			if (strokeColor) {
 				_strokeColor = strokeColor;
 			}
 		}
-		NSNumber *strokeWidthNumber = [properties objectForKey:SKTGraphicStrokeWidthKey];
+		NSNumber *strokeWidthNumber = properties[SKTGraphicStrokeWidthKey];
 		if ([strokeWidthNumber isKindOfClass:numberClass]) {
-			_strokeWidth = [strokeWidthNumber doubleValue];
+			_strokeWidth = strokeWidthNumber.doubleValue;
 		}
 
 	}
@@ -391,67 +383,37 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-- (NSMutableDictionary *)properties {
+- (NSMutableDictionary<NSString *, id> *)properties {
 
 	// Return a dictionary that contains nothing but values that can be written in property lists.
-	NSMutableDictionary *properties = [NSMutableDictionary dictionary];
-	[properties setObject:NSStringFromRect([self bounds]) forKey:SKTGraphicBoundsKey];
-	[properties setObject:[NSNumber numberWithBool:[self isDrawingFill]] forKey:SKTGraphicIsDrawingFillKey];
-	NSColor *fillColor = [self fillColor];
-	if (fillColor) {
-		[properties setObject:SKTArchivedDataForObject(fillColor) forKey:SKTGraphicFillColorKey];
-	}
-	[properties setObject:[NSNumber numberWithBool:[self isDrawingStroke]] forKey:SKTGraphicIsDrawingStrokeKey];
-	NSColor *strokeColor = [self strokeColor];
-	if (strokeColor) {
-		[properties setObject:SKTArchivedDataForObject(strokeColor) forKey:SKTGraphicStrokeColorKey];
-	}
-	[properties setObject:[NSNumber numberWithDouble:[self strokeWidth]] forKey:SKTGraphicStrokeWidthKey];
+	NSMutableDictionary<NSString *, id> *properties = [NSMutableDictionary dictionary];
+	properties[SKTGraphicBoundsKey] = NSStringFromRect(self.bounds);
+	properties[SKTGraphicIsDrawingFillKey] = @(self.drawingFill);
+	properties[SKTGraphicFillColorKey] = SKTArchivedDataForObject(self.fillColor);
+	properties[SKTGraphicIsDrawingStrokeKey] = @(self.drawingStroke);
+	properties[SKTGraphicStrokeColorKey] = SKTArchivedDataForObject(self.strokeColor);
+	properties[SKTGraphicStrokeWidthKey] = @(self.strokeWidth);
 	return properties;
 
-}
-
-
-#pragma mark *** Simple Property Getting ***
-
-
-// Do the regular Cocoa thing.
-- (NSRect)bounds {
-	return _bounds;
-}
-- (BOOL)isDrawingFill {
-	return _isDrawingFill;
-}
-- (NSColor *)fillColor {
-	return _fillColor;
-}
-- (BOOL)isDrawingStroke {
-	return _isDrawingStroke;
-}
-- (NSColor *)strokeColor {
-	return _strokeColor;
-}
-- (CGFloat)strokeWidth {
-	return _strokeWidth;
 }
 
 
 #pragma mark *** Drawing ***
 
 
-+ (NSSet *)keyPathsForValuesAffectingDrawingBounds {
-    
++ (NSSet<NSString *> *)keyPathsForValuesAffectingDrawingBounds {
+
 	// The only properties managed by SKTGraphic that affect the drawing bounds are the bounds and the the stroke width.
 	return [NSSet setWithObjects:SKTGraphicBoundsKey, SKTGraphicStrokeWidthKey, nil];
 
 }
 
 
-+ (NSSet *)keyPathsForValuesAffectingDrawingContents {
-    
++ (NSSet<NSString *> *)keyPathsForValuesAffectingDrawingContents {
+
 	// The only properties managed by SKTGraphic that affect drawing but not the drawing bounds are the fill and stroke parameters.
 	return [NSSet setWithObjects:SKTGraphicIsDrawingFillKey, SKTGraphicFillColorKey, SKTGraphicIsDrawingStrokeKey, SKTGraphicStrokeColorKey, nil];
-    
+
 }
 
 
@@ -459,18 +421,18 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 	// Assume that -[SKTGraphic drawContentsInView:] and -[SKTGraphic drawHandlesInView:] will be doing the drawing. Start with the plain bounds of the graphic, then take drawing of handles at the corners of the bounds into account, then optional stroke drawing.
 	CGFloat outset = SKTGraphicHandleHalfWidth;
-	if ([self isDrawingStroke]) {
-		CGFloat strokeOutset = [self strokeWidth] / 2.0f;
+	if (self.drawingStroke) {
+		CGFloat strokeOutset = self.strokeWidth / 2.0;
 		if (strokeOutset>outset) {
 			outset = strokeOutset;
 		}
 	}
-	CGFloat inset = 0.0f - outset;
-	NSRect drawingBounds = NSInsetRect([self bounds], inset, inset);
-    
+	CGFloat inset = 0.0 - outset;
+	NSRect drawingBounds = NSInsetRect(self.bounds, inset, inset);
+
 	// -drawHandleInView:atPoint: draws a one-unit drop shadow too.
-	drawingBounds.size.width += 1.0f;
-	drawingBounds.size.height += 1.0f;
+	drawingBounds.size.width += 1.0;
+	drawingBounds.size.height += 1.0;
 	return drawingBounds;
 
 }
@@ -481,12 +443,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	// If the graphic is so so simple that it can be boiled down to a bezier path then just draw a bezier path. It's -bezierPathForDrawing's responsibility to return a path with the current stroke width.
 	NSBezierPath *path = [self bezierPathForDrawing];
 	if (path) {
-		if ([self isDrawingFill]) {
-			[[self fillColor] set];
+		if (self.drawingFill) {
+			[self.fillColor set];
 			[path fill];
 		}
-		if ([self isDrawingStroke]) {
-			[[self strokeColor] set];
+		if (self.drawingStroke) {
+			[self.strokeColor set];
 			[path stroke];
 		}
 	}
@@ -494,18 +456,18 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 - (NSBezierPath *)bezierPathForDrawing {
-    
+
 	// Live to be overriden.
 	[NSException raise:NSInternalInconsistencyException format:@"Neither -drawContentsInView: nor -bezierPathForDrawing has been overridden."];
 	return nil;
-    
+
 }
 
 
 - (void)drawHandlesInView:(NSView *)view {
 
 	// Draw handles at the corners and on the sides.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	[self drawHandleInView:view atPoint:NSMakePoint(NSMinX(bounds), NSMinY(bounds))];
 	[self drawHandleInView:view atPoint:NSMakePoint(NSMidX(bounds), NSMinY(bounds))];
 	[self drawHandleInView:view atPoint:NSMakePoint(NSMaxX(bounds), NSMinY(bounds))];
@@ -527,9 +489,9 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	handleBounds.size.width = SKTGraphicHandleWidth;
 	handleBounds.size.height = SKTGraphicHandleWidth;
 	handleBounds = [view centerScanRect:handleBounds];
-    
+
 	// Draw the shadow of the handle.
-	NSRect handleShadowBounds = NSOffsetRect(handleBounds, 1.0f, 1.0f);
+	NSRect handleShadowBounds = NSOffsetRect(handleBounds, 1.0, 1.0);
 	[[NSColor separatorColor] set];
 	NSRectFill(handleShadowBounds);
 
@@ -547,11 +509,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 	// By default we use the crosshairs cursor.
 	static NSCursor *crosshairsCursor = nil;
-	if (!crosshairsCursor) {
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
 		NSImage *crosshairsImage = [NSImage imageNamed:@"Cross"];
-		NSSize crosshairsImageSize = [crosshairsImage size];
+		NSSize crosshairsImageSize = crosshairsImage.size;
 		crosshairsCursor = [[NSCursor alloc] initWithImage:crosshairsImage hotSpot:NSMakePoint((crosshairsImageSize.width / 2.0), (crosshairsImageSize.height / 2.0))];
-	}
+	});
 	return crosshairsCursor;
 
 }
@@ -584,7 +547,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 - (BOOL)canMakeNaturalSize {
 
 	// Only return YES if -makeNaturalSize would actually do something.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	return bounds.size.width!=bounds.size.height;
 
 }
@@ -593,16 +556,16 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 - (BOOL)isContentsUnderPoint:(NSPoint)point {
 
 	// Just check against the graphic's bounds.
-	return NSPointInRect(point, [self bounds]);
+	return NSPointInRect(point, self.bounds);
 
 }
 
 
 - (NSInteger)handleUnderPoint:(NSPoint)point {
-    
+
 	// Check handles at the corners and on the sides.
 	NSInteger handle = SKTGraphicNoHandle;
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	if ([self isHandleAtPoint:NSMakePoint(NSMinX(bounds), NSMinY(bounds)) underPoint:point]) {
 		handle = SKTGraphicUpperLeftHandle;
 	} else if ([self isHandleAtPoint:NSMakePoint(NSMidX(bounds), NSMinY(bounds)) underPoint:point]) {
@@ -626,7 +589,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 
 - (BOOL)isHandleAtPoint:(NSPoint)handlePoint underPoint:(NSPoint)point {
-    
+
 	// Check a handle-sized rectangle that's centered on the handle point.
 	NSRect handleBounds;
 	handleBounds.origin.x = handlePoint.x - SKTGraphicHandleHalfWidth;
@@ -641,7 +604,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 - (NSInteger)resizeByMovingHandle:(NSInteger)handle toPoint:(NSPoint)point {
 
 	// Start with the original bounds.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 
 	// Is the user changing the width of the graphic?
 	if (handle==SKTGraphicUpperLeftHandle || handle==SKTGraphicMiddleLeftHandle || handle==SKTGraphicLowerLeftHandle) {
@@ -658,33 +621,30 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 
 	// Did the user actually flip the graphic over?
-	if (bounds.size.width<0.0f) {
+	if (bounds.size.width<0.0) {
 
 		// The handle is now playing a different role relative to the graphic.
-		static NSInteger flippings[9];
-		static BOOL flippingsInitialized = NO;
-		if (!flippingsInitialized) {
-			flippings[SKTGraphicUpperLeftHandle] = SKTGraphicUpperRightHandle;
-			flippings[SKTGraphicUpperMiddleHandle] = SKTGraphicUpperMiddleHandle;
-			flippings[SKTGraphicUpperRightHandle] = SKTGraphicUpperLeftHandle;
-			flippings[SKTGraphicMiddleLeftHandle] = SKTGraphicMiddleRightHandle;
-			flippings[SKTGraphicMiddleRightHandle] = SKTGraphicMiddleLeftHandle;
-			flippings[SKTGraphicLowerLeftHandle] = SKTGraphicLowerRightHandle;
-			flippings[SKTGraphicLowerMiddleHandle] = SKTGraphicLowerMiddleHandle;
-			flippings[SKTGraphicLowerRightHandle] = SKTGraphicLowerLeftHandle;
-			flippingsInitialized = YES;
-		}
+		static const NSInteger flippings[] = {
+			[SKTGraphicUpperLeftHandle] = SKTGraphicUpperRightHandle,
+			[SKTGraphicUpperMiddleHandle] = SKTGraphicUpperMiddleHandle,
+			[SKTGraphicUpperRightHandle] = SKTGraphicUpperLeftHandle,
+			[SKTGraphicMiddleLeftHandle] = SKTGraphicMiddleRightHandle,
+			[SKTGraphicMiddleRightHandle] = SKTGraphicMiddleLeftHandle,
+			[SKTGraphicLowerLeftHandle] = SKTGraphicLowerRightHandle,
+			[SKTGraphicLowerMiddleHandle] = SKTGraphicLowerMiddleHandle,
+			[SKTGraphicLowerRightHandle] = SKTGraphicLowerLeftHandle,
+		};
 		handle = flippings[handle];
 
 		// Make the graphic's width positive again.
-		bounds.size.width = 0.0f - bounds.size.width;
+		bounds.size.width = 0.0 - bounds.size.width;
 		bounds.origin.x -= bounds.size.width;
 
 		// Tell interested subclass code what just happened.
 		[self flipHorizontally];
 
 	}
-    
+
 	// Is the user changing the height of the graphic?
 	if (handle==SKTGraphicUpperLeftHandle || handle==SKTGraphicUpperMiddleHandle || handle==SKTGraphicUpperRightHandle) {
 
@@ -700,26 +660,23 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 
 	// Did the user actually flip the graphic upside down?
-	if (bounds.size.height<0.0f) {
+	if (bounds.size.height<0.0) {
 
 		// The handle is now playing a different role relative to the graphic.
-		static NSInteger flippings[9];
-		static BOOL flippingsInitialized = NO;
-		if (!flippingsInitialized) {
-			flippings[SKTGraphicUpperLeftHandle] = SKTGraphicLowerLeftHandle;
-			flippings[SKTGraphicUpperMiddleHandle] = SKTGraphicLowerMiddleHandle;
-			flippings[SKTGraphicUpperRightHandle] = SKTGraphicLowerRightHandle;
-			flippings[SKTGraphicMiddleLeftHandle] = SKTGraphicMiddleLeftHandle;
-			flippings[SKTGraphicMiddleRightHandle] = SKTGraphicMiddleRightHandle;
-			flippings[SKTGraphicLowerLeftHandle] = SKTGraphicUpperLeftHandle;
-			flippings[SKTGraphicLowerMiddleHandle] = SKTGraphicUpperMiddleHandle;
-			flippings[SKTGraphicLowerRightHandle] = SKTGraphicUpperRightHandle;
-			flippingsInitialized = YES;
-		}
+		static const NSInteger flippings[] = {
+			[SKTGraphicUpperLeftHandle] = SKTGraphicLowerLeftHandle,
+			[SKTGraphicUpperMiddleHandle] = SKTGraphicLowerMiddleHandle,
+			[SKTGraphicUpperRightHandle] = SKTGraphicLowerRightHandle,
+			[SKTGraphicMiddleLeftHandle] = SKTGraphicMiddleLeftHandle,
+			[SKTGraphicMiddleRightHandle] = SKTGraphicMiddleRightHandle,
+			[SKTGraphicLowerLeftHandle] = SKTGraphicUpperLeftHandle,
+			[SKTGraphicLowerMiddleHandle] = SKTGraphicUpperMiddleHandle,
+			[SKTGraphicLowerRightHandle] = SKTGraphicUpperRightHandle,
+		};
 		handle = flippings[handle];
-	
+
 		// Make the graphic's height positive again.
-		bounds.size.height = 0.0f - bounds.size.height;
+		bounds.size.height = 0.0 - bounds.size.height;
 		bounds.origin.y -= bounds.size.height;
 
 		// Tell interested subclass code what just happened.
@@ -728,21 +685,21 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 	}
 
 	// Done.
-	[self setBounds:bounds];
+	self.bounds = bounds;
 	return handle;
 
 }
 
 
 - (void)flipHorizontally {
-    
+
 	// Live to be overridden.
 
 }
 
 
 - (void)flipVertically {
-    
+
 	// Live to be overridden.
 
 }
@@ -751,46 +708,33 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 - (void)makeNaturalSize {
 
 	// Just make the graphic square.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	if (bounds.size.width<bounds.size.height) {
 		bounds.size.height = bounds.size.width;
-		[self setBounds:bounds];
+		self.bounds = bounds;
 	} else if (bounds.size.width>bounds.size.height) {
 		bounds.size.width = bounds.size.height;
-		[self setBounds:bounds];
+		self.bounds = bounds;
 	}
-    
-}
-
-
-- (void)setBounds:(NSRect)bounds {
-
-	// Simple.
-	_bounds = bounds;
 
 }
 
 
 - (void)setColor:(NSColor *)color {
 
-	// This method demonstrates something interesting: we haven't bothered to provide setter methods for the properties we want to change, but we can still change them using KVC. KVO autonotification will make sure observers hear about the change (it works with -setValue:forKey: as well as -set<Key>:). Of course, if we found ourselvings doing this a little more often we would go ahead and just add the setter methods. The point is that KVC direct instance variable access very often makes boilerplate accessors unnecessary but if you want to just put them in right away, eh, go ahead.
-
-	// Can we fill the graphic?
-	if ([self canSetDrawingFill]) {
-
-		// Are we filling it? If not, start, using the new color.
-		if (![self isDrawingFill]) {
-			[self setValue:[NSNumber numberWithBool:YES] forKey:SKTGraphicIsDrawingFillKey];
+	// Can we fill the graphic? If so, and we're not filling it, start, using the new color. KVO autonotification makes sure observers hear about the changes.
+	if (self.canSetDrawingFill) {
+		if (!self.drawingFill) {
+			self.drawingFill = YES;
 		}
-		[self setValue:color forKey:SKTGraphicFillColorKey];
-
+		self.fillColor = color;
 	}
 
 }
 
 
 - (NSView *)newEditingViewWithSuperviewBounds:(NSRect)superviewBounds {
-    
+
 	// Live to be overridden.
 	return nil;
 
@@ -798,16 +742,16 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 
 - (void)finalizeEditingView:(NSView *)editingView {
-    
+
 	// Live to be overridden.
-    
+
 }
 
 
 #pragma mark *** Undo ***
 
 
-- (NSSet *)keysForValuesToObserveForUndo {
+- (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
 	// Of the properties managed by SKTGraphic, "drawingingBounds," "drawingContents," "canSetDrawingFill," and "canSetDrawingStroke" aren't anything that the user changes, so changes of their values aren't registered undo operations. "xPosition," "yPosition," "width," and "height" are all derived from "bounds," so we don't need to register those either. Changes of any other property are undoable.
 	return [NSSet setWithObjects:SKTGraphicIsDrawingFillKey, SKTGraphicFillColorKey, SKTGraphicIsDrawingStrokeKey, SKTGraphicStrokeColorKey, SKTGraphicStrokeWidthKey, SKTGraphicBoundsKey, nil];
@@ -816,20 +760,21 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 
 + (NSString *)presentablePropertyNameForKey:(NSString *)key {
-    
+
 	// Pretty simple. Don't be surprised if you never see "Bounds" appear in an undo action name in Sketch. SKTGraphicView invokes -[NSUndoManager setActionName:] for things like moving, resizing, and aligning, thereby overwriting whatever SKTDocument sets with something more specific.
-	static NSDictionary *presentablePropertyNamesByKey = nil;
-	if (!presentablePropertyNamesByKey) {
-		presentablePropertyNamesByKey = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
-			NSLocalizedStringFromTable(@"Filling", @"UndoStrings", @"Action name part for SKTGraphicIsDrawingFillKey."), SKTGraphicIsDrawingFillKey,
-			NSLocalizedStringFromTable(@"Fill Color", @"UndoStrings",@"Action name part for SKTGraphicFillColorKey."), SKTGraphicFillColorKey,
-			NSLocalizedStringFromTable(@"Stroking", @"UndoStrings", @"Action name part for SKTGraphicIsDrawingStrokeKey."), SKTGraphicIsDrawingStrokeKey,
-			NSLocalizedStringFromTable(@"Stroke Color", @"UndoStrings", @"Action name part for SKTGraphicStrokeColorKey."), SKTGraphicStrokeColorKey,
-			NSLocalizedStringFromTable(@"Stroke Width", @"UndoStrings", @"Action name part for SKTGraphicStrokeWidthKey."), SKTGraphicStrokeWidthKey,
-			NSLocalizedStringFromTable(@"Bounds", @"UndoStrings", @"Action name part for SKTGraphicBoundsKey."), SKTGraphicBoundsKey,
-			nil];
-	}
-	return [presentablePropertyNamesByKey objectForKey:key];
+	static NSDictionary<NSString *, NSString *> *presentablePropertyNamesByKey = nil;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		presentablePropertyNamesByKey = @{
+			SKTGraphicIsDrawingFillKey: NSLocalizedStringFromTable(@"Filling", @"UndoStrings", @"Action name part for SKTGraphicIsDrawingFillKey."),
+			SKTGraphicFillColorKey: NSLocalizedStringFromTable(@"Fill Color", @"UndoStrings",@"Action name part for SKTGraphicFillColorKey."),
+			SKTGraphicIsDrawingStrokeKey: NSLocalizedStringFromTable(@"Stroking", @"UndoStrings", @"Action name part for SKTGraphicIsDrawingStrokeKey."),
+			SKTGraphicStrokeColorKey: NSLocalizedStringFromTable(@"Stroke Color", @"UndoStrings", @"Action name part for SKTGraphicStrokeColorKey."),
+			SKTGraphicStrokeWidthKey: NSLocalizedStringFromTable(@"Stroke Width", @"UndoStrings", @"Action name part for SKTGraphicStrokeWidthKey."),
+			SKTGraphicBoundsKey: NSLocalizedStringFromTable(@"Bounds", @"UndoStrings", @"Action name part for SKTGraphicBoundsKey."),
+		};
+	});
+	return presentablePropertyNamesByKey[key];
 
 }
 
@@ -837,19 +782,11 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 #pragma mark *** Scripting ***
 
 
-- (void)setScriptingContainer:(NSObject *)scriptingContainer {
-
-	// The instance variable is weak, because the container is supposed to own this object.
-	_scriptingContainer = scriptingContainer;
-
-}
-
-
 // Conformance to the NSObject(NSScriptObjectSpecifiers) informal protocol.
 - (NSScriptObjectSpecifier *)objectSpecifier {
 
 	// This object can't create an object specifier for itself, so ask its scriptable container to do it.
-	NSScriptObjectSpecifier *objectSpecifier = [_scriptingContainer objectSpecifierForGraphic:self];
+	NSScriptObjectSpecifier *objectSpecifier = [self.scriptingContainer objectSpecifierForGraphic:self];
 	if (!objectSpecifier) {
 		[NSException raise:NSInternalInconsistencyException format:@"A scriptable graphic has no scriptable container, or one that doesn't implement -objectSpecifierForGraphic: correctly."];
 	}
@@ -858,40 +795,38 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-- (NSColor *)scriptingFillColor {
+- (nullable NSColor *)scriptingFillColor {
 
 	// Return nil if the graphic is not filled. The scripter will see that as "missing value."
-	return [self isDrawingFill] ? [self fillColor] : nil;
+	return self.drawingFill ? self.fillColor : nil;
 
 }
 
 
-- (NSColor *)scriptingStrokeColor {
+- (nullable NSColor *)scriptingStrokeColor {
 
 	// Return nil if the graphic is not stroked. The scripter will see that as "missing value."
-	return [self isDrawingStroke] ? [self strokeColor] : nil;
+	return self.drawingStroke ? self.strokeColor : nil;
 
 }
 
 
-- (NSNumber *)scriptingStrokeWidth {
+- (nullable NSNumber *)scriptingStrokeWidth {
 
 	// Return nil if the graphic is not stroked. The scripter will see that as "missing value."
-	return [self isDrawingStroke] ? [NSNumber numberWithDouble:[self strokeWidth]] : nil;
+	return self.drawingStroke ? @(self.strokeWidth) : nil;
 
 }
 
 
-- (void)setScriptingFillColor:(NSColor *)fillColor {
-
-	// See the comment in -setColor: about using KVC like we do here.
+- (void)setScriptingFillColor:(nullable NSColor *)fillColor {
 
 	// For the convenience of scripters, turn filling on or off if necessary, if that's allowed. Don't forget that -isDrawingFill can return YES or NO regardless of what -canSetDrawingFill is returning.
 	if (fillColor) {
 		BOOL canSetFillColor = YES;
-		if (![self isDrawingFill]) {
-			if ([self canSetDrawingFill]) {
-				[self setValue:[NSNumber numberWithBool:YES] forKey:SKTGraphicIsDrawingFillKey];
+		if (!self.drawingFill) {
+			if (self.canSetDrawingFill) {
+				self.drawingFill = YES;
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
@@ -903,12 +838,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 			}
 		}
 		if (canSetFillColor) {
-			[self setValue:fillColor forKey:SKTGraphicFillColorKey];
+			self.fillColor = fillColor;
 		}
 	} else {
-		if ([self isDrawingFill]) {
-			if ([self canSetDrawingFill]) {
-				[self setValue:[NSNumber numberWithBool:NO] forKey:SKTGraphicIsDrawingFillKey];
+		if (self.drawingFill) {
+			if (self.canSetDrawingFill) {
+				self.drawingFill = NO;
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
@@ -924,12 +859,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 
 
 // The same as above, but for stroke color instead of fill color.
-- (void)setScriptingStrokeColor:(NSColor *)strokeColor {
+- (void)setScriptingStrokeColor:(nullable NSColor *)strokeColor {
 	if (strokeColor) {
 		BOOL canSetStrokeColor = YES;
-		if (![self isDrawingStroke]) {
-			if ([self canSetDrawingStroke]) {
-				[self setValue:[NSNumber numberWithBool:YES] forKey:SKTGraphicIsDrawingStrokeKey];
+		if (!self.drawingStroke) {
+			if (self.canSetDrawingStroke) {
+				self.drawingStroke = YES;
 			} else {
 				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
 				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
@@ -938,12 +873,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 			}
 		}
 		if (canSetStrokeColor) {
-			[self setValue:strokeColor forKey:SKTGraphicStrokeColorKey];
+			self.strokeColor = strokeColor;
 		}
 	} else {
-		if ([self isDrawingStroke]) {
-			if ([self canSetDrawingStroke]) {
-				[self setValue:[NSNumber numberWithBool:NO] forKey:SKTGraphicIsDrawingStrokeKey];
+		if (self.drawingStroke) {
+			if (self.canSetDrawingStroke) {
+				self.drawingStroke = NO;
 			} else {
 				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
 				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
@@ -954,16 +889,14 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 }
 
 
-- (void)setScriptingStrokeWidth:(NSNumber *)strokeWidth {
-
-	// See the comment in -setColor: about using KVC like we do here.
+- (void)setScriptingStrokeWidth:(nullable NSNumber *)strokeWidth {
 
 	// For the convenience of scripters, turn stroking on or off if necessary, if that's allowed. Don't forget that -isDrawingStroke can return YES or NO regardless of what -canSetDrawingStroke is returning.
 	if (strokeWidth) {
 		BOOL canSetStrokeWidth = YES;
-		if (![self isDrawingStroke]) {
-			if ([self canSetDrawingStroke]) {
-				[self setValue:[NSNumber numberWithBool:YES] forKey:SKTGraphicIsDrawingStrokeKey];
+		if (!self.drawingStroke) {
+			if (self.canSetDrawingStroke) {
+				self.drawingStroke = YES;
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
@@ -975,12 +908,12 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 			}
 		}
 		if (canSetStrokeWidth) {
-			[self setValue:strokeWidth forKey:SKTGraphicStrokeWidthKey];
+			self.strokeWidth = strokeWidth.doubleValue;
 		}
 	} else {
-		if ([self isDrawingStroke]) {
-			if ([self canSetDrawingStroke]) {
-				[self setValue:[NSNumber numberWithBool:NO] forKey:SKTGraphicIsDrawingStrokeKey];
+		if (self.drawingStroke) {
+			if (self.canSetDrawingStroke) {
+				self.drawingStroke = NO;
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
@@ -1001,7 +934,7 @@ static CGFloat SKTGraphicHandleHalfWidth = 6.0f / 2.0f;
 // An override of the NSObject method.
 - (NSString *)description {
 
-	// Make 'po aGraphic' do something useful in gdb.
+	// Make 'po aGraphic' do something useful in the debugger.
 	return [[self properties] description];
 
 }

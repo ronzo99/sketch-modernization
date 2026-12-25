@@ -47,5 +47,9 @@
 
 #import "SKTGraphic.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface SKTCircle : SKTGraphic
 @end
+
+NS_ASSUME_NONNULL_END

@@ -1,0 +1,460 @@
+#import <XCTest/XCTest.h>
+#import "SKTCircle.h"
+#import "SKTError.h"
+#import "SKTGraphic.h"
+#import "SKTImage.h"
+#import "SKTLine.h"
+#import "SKTRectangle.h"
+#import "SKTText.h"
+
+
+// Counts notifications without asking KVO for values, because "drawingContents" has no value.
+@interface SKTGraphicTestsObserver : NSObject
+@property (nonatomic) NSUInteger notificationCount;
+@end
+
+@implementation SKTGraphicTestsObserver
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey, id> *)change context:(void *)context {
+	self.notificationCount++;
+}
+@end
+
+
+@interface SKTGraphicTests : XCTestCase
+@end
+
+
+@implementation SKTGraphicTests
+
+
+- (NSImage *)imageWithSize:(NSSize)size {
+	NSImage *image = [[NSImage alloc] initWithSize:size];
+	[image addRepresentation:[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)size.width pixelsHigh:(NSInteger)size.height bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0]];
+	return image;
+}
+
+
+- (NSUInteger)notificationCountForKey:(NSString *)observedKey ofGraphic:(SKTGraphic *)graphic whenSettingValue:(id)value forKey:(NSString *)key {
+	SKTGraphicTestsObserver *observer = [[SKTGraphicTestsObserver alloc] init];
+	[graphic addObserver:observer forKeyPath:observedKey options:0 context:NULL];
+	[graphic setValue:value forKey:key];
+	[graphic removeObserver:observer forKeyPath:observedKey];
+	return observer.notificationCount;
+}
+
+
+#pragma mark *** Properties ***
+
+
+- (void)testDefaults {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	XCTAssertTrue(NSEqualRects(graphic.bounds, NSZeroRect));
+	XCTAssertFalse(graphic.drawingFill);
+	XCTAssertEqualObjects(graphic.fillColor, [NSColor whiteColor]);
+	XCTAssertTrue(graphic.drawingStroke);
+	XCTAssertEqualObjects(graphic.strokeColor, [NSColor blackColor]);
+	XCTAssertEqual(graphic.strokeWidth, 1.0);
+	XCTAssertNil(graphic.scriptingContainer);
+}
+
+
+- (void)testPropertySetters {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	graphic.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
+	graphic.drawingFill = YES;
+	graphic.fillColor = [NSColor systemRedColor];
+	graphic.drawingStroke = NO;
+	graphic.strokeColor = [NSColor systemBlueColor];
+	graphic.strokeWidth = 5.0;
+	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
+	XCTAssertTrue(graphic.drawingFill);
+	XCTAssertEqualObjects(graphic.fillColor, [NSColor systemRedColor]);
+	XCTAssertFalse(graphic.drawingStroke);
+	XCTAssertEqualObjects(graphic.strokeColor, [NSColor systemBlueColor]);
+	XCTAssertEqual(graphic.strokeWidth, 5.0);
+}
+
+
+// The inspector binds to these keys by name, and the document's undo support sets them by key.
+- (void)testInspectorKeysAreKVCCompliant {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	NSDictionary<NSString *, id> *values = @{
+		SKTGraphicIsDrawingFillKey: @YES,
+		SKTGraphicFillColorKey: [NSColor systemRedColor],
+		SKTGraphicIsDrawingStrokeKey: @NO,
+		SKTGraphicStrokeColorKey: [NSColor systemBlueColor],
+		SKTGraphicStrokeWidthKey: @3.0,
+		SKTGraphicXPositionKey: @10.0,
+		SKTGraphicYPositionKey: @20.0,
+		SKTGraphicWidthKey: @30.0,
+		SKTGraphicHeightKey: @40.0,
+	};
+	for (NSString *key in values) {
+		[graphic setValue:values[key] forKey:key];
+	}
+	for (NSString *key in values) {
+		XCTAssertEqualObjects([graphic valueForKey:key], values[key], @"%@", key);
+	}
+	XCTAssertTrue(NSEqualRects([[graphic valueForKey:SKTGraphicBoundsKey] rectValue], NSMakeRect(10.0, 20.0, 30.0, 40.0)));
+	XCTAssertEqualObjects([graphic valueForKey:SKTGraphicCanSetDrawingFillKey], @YES);
+	XCTAssertEqualObjects([graphic valueForKey:SKTGraphicCanSetDrawingStrokeKey], @YES);
+}
+
+
+- (void)testKeyValues {
+	XCTAssertEqualObjects(SKTGraphicCanSetDrawingFillKey, @"canSetDrawingFill");
+	XCTAssertEqualObjects(SKTGraphicCanSetDrawingStrokeKey, @"canSetDrawingStroke");
+	XCTAssertEqualObjects(SKTGraphicIsDrawingFillKey, @"drawingFill");
+	XCTAssertEqualObjects(SKTGraphicFillColorKey, @"fillColor");
+	XCTAssertEqualObjects(SKTGraphicIsDrawingStrokeKey, @"drawingStroke");
+	XCTAssertEqualObjects(SKTGraphicStrokeColorKey, @"strokeColor");
+	XCTAssertEqualObjects(SKTGraphicStrokeWidthKey, @"strokeWidth");
+	XCTAssertEqualObjects(SKTGraphicXPositionKey, @"xPosition");
+	XCTAssertEqualObjects(SKTGraphicYPositionKey, @"yPosition");
+	XCTAssertEqualObjects(SKTGraphicWidthKey, @"width");
+	XCTAssertEqualObjects(SKTGraphicHeightKey, @"height");
+	XCTAssertEqualObjects(SKTGraphicBoundsKey, @"bounds");
+	XCTAssertEqualObjects(SKTGraphicDrawingBoundsKey, @"drawingBounds");
+	XCTAssertEqualObjects(SKTGraphicDrawingContentsKey, @"drawingContents");
+	XCTAssertEqualObjects(SKTGraphicKeysForValuesToObserveForUndoKey, @"keysForValuesToObserveForUndo");
+	XCTAssertEqualObjects(SKTLineBeginPointKey, @"beginPoint");
+	XCTAssertEqualObjects(SKTLineEndPointKey, @"endPoint");
+	XCTAssertEqualObjects(SKTTextScriptingContentsKey, @"scriptingContents");
+	XCTAssertEqualObjects(SKTTextUndoContentsKey, @"undoContents");
+	XCTAssertEqualObjects(SKTImageIsFlippedHorizontallyKey, @"flippedHorizontally");
+	XCTAssertEqualObjects(SKTImageIsFlippedVerticallyKey, @"flippedVertically");
+	XCTAssertEqualObjects(SKTImageFilePathKey, @"filePath");
+}
+
+
+#pragma mark *** Observing ***
+
+
+// Graphic views redraw when "drawingBounds" or "drawingContents" change.
+- (void)testDrawingPropertiesNotifyObserversOfDrawingBoundsOrContents {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingBoundsKey ofGraphic:graphic whenSettingValue:@4.0 forKey:SKTGraphicStrokeWidthKey], 1U);
+	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingBoundsKey ofGraphic:graphic whenSettingValue:@12.0 forKey:SKTGraphicXPositionKey], 1U);
+	NSDictionary<NSString *, id> *contentsValues = @{SKTGraphicIsDrawingFillKey: @YES, SKTGraphicFillColorKey: [NSColor systemRedColor], SKTGraphicIsDrawingStrokeKey: @NO, SKTGraphicStrokeColorKey: [NSColor systemBlueColor]};
+	for (NSString *key in contentsValues) {
+		XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingContentsKey ofGraphic:graphic whenSettingValue:contentsValues[key] forKey:key], 1U, @"%@", key);
+	}
+}
+
+
+// The position and size keys depend on "bounds", so they must not also notify on their own.
+- (void)testPositionAndSizeNotifyOnce {
+	for (NSString *key in @[SKTGraphicXPositionKey, SKTGraphicYPositionKey, SKTGraphicWidthKey, SKTGraphicHeightKey]) {
+		SKTRectangle *graphic = [[SKTRectangle alloc] init];
+		XCTAssertEqual([self notificationCountForKey:key ofGraphic:graphic whenSettingValue:@7.0 forKey:key], 1U, @"%@", key);
+	}
+}
+
+
+- (void)testImageFlippingNotifiesObserversOfDrawingContents {
+	SKTImage *image = [[SKTImage alloc] initWithPosition:NSZeroPoint contents:[self imageWithSize:NSMakeSize(4.0, 2.0)]];
+	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingContentsKey ofGraphic:image whenSettingValue:@YES forKey:SKTImageIsFlippedHorizontallyKey], 1U);
+	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingContentsKey ofGraphic:image whenSettingValue:@YES forKey:SKTImageIsFlippedVerticallyKey], 1U);
+}
+
+
+- (void)testLinePointsNotifyWhenBoundsChange {
+	SKTLine *line = [[SKTLine alloc] init];
+	XCTAssertEqual([self notificationCountForKey:SKTLineBeginPointKey ofGraphic:line whenSettingValue:[NSValue valueWithRect:NSMakeRect(1.0, 1.0, 2.0, 2.0)] forKey:SKTGraphicBoundsKey], 1U);
+}
+
+
+#pragma mark *** Copying ***
+
+
+- (void)testCopyCopiesPropertiesButNotTheScriptingContainer {
+	NSObject *container = [[NSObject alloc] init];
+	SKTCircle *original = [[SKTCircle alloc] init];
+	original.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
+	original.drawingFill = YES;
+	original.fillColor = [NSColor systemRedColor];
+	original.drawingStroke = NO;
+	original.strokeColor = [NSColor systemBlueColor];
+	original.strokeWidth = 5.0;
+	original.scriptingContainer = container;
+	SKTCircle *copy = [original copy];
+	XCTAssertEqual([copy class], [SKTCircle class]);
+	XCTAssertTrue(NSEqualRects(copy.bounds, original.bounds));
+	XCTAssertTrue(copy.drawingFill);
+	XCTAssertEqualObjects(copy.fillColor, [NSColor systemRedColor]);
+	XCTAssertFalse(copy.drawingStroke);
+	XCTAssertEqualObjects(copy.strokeColor, [NSColor systemBlueColor]);
+	XCTAssertEqual(copy.strokeWidth, 5.0);
+	XCTAssertEqual(original.scriptingContainer, container);
+	XCTAssertNil(copy.scriptingContainer);
+}
+
+
+- (void)testScriptingContainerIsWeak {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	@autoreleasepool {
+		NSObject *container = [[NSObject alloc] init];
+		graphic.scriptingContainer = container;
+		XCTAssertNotNil(graphic.scriptingContainer);
+	}
+	XCTAssertNil(graphic.scriptingContainer);
+}
+
+
+- (void)testLineCopyKeepsItsDirection {
+	SKTLine *original = [[SKTLine alloc] init];
+	[original setValue:[NSValue valueWithPoint:NSMakePoint(30.0, 40.0)] forKey:SKTLineBeginPointKey];
+	[original setValue:[NSValue valueWithPoint:NSMakePoint(10.0, 20.0)] forKey:SKTLineEndPointKey];
+	SKTLine *copy = [original copy];
+	XCTAssertTrue(NSEqualPoints(copy.beginPoint, NSMakePoint(30.0, 40.0)));
+	XCTAssertTrue(NSEqualPoints(copy.endPoint, NSMakePoint(10.0, 20.0)));
+}
+
+
+- (void)testImageCopyKeepsContentsAndFlipping {
+	NSImage *contents = [self imageWithSize:NSMakeSize(4.0, 2.0)];
+	SKTImage *original = [[SKTImage alloc] initWithPosition:NSZeroPoint contents:contents];
+	[original flipHorizontally];
+	SKTImage *copy = [original copy];
+	XCTAssertTrue(copy.flippedHorizontally);
+	XCTAssertFalse(copy.flippedVertically);
+	XCTAssertTrue(NSEqualSizes([[copy valueForKey:@"contents"] size], NSMakeSize(4.0, 2.0)));
+}
+
+
+- (void)testTextCopyHasItsOwnContents {
+	SKTText *original = [[SKTText alloc] init];
+	[original setValue:@"Hello" forKey:SKTTextScriptingContentsKey];
+	SKTText *copy = [original copy];
+	XCTAssertEqualObjects([[copy valueForKey:SKTTextUndoContentsKey] string], @"Hello");
+	XCTAssertNotEqual([copy valueForKey:@"contents"], [original valueForKey:@"contents"]);
+}
+
+
+#pragma mark *** Undo ***
+
+
+// SKTDocument raises an exception if an undoable key has no presentable name.
+- (void)testEveryUndoKeyHasAPresentableName {
+	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTCircle alloc] init], [[SKTLine alloc] init], [[SKTText alloc] init], [[SKTImage alloc] init]];
+	for (SKTGraphic *graphic in graphics) {
+		XCTAssertGreaterThan(graphic.keysForValuesToObserveForUndo.count, 0U);
+		for (NSString *key in graphic.keysForValuesToObserveForUndo) {
+			XCTAssertNotNil([[graphic class] presentablePropertyNameForKey:key], @"%@ %@", [graphic class], key);
+		}
+	}
+	XCTAssertNil([SKTGraphic presentablePropertyNameForKey:@"noSuchKey"]);
+}
+
+
+- (void)testUndoKeys {
+	NSSet<NSString *> *graphicKeys = [NSSet setWithObjects:SKTGraphicIsDrawingFillKey, SKTGraphicFillColorKey, SKTGraphicIsDrawingStrokeKey, SKTGraphicStrokeColorKey, SKTGraphicStrokeWidthKey, SKTGraphicBoundsKey, nil];
+	XCTAssertEqualObjects([[SKTRectangle alloc] init].keysForValuesToObserveForUndo, graphicKeys);
+	XCTAssertEqualObjects([[SKTText alloc] init].keysForValuesToObserveForUndo, graphicKeys);
+
+	NSMutableSet<NSString *> *lineKeys = [graphicKeys mutableCopy];
+	[lineKeys removeObject:SKTGraphicBoundsKey];
+	[lineKeys addObjectsFromArray:@[SKTLineBeginPointKey, SKTLineEndPointKey]];
+	XCTAssertEqualObjects([[SKTLine alloc] init].keysForValuesToObserveForUndo, lineKeys);
+
+	NSMutableSet<NSString *> *imageKeys = [graphicKeys mutableCopy];
+	[imageKeys addObjectsFromArray:@[SKTImageIsFlippedHorizontallyKey, SKTImageIsFlippedVerticallyKey]];
+	XCTAssertEqualObjects([[SKTImage alloc] init].keysForValuesToObserveForUndo, imageKeys);
+}
+
+
+- (void)testPresentableNamesAreLocalized {
+	XCTAssertEqualObjects([SKTGraphic presentablePropertyNameForKey:SKTGraphicFillColorKey], @"Fill Color");
+	XCTAssertEqualObjects([SKTLine presentablePropertyNameForKey:SKTLineEndPointKey], @"Endpoint");
+	XCTAssertEqualObjects([SKTLine presentablePropertyNameForKey:SKTGraphicStrokeWidthKey], @"Stroke Width");
+	XCTAssertEqualObjects([SKTText presentablePropertyNameForKey:SKTTextUndoContentsKey], @"Text");
+	XCTAssertEqualObjects([SKTImage presentablePropertyNameForKey:SKTImageIsFlippedVerticallyKey], @"Vertical Flipping");
+}
+
+
+#pragma mark *** Persistence ***
+
+
+- (void)testPasteboardDataRoundTrip {
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	rectangle.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
+	rectangle.drawingFill = YES;
+	rectangle.strokeWidth = 6.0;
+	SKTLine *line = [[SKTLine alloc] init];
+	[line setValue:[NSValue valueWithPoint:NSMakePoint(30.0, 40.0)] forKey:SKTLineBeginPointKey];
+	[line setValue:[NSValue valueWithPoint:NSMakePoint(10.0, 20.0)] forKey:SKTLineEndPointKey];
+	SKTImage *image = [[SKTImage alloc] initWithPosition:NSZeroPoint contents:[self imageWithSize:NSMakeSize(4.0, 2.0)]];
+	[image flipVertically];
+
+	NSData *data = [SKTGraphic pasteboardDataWithGraphics:@[rectangle, [[SKTCircle alloc] init], line, [[SKTText alloc] init], image]];
+	NSError *error = nil;
+	NSArray<SKTGraphic *> *graphics = [SKTGraphic graphicsWithPasteboardData:data error:&error];
+	XCTAssertNil(error);
+	XCTAssertEqualObjects([graphics valueForKey:@"class"], (@[[SKTRectangle class], [SKTCircle class], [SKTLine class], [SKTText class], [SKTImage class]]));
+
+	SKTRectangle *readRectangle = (SKTRectangle *)graphics[0];
+	XCTAssertTrue(NSEqualRects(readRectangle.bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
+	XCTAssertTrue(readRectangle.drawingFill);
+	XCTAssertEqual(readRectangle.strokeWidth, 6.0);
+	SKTLine *readLine = (SKTLine *)graphics[2];
+	XCTAssertTrue(NSEqualPoints(readLine.beginPoint, NSMakePoint(30.0, 40.0)));
+	XCTAssertTrue(NSEqualPoints(readLine.endPoint, NSMakePoint(10.0, 20.0)));
+	SKTImage *readImage = (SKTImage *)graphics[4];
+	XCTAssertFalse(readImage.flippedHorizontally);
+	XCTAssertTrue(readImage.flippedVertically);
+}
+
+
+- (void)testPasteboardDataThatIsNotAnArrayIsAnError {
+	NSData *data = [NSPropertyListSerialization dataWithPropertyList:@{@"a": @"b"} format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	NSError *error = nil;
+	XCTAssertNil([SKTGraphic graphicsWithPasteboardData:data error:&error]);
+	XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+	XCTAssertEqual(error.code, SKTUnknownPasteboardReadError);
+}
+
+
+- (void)testGraphicsWithPropertiesSkipsBadEntries {
+	NSArray *propertiesArray = @[@"not a dictionary", @{@"className": @"NoSuchClass"}, @{@"className": @3}, @{@"className": @"SKTCircle", SKTGraphicBoundsKey: @7}];
+	NSArray<SKTGraphic *> *graphics = [SKTGraphic graphicsWithProperties:propertiesArray];
+	XCTAssertEqual(graphics.count, 1U);
+	XCTAssertEqual([graphics.firstObject class], [SKTCircle class]);
+	XCTAssertTrue(NSEqualRects(graphics.firstObject.bounds, NSZeroRect));
+}
+
+
+#pragma mark *** Editing ***
+
+
+- (void)testBoundsOfGraphics {
+	SKTRectangle *first = [[SKTRectangle alloc] init];
+	first.bounds = NSMakeRect(0.0, 0.0, 10.0, 10.0);
+	SKTCircle *second = [[SKTCircle alloc] init];
+	second.bounds = NSMakeRect(20.0, 30.0, 10.0, 10.0);
+	XCTAssertTrue(NSEqualRects([SKTGraphic boundsOfGraphics:@[first, second]], NSMakeRect(0.0, 0.0, 30.0, 40.0)));
+	XCTAssertTrue(NSEqualRects([SKTGraphic boundsOfGraphics:@[]], NSZeroRect));
+	[SKTGraphic translateGraphics:@[first, second] byX:1.0 y:2.0];
+	XCTAssertTrue(NSEqualRects(second.bounds, NSMakeRect(21.0, 32.0, 10.0, 10.0)));
+}
+
+
+- (void)testDrawingBoundsIncludeHandlesAndStroke {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	graphic.bounds = NSMakeRect(10.0, 10.0, 20.0, 20.0);
+	XCTAssertTrue(NSEqualRects(graphic.drawingBounds, NSMakeRect(7.0, 7.0, 27.0, 27.0)));
+	graphic.strokeWidth = 10.0;
+	XCTAssertTrue(NSEqualRects(graphic.drawingBounds, NSMakeRect(5.0, 5.0, 31.0, 31.0)));
+	XCTAssertTrue(NSEqualRects([SKTGraphic drawingBoundsOfGraphics:@[graphic]], graphic.drawingBounds));
+}
+
+
+// Dragging the lower-right handle past the left edge flips the graphic and turns the handle into a lower-left one.
+- (void)testResizingPastAnEdgeFlipsTheHandle {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	graphic.bounds = NSMakeRect(10.0, 10.0, 20.0, 20.0);
+	NSInteger handle = [SKTRectangle creationSizingHandle];
+	XCTAssertEqual([graphic handleUnderPoint:NSMakePoint(30.0, 30.0)], handle);
+	NSInteger newHandle = [graphic resizeByMovingHandle:handle toPoint:NSMakePoint(0.0, 40.0)];
+	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(0.0, 10.0, 10.0, 30.0)));
+	XCTAssertEqual([graphic handleUnderPoint:NSMakePoint(0.0, 40.0)], newHandle);
+
+	// Then past the top edge too.
+	NSInteger lastHandle = [graphic resizeByMovingHandle:newHandle toPoint:NSMakePoint(0.0, 0.0)];
+	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(0.0, 0.0, 10.0, 10.0)));
+	XCTAssertEqual([graphic handleUnderPoint:NSMakePoint(0.0, 0.0)], lastHandle);
+}
+
+
+- (void)testResizingAnImagePastAnEdgeFlipsIt {
+	SKTImage *image = [[SKTImage alloc] initWithPosition:NSMakePoint(10.0, 10.0) contents:[self imageWithSize:NSMakeSize(4.0, 2.0)]];
+	XCTAssertTrue(NSEqualRects(image.bounds, NSMakeRect(8.0, 9.0, 4.0, 2.0)));
+	[image resizeByMovingHandle:[SKTImage creationSizingHandle] toPoint:NSMakePoint(0.0, 20.0)];
+	XCTAssertTrue(image.flippedHorizontally);
+	XCTAssertFalse(image.flippedVertically);
+	[image makeNaturalSize];
+	XCTAssertFalse(image.flippedHorizontally);
+	XCTAssertTrue(NSEqualSizes(image.bounds.size, NSMakeSize(4.0, 2.0)));
+}
+
+
+- (void)testMakeNaturalSizeSquaresSimpleShapes {
+	SKTCircle *graphic = [[SKTCircle alloc] init];
+	graphic.bounds = NSMakeRect(0.0, 0.0, 20.0, 10.0);
+	XCTAssertTrue(graphic.canMakeNaturalSize);
+	[graphic makeNaturalSize];
+	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(0.0, 0.0, 10.0, 10.0)));
+	XCTAssertFalse(graphic.canMakeNaturalSize);
+}
+
+
+- (void)testWhatEachKindOfGraphicCanDo {
+	SKTLine *line = [[SKTLine alloc] init];
+	XCTAssertFalse(line.canSetDrawingFill);
+	XCTAssertFalse(line.canSetDrawingStroke);
+	XCTAssertFalse(line.canMakeNaturalSize);
+	XCTAssertFalse(line.drawingFill);
+	XCTAssertTrue(line.drawingStroke);
+	SKTText *text = [[SKTText alloc] init];
+	XCTAssertTrue(text.canSetDrawingFill);
+	XCTAssertFalse(text.canSetDrawingStroke);
+	XCTAssertFalse(text.drawingStroke);
+	SKTImage *image = [[SKTImage alloc] init];
+	XCTAssertFalse(image.canSetDrawingFill);
+	XCTAssertFalse(image.canSetDrawingStroke);
+	XCTAssertFalse(image.drawingFill);
+	XCTAssertFalse(image.drawingStroke);
+}
+
+
+- (void)testSetColorFillsShapesAndStrokesLines {
+	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	[rectangle setColor:[NSColor systemGreenColor]];
+	XCTAssertTrue(rectangle.drawingFill);
+	XCTAssertEqualObjects(rectangle.fillColor, [NSColor systemGreenColor]);
+	SKTLine *line = [[SKTLine alloc] init];
+	[line setColor:[NSColor systemGreenColor]];
+	XCTAssertEqualObjects(line.strokeColor, [NSColor systemGreenColor]);
+	SKTImage *image = [[SKTImage alloc] init];
+	[image setColor:[NSColor systemGreenColor]];
+	XCTAssertEqualObjects(image.fillColor, [NSColor whiteColor]);
+}
+
+
+- (void)testScriptingColorsTurnFillingAndStrokingOnAndOff {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	XCTAssertNil([graphic valueForKey:@"scriptingFillColor"]);
+	[graphic setValue:[NSColor systemRedColor] forKey:@"scriptingFillColor"];
+	XCTAssertTrue(graphic.drawingFill);
+	XCTAssertEqualObjects([graphic valueForKey:@"scriptingFillColor"], [NSColor systemRedColor]);
+	XCTAssertEqualObjects([graphic valueForKey:@"scriptingStrokeWidth"], @1.0);
+	[graphic setValue:nil forKey:@"scriptingStrokeColor"];
+	XCTAssertFalse(graphic.drawingStroke);
+	XCTAssertNil([graphic valueForKey:@"scriptingStrokeWidth"]);
+	[graphic setValue:@4.0 forKey:@"scriptingStrokeWidth"];
+	XCTAssertTrue(graphic.drawingStroke);
+	XCTAssertEqual(graphic.strokeWidth, 4.0);
+}
+
+
+- (void)testLineHitTesting {
+	SKTLine *line = [[SKTLine alloc] init];
+	[line setValue:[NSValue valueWithPoint:NSMakePoint(0.0, 0.0)] forKey:SKTLineBeginPointKey];
+	[line setValue:[NSValue valueWithPoint:NSMakePoint(10.0, 10.0)] forKey:SKTLineEndPointKey];
+	XCTAssertTrue([line isContentsUnderPoint:NSMakePoint(5.0, 5.0)]);
+	XCTAssertFalse([line isContentsUnderPoint:NSMakePoint(9.0, 1.0)]);
+	XCTAssertEqual([line handleUnderPoint:NSMakePoint(5.0, 5.0)], SKTGraphicNoHandle);
+	NSInteger endHandle = [SKTLine creationSizingHandle];
+	XCTAssertEqual([line handleUnderPoint:NSMakePoint(10.0, 10.0)], endHandle);
+	[line resizeByMovingHandle:endHandle toPoint:NSMakePoint(-4.0, 2.0)];
+	XCTAssertTrue(NSEqualPoints(line.beginPoint, NSZeroPoint));
+	XCTAssertTrue(NSEqualPoints(line.endPoint, NSMakePoint(-4.0, 2.0)));
+}
+
+
+- (void)testCreationCursorIsShared {
+	XCTAssertNotNil([SKTGraphic creationCursor]);
+	XCTAssertEqual([SKTRectangle creationCursor], [SKTGraphic creationCursor]);
+}
+
+
+@end

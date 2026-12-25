@@ -47,22 +47,18 @@
 
 #import "SKTGraphic.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 // The keys described down below.
-extern NSString *SKTImageIsFlippedHorizontallyKey;
-extern NSString *SKTImageIsFlippedVerticallyKey;
-extern NSString *SKTImageFilePathKey;
+extern NSString *const SKTImageIsFlippedHorizontallyKey;
+extern NSString *const SKTImageIsFlippedVerticallyKey;
+extern NSString *const SKTImageFilePathKey;
 
-@interface SKTImage : SKTGraphic {
-	@private
+@interface SKTImage : SKTGraphic
 
-	// The image that's being presented.
-	NSImage *_contents;
-
-	// The values underlying some of the key-value coding (KVC) and observing (KVO) compliance described below.
-	BOOL _isFlippedHorizontally;
-	BOOL _isFlippedVertically;
-
-}
+// Whether or not the image is flipped relative to its natural orientation. They're settable through KVC, which undo uses.
+@property (nonatomic, readonly, getter=isFlippedHorizontally) BOOL flippedHorizontally;
+@property (nonatomic, readonly, getter=isFlippedVertically) BOOL flippedVertically;
 
 /* This class is KVC and KVO compliant for these keys:
 
@@ -75,6 +71,8 @@ In Sketch "flippedHorizontally" and "flippedVertically" are two more of the prop
 */
 
 // Initialize, given the image to be presented and the location on which it should be centered.
-- (id)initWithPosition:(NSPoint)position contents:(NSImage *)contents;
+- (instancetype)initWithPosition:(NSPoint)position contents:(NSImage *)contents;
 
 @end
+
+NS_ASSUME_NONNULL_END

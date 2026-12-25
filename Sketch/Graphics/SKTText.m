@@ -49,14 +49,31 @@
 
 
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-NSString *SKTTextScriptingContentsKey = @"scriptingContents";
-NSString *SKTTextUndoContentsKey = @"undoContents";
+NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
+NSString *const SKTTextUndoContentsKey = @"undoContents";
 
 // A key that's used in Sketch's property-list-based file and pasteboard formats.
-NSString *SKTTextContentsKey = @"contents";
+static NSString *const SKTTextContentsKey = @"contents";
+
+
+@interface SKTText ()
+
+// The text storage underlying the key-value coding (KVC) and observing (KVO) compliance described in the header. It's created lazily, and is never nil.
+@property (nonatomic, readonly) NSTextStorage *contents;
+
+// Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
+@property (nonatomic) BOOL contentsBeingChangedByScripting;
+
+// Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
+@property (nonatomic) BOOL boundsBeingChangedToMatchContents;
+
+@end
 
 
 @implementation SKTText
+
+
+@synthesize contents = _contents;
 
 
 - (NSTextStorage *)contents {
@@ -78,7 +95,7 @@ NSString *SKTTextContentsKey = @"contents";
 
 	// Sending -copy or -mutableCopy to an NSTextStorage results in an NSAttributedString or NSMutableAttributedString, so we have to do something a little different. We go through [copy contents] to make sure delegation gets set up properly, and [self contents] to easily ensure we're not passing nil to -setAttributedString:.
 	SKTText *copy = [super copyWithZone:zone];
-	[[copy contents] setAttributedString:[self contents]];
+	[copy.contents setAttributedString:self.contents];
 	return copy;
 
 }
@@ -100,13 +117,14 @@ NSString *SKTTextContentsKey = @"contents";
 
 	// Return a layout manager that can be used for any drawing.
 	static NSLayoutManager *layoutManager = nil;
-	if (!layoutManager) {
-		NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(1.0e7f, 1.0e7f)];
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(1.0e7, 1.0e7)];
 		layoutManager = [[NSLayoutManager alloc] init];
 		[textContainer setWidthTracksTextView:NO];
 		[textContainer setHeightTracksTextView:NO];
 		[layoutManager addTextContainer:textContainer];
-	}
+	});
 	return layoutManager;
 
 }
@@ -115,11 +133,11 @@ NSString *SKTTextContentsKey = @"contents";
 - (NSSize)naturalSize {
 
 	// Figure out how big this graphic would have to be to show all of its contents. -glyphRangeForTextContainer: forces layout.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	NSLayoutManager *layoutManager = [[self class] sharedLayoutManager];
-	NSTextContainer *textContainer = [[layoutManager textContainers] objectAtIndex:0];
-	[textContainer setContainerSize:NSMakeSize(bounds.size.width, 1.0e7f)];
-	NSTextStorage *contents = [self contents]; 
+	NSTextContainer *textContainer = layoutManager.textContainers[0];
+	[textContainer setContainerSize:NSMakeSize(bounds.size.width, 1.0e7)];
+	NSTextStorage *contents = self.contents;
 	[contents addLayoutManager:layoutManager];
 	[layoutManager glyphRangeForTextContainer:textContainer];
 	NSSize naturalSize = [layoutManager usedRectForTextContainer:textContainer].size;
@@ -136,9 +154,9 @@ NSString *SKTTextContentsKey = @"contents";
 	[self willChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
 	_boundsBeingChangedToMatchContents = YES;
 	[self didChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	NSSize naturalSize = [self naturalSize];
-	[self setBounds:NSMakeRect(bounds.origin.x, bounds.origin.y, bounds.size.width, naturalSize.height)];
+	self.bounds = NSMakeRect(bounds.origin.x, bounds.origin.y, bounds.size.width, naturalSize.height);
 	[self willChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
 	_boundsBeingChangedToMatchContents = NO;
 	[self didChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
@@ -191,7 +209,7 @@ NSString *SKTTextContentsKey = @"contents";
 	// An alternative to the way we notify key-value observers here would be to return an NSTextStorage that's a proxy to the one held by this object, and make it send this object the -willChangeValueForKey:/-didChangeValueForKey: messages around forwarding of mutation messages (sort of like what the collection proxy objects returned by KVC for sets and arrays do), but that wouldn't gain us anything as far as we know right now, and might even lead to performance problems (because one scripting command could result in potentially many KVO notifications).
 	[self willChangeScriptingContents];
 	[self performSelector:@selector(didChangeScriptingContents) withObject:nil afterDelay:0.0];
-	return [self contents];
+	return self.contents;
 
 }
 
@@ -215,7 +233,7 @@ NSString *SKTTextContentsKey = @"contents";
 	// If an attributed string is passed then then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
 	// By the way, if this method actually changed the value of _contents we would have to move any layout managers attached to the old value of _contents to the new value, so as not to break editing if it's being done at this moment.
 	[self willChangeScriptingContents];
-	NSMutableAttributedString *contents = [self contents];
+	NSMutableAttributedString *contents = self.contents;
 	NSRange allContentsRange = NSMakeRange(0, [contents length]);
 	if ([newContents isKindOfClass:[NSAttributedString class]]) {
 		[contents replaceCharactersInRange:allContentsRange withAttributedString:newContents];
@@ -230,7 +248,7 @@ NSString *SKTTextContentsKey = @"contents";
 - (NSAttributedString *)undoContents {
 
 	// Never return an object whose value will change after it's been returned. This is generally good behavior for any getter method that returns the value of an attribute or a to-many relationship. (For to-one relationships just returning the related object is the right thing to do, as in this class' -contents method.) However, this particular implementation of this good behavior might not be fast enough for all situations. If the copying here causes a performance problem, an alternative might be to return the contents directly, set a bit that indicates that the contents should be lazily replaced with a copy before any mutation, and then heed that bit in other methods of this class.
-	return [[self contents] copy];
+	return [self.contents copy];
 
 }
 
@@ -246,14 +264,14 @@ NSString *SKTTextContentsKey = @"contents";
 #pragma mark *** Overrides of SKTGraphic Methods ***
 
 
-- (id)initWithProperties:(NSDictionary *)properties {
+- (instancetype)initWithProperties:(NSDictionary<NSString *, id> *)properties {
 
 	// Let SKTGraphic do its job and then handle the one additional property defined by this subclass.
 	self = [super initWithProperties:properties];
 	if (self) {
 
 		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
-		NSData *contentsData = [properties objectForKey:SKTTextContentsKey];
+		NSData *contentsData = properties[SKTTextContentsKey];
 		if ([contentsData isKindOfClass:[NSData class]]) {
 			NSTextStorage *contents = SKTUnarchivedObjectOfClassFromData([NSTextStorage class], contentsData);
 			if (contents) {
@@ -271,14 +289,14 @@ NSString *SKTTextContentsKey = @"contents";
 }
 
 
-- (NSMutableDictionary *)properties {
+- (NSMutableDictionary<NSString *, id> *)properties {
 
 	// Let SKTGraphic do its job and then handle the one additional property defined by this subclass. The dictionary must contain nothing but values that can be written in old-style property lists.
-	NSMutableDictionary *properties = [super properties];
+	NSMutableDictionary<NSString *, id> *properties = [super properties];
 
 	// Archive a copy of the text storage. The original's delegate is this object, which secure coding can't archive.
-	NSTextStorage *contents = [[NSTextStorage alloc] initWithAttributedString:[self contents]];
-	[properties setObject:SKTArchivedDataForObject(contents) forKey:SKTTextContentsKey];
+	NSTextStorage *contents = [[NSTextStorage alloc] initWithAttributedString:self.contents];
+	properties[SKTTextContentsKey] = SKTArchivedDataForObject(contents);
 	return properties;
 
 }
@@ -295,7 +313,7 @@ NSString *SKTTextContentsKey = @"contents";
 - (NSRect)drawingBounds {
 
 	// The drawing bounds must take into account the focus ring that might be drawn by this class' override of -drawContentsInView:isBeingCreatedOrEdited:. It can't forget to take into account drawing done by -drawHandleInView:atPoint: though. Because this class doesn't override -drawHandleInView:atPoint:, it should invoke super to let SKTGraphic take care of that, and then alter the results.
-	return NSUnionRect([super drawingBounds], NSInsetRect([self bounds], -1.0f, -1.0f));
+	return NSUnionRect([super drawingBounds], NSInsetRect(self.bounds, -1.0, -1.0));
 
 }
 
@@ -303,9 +321,9 @@ NSString *SKTTextContentsKey = @"contents";
 - (void)drawContentsInView:(NSView *)view isBeingCreateOrEdited:(BOOL)isBeingCreatedOrEditing {
 
 	// Draw the fill color if appropriate.
-	NSRect bounds = [self bounds];
-	if ([self isDrawingFill]) {
-		[[self fillColor] set];
+	NSRect bounds = self.bounds;
+	if (self.drawingFill) {
+		[self.fillColor set];
 		NSRectFill(bounds);
 	}
 
@@ -319,12 +337,12 @@ NSString *SKTTextContentsKey = @"contents";
 	} else {
 
 		// Don't bother doing anything if there isn't actually any text.
-		NSTextStorage *contents = [self contents]; 
+		NSTextStorage *contents = self.contents;
 		if ([contents length]>0) {
 
 			// Get a layout manager, size its text container, and use it to draw text. -glyphRangeForTextContainer: forces layout and tells us how much of text fits in the container.
 			NSLayoutManager *layoutManager = [[self class] sharedLayoutManager];
-			NSTextContainer *textContainer = [[layoutManager textContainers] objectAtIndex:0];
+			NSTextContainer *textContainer = layoutManager.textContainers[0];
 			[textContainer setContainerSize:bounds.size];
 			[contents addLayoutManager:layoutManager];
 			NSRange glyphRange = [layoutManager glyphRangeForTextContainer:textContainer];
@@ -352,9 +370,9 @@ NSString *SKTTextContentsKey = @"contents";
 - (void)makeNaturalSize {
 
 	// The real work is done in code shared with -setHeightToMatchContents:.
-	NSRect bounds = [self bounds];
+	NSRect bounds = self.bounds;
 	NSSize naturalSize = [self naturalSize];
-	[self setBounds:NSMakeRect(bounds.origin.x, bounds.origin.y, naturalSize.width, naturalSize.height)];
+	self.bounds = NSMakeRect(bounds.origin.x, bounds.origin.y, naturalSize.width, naturalSize.height);
 
 }
 
@@ -364,10 +382,7 @@ NSString *SKTTextContentsKey = @"contents";
 	// In Sketch the user can change the bounds of a text area while it's being edited using the graphics inspector, scripting, or undo. When that happens we have to update the editing views (there might be more than one, in different windows) to keep things consistent. We don't need to do this when the bounds is being changed to keep up with changes to the contents, because the text views we set up take care of that themselves.
 	[super setBounds:bounds];
 	if (!_boundsBeingChangedToMatchContents) {
-		NSArray *layoutManagers = [[self contents] layoutManagers];
-		NSUInteger layoutManagerCount = [layoutManagers count];
-		for (NSUInteger index = 0; index<layoutManagerCount; index++) {
-			NSLayoutManager *layoutManager = [layoutManagers objectAtIndex:index];
+		for (NSLayoutManager *layoutManager in self.contents.layoutManagers) {
 
 			// We didn't set up any multiple-text-view layout managers in -newEditingViewWithSuperviewBounds:, so we're not expecting to have to deal with any here.
 			[[layoutManager firstTextView] setFrame:bounds];
@@ -382,14 +397,14 @@ NSString *SKTTextContentsKey = @"contents";
 - (NSView *)newEditingViewWithSuperviewBounds:(NSRect)superviewBounds {
 
 	// Create a text view that has the same frame as this graphic. We use -[NSTextView initWithFrame:textContainer:] instead of -[NSTextView initWithFrame:] because the latter method creates the entire collection of objects associated with an NSTextView - its NSTextContainer, NSLayoutManager, and NSTextStorage - and we already have an NSTextStorage. The text container should be the width of this graphic but very high to accomodate whatever text is typed into it.
-	NSRect bounds = [self bounds];
-	NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(bounds.size.width, 1.0e7f)];
+	NSRect bounds = self.bounds;
+	NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(bounds.size.width, 1.0e7)];
 	NSTextView *textView = [[NSTextView alloc] initWithFrame:bounds textContainer:textContainer];
 
 	// Create a layout manager that will manage the communication between our text storage and the text container, and hook it up.
 	NSLayoutManager *layoutManager = [[NSLayoutManager alloc] init];
 	[layoutManager addTextContainer:textContainer];
-	NSTextStorage *contents = [self contents]; 
+	NSTextStorage *contents = self.contents;
 	[contents addLayoutManager:layoutManager];
 
 	// Of course text editing should be as undoable as anything else.
@@ -420,17 +435,17 @@ NSString *SKTTextContentsKey = @"contents";
 - (void)finalizeEditingView:(NSView *)editingView {
 
 	// Tell our text storage that it doesn't have to talk to the editing view's layout manager anymore.
-	[[self contents] removeLayoutManager:[(NSTextView *)editingView layoutManager]];
+	[self.contents removeLayoutManager:[(NSTextView *)editingView layoutManager]];
 
 }
 
 
-- (NSSet *)keysForValuesToObserveForUndo {
+- (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
 	// Observation of "undoContents," and the observer's resulting registration of changes with the undo manager, is only valid when changes are made to text contents via scripting. When changes are made directly by the user in a text view the text view will register better, more specific, undo actions. Also, we don't want some changes of bounds to result in undo actions.
-	NSSet *keysToReturn = [super keysForValuesToObserveForUndo];
+	NSSet<NSString *> *keysToReturn = super.keysForValuesToObserveForUndo;
 	if (_contentsBeingChangedByScripting || _boundsBeingChangedToMatchContents) {
-		NSMutableSet *keys = [keysToReturn mutableCopy];
+		NSMutableSet<NSString *> *keys = [keysToReturn mutableCopy];
 		if (_contentsBeingChangedByScripting) {
 			[keys addObject:SKTTextUndoContentsKey];
 		}
@@ -447,13 +462,14 @@ NSString *SKTTextContentsKey = @"contents";
 + (NSString *)presentablePropertyNameForKey:(NSString *)key {
 
 	// Pretty simple. As is usually the case when a key is passed into a method like this, we have to invoke super if we don't recognize the key.
-	static NSDictionary *presentablePropertyNamesByKey = nil;
-	if (!presentablePropertyNamesByKey) {
-		presentablePropertyNamesByKey = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
-			NSLocalizedStringFromTable(@"Text", @"UndoStrings", @"Action name part for SKTTextUndoContentsKey."), SKTTextUndoContentsKey,
-			nil];
-	}
-	NSString *presentablePropertyName = [presentablePropertyNamesByKey objectForKey:key];
+	static NSDictionary<NSString *, NSString *> *presentablePropertyNamesByKey = nil;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		presentablePropertyNamesByKey = @{
+			SKTTextUndoContentsKey: NSLocalizedStringFromTable(@"Text", @"UndoStrings", @"Action name part for SKTTextUndoContentsKey."),
+		};
+	});
+	NSString *presentablePropertyName = presentablePropertyNamesByKey[key];
 	if (!presentablePropertyName) {
 		presentablePropertyName = [super presentablePropertyNameForKey:key];
 	}

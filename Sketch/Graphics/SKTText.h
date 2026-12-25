@@ -47,23 +47,13 @@
 
 #import "SKTGraphic.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 // The keys described down below.
-extern NSString *SKTTextScriptingContentsKey;
-extern NSString *SKTTextUndoContentsKey;
+extern NSString *const SKTTextScriptingContentsKey;
+extern NSString *const SKTTextUndoContentsKey;
 
-@interface SKTText : SKTGraphic<NSTextStorageDelegate> {
-	@private
-
-	// The value underlying the key-value coding (KVC) and observing (KVO) compliance described below.
-	NSTextStorage *_contents;
-
-	// Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
-	BOOL _contentsBeingChangedByScripting;
-
-	// Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
-	BOOL _boundsBeingChangedToMatchContents;
-
-}
+@interface SKTText : SKTGraphic<NSTextStorageDelegate>
 
 /* This class is KVC but not KVO compliant for this key:
 
@@ -78,3 +68,5 @@ In Sketch, "scriptingContents" is scriptable. "undoContents" is another of the p
 */
 
 @end
+
+NS_ASSUME_NONNULL_END

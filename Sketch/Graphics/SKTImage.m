@@ -49,12 +49,25 @@
 
 
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-NSString *SKTImageIsFlippedHorizontallyKey = @"flippedHorizontally";
-NSString *SKTImageIsFlippedVerticallyKey = @"flippedVertically";
-NSString *SKTImageFilePathKey = @"filePath";
+NSString *const SKTImageIsFlippedHorizontallyKey = @"flippedHorizontally";
+NSString *const SKTImageIsFlippedVerticallyKey = @"flippedVertically";
+NSString *const SKTImageFilePathKey = @"filePath";
 
 // Another key, which is just used in persistent property dictionaries.
-static NSString *SKTImageContentsKey = @"contents";
+static NSString *const SKTImageContentsKey = @"contents";
+
+
+@interface SKTImage ()
+
+// The image that's being presented.
+@property (nonatomic, nullable) NSImage *contents;
+
+// The setters are used by undo, through KVC, and by flipping.
+@property (nonatomic, readwrite, getter=isFlippedHorizontally) BOOL flippedHorizontally;
+@property (nonatomic, readwrite, getter=isFlippedVertically) BOOL flippedVertically;
+
+@end
+
 
 @implementation SKTImage
 
@@ -64,6 +77,8 @@ static NSString *SKTImageContentsKey = @"contents";
 	// Do the regular Cocoa thing.
 	SKTImage *copy = [super copyWithZone:zone];
 	copy->_contents = [_contents copy];
+	copy->_flippedHorizontally = _flippedHorizontally;
+	copy->_flippedVertically = _flippedVertically;
 	return copy;
 
 }
@@ -72,34 +87,18 @@ static NSString *SKTImageContentsKey = @"contents";
 #pragma mark *** Private KVC-Compliance for Public Properties ***
 
 
-- (void)setFlippedHorizontally:(BOOL)isFlippedHorizontally {
-
-	// Record the value and flush the transformed contents cache.
-	_isFlippedHorizontally = isFlippedHorizontally;
-
-}
-
-
-- (void)setFlippedVertically:(BOOL)isFlippedVertically {
-
-	// Record the value and flush the transformed contents cache.
-	_isFlippedVertically = isFlippedVertically;
-    
-}
-
-
 - (void)setFilePath:(NSString *)filePath {
 
-	// If there's a transformed version of the contents being held as a cache, it's invalid now.
-	_contents = [[NSImage alloc] initWithContentsOfFile:[filePath stringByStandardizingPath]];
-    
+	// Scripting sets this to create an image from a file.
+	self.contents = [[NSImage alloc] initWithContentsOfFile:[filePath stringByStandardizingPath]];
+
 }
 
 
 #pragma mark *** Public Methods ***
 
 
-- (id)initWithPosition:(NSPoint)position contents:(NSImage *)contents {
+- (instancetype)initWithPosition:(NSPoint)position contents:(NSImage *)contents {
 
 	// Do the regular Cocoa thing.
 	self = [self init];
@@ -107,8 +106,8 @@ static NSString *SKTImageContentsKey = @"contents";
 		_contents = contents;
 
 		// Leave the image centered on the mouse pointer.
-		NSSize contentsSize = [_contents size];
-		[self setBounds:NSMakeRect((position.x - (contentsSize.width / 2.0f)), (position.y - (contentsSize.height / 2.0f)), contentsSize.width, contentsSize.height)];
+		NSSize contentsSize = contents.size;
+		self.bounds = NSMakeRect((position.x - (contentsSize.width / 2.0)), (position.y - (contentsSize.height / 2.0)), contentsSize.width, contentsSize.height);
 
 	}
 	return self;
@@ -119,42 +118,45 @@ static NSString *SKTImageContentsKey = @"contents";
 #pragma mark *** Overrides of SKTGraphic Methods ***
 
 
-- (id)initWithProperties:(NSDictionary *)properties {
-    
+- (instancetype)initWithProperties:(NSDictionary<NSString *, id> *)properties {
+
 	// Let SKTGraphic do its job and then handle the additional properties defined by this subclass.
 	self = [super initWithProperties:properties];
 	if (self) {
 
 		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
-		NSData *contentsData = [properties objectForKey:SKTImageContentsKey];
+		NSData *contentsData = properties[SKTImageContentsKey];
 		if ([contentsData isKindOfClass:[NSData class]]) {
 			NSImage *contents = SKTUnarchivedObjectOfClassFromData([NSImage class], contentsData);
 			if (contents) {
 				_contents = contents;
 			}
 		}
-		NSNumber *isFlippedHorizontallyNumber = [properties objectForKey:SKTImageIsFlippedHorizontallyKey];
+		NSNumber *isFlippedHorizontallyNumber = properties[SKTImageIsFlippedHorizontallyKey];
 		if ([isFlippedHorizontallyNumber isKindOfClass:[NSNumber class]]) {
-			_isFlippedHorizontally = [isFlippedHorizontallyNumber boolValue];
+			_flippedHorizontally = isFlippedHorizontallyNumber.boolValue;
 		}
-		NSNumber *isFlippedVerticallyNumber = [properties objectForKey:SKTImageIsFlippedVerticallyKey];
+		NSNumber *isFlippedVerticallyNumber = properties[SKTImageIsFlippedVerticallyKey];
 		if ([isFlippedVerticallyNumber isKindOfClass:[NSNumber class]]) {
-			_isFlippedVertically = [isFlippedVerticallyNumber boolValue];
+			_flippedVertically = isFlippedVerticallyNumber.boolValue;
 		}
 
 	}
 	return self;
-    
+
 }
 
 
-- (NSMutableDictionary *)properties {
+- (NSMutableDictionary<NSString *, id> *)properties {
 
-	// Let SKTGraphic do its job and then handle the one additional property defined by this subclass. The dictionary must contain nothing but values that can be written in old-style property lists.
-	NSMutableDictionary *properties = [super properties];
-	[properties setObject:SKTArchivedDataForObject(_contents) forKey:SKTImageContentsKey];
-	[properties setObject:[NSNumber numberWithBool:_isFlippedHorizontally] forKey:SKTImageIsFlippedHorizontallyKey];
-	[properties setObject:[NSNumber numberWithBool:_isFlippedVertically] forKey:SKTImageIsFlippedVerticallyKey];
+	// Let SKTGraphic do its job and then handle the additional properties defined by this subclass. The dictionary must contain nothing but values that can be written in property lists.
+	NSMutableDictionary<NSString *, id> *properties = [super properties];
+	NSImage *contents = self.contents;
+	if (contents) {
+		properties[SKTImageContentsKey] = SKTArchivedDataForObject(contents);
+	}
+	properties[SKTImageIsFlippedHorizontallyKey] = @(self.flippedHorizontally);
+	properties[SKTImageIsFlippedVerticallyKey] = @(self.flippedVertically);
 	return properties;
 
 }
@@ -176,10 +178,10 @@ static NSString *SKTImageContentsKey = @"contents";
 }
 
 
-+ (NSSet *)keyPathsForValuesAffectingDrawingContents {
++ (NSSet<NSString *> *)keyPathsForValuesAffectingDrawingContents {
 
 	// Flipping affects drawing but not the drawing bounds. So of course do the properties managed by the superclass.
-	NSMutableSet *keys = [[super keyPathsForValuesAffectingDrawingContents] mutableCopy];
+	NSMutableSet<NSString *> *keys = [[super keyPathsForValuesAffectingDrawingContents] mutableCopy];
 	[keys addObject:SKTImageIsFlippedHorizontallyKey];
 	[keys addObject:SKTImageIsFlippedVerticallyKey];
 	return keys;
@@ -190,9 +192,9 @@ static NSString *SKTImageContentsKey = @"contents";
 - (void)drawContentsInView:(NSView *)view isBeingCreateOrEdited:(BOOL)isBeingCreatedOrEditing {
 
 	// Fill the background with the fill color. Maybe it will show, if the image has an alpha channel.
-	NSRect bounds = [self bounds];
-	if ([self isDrawingFill]) {
-		[[self fillColor] set];
+	NSRect bounds = self.bounds;
+	if (self.drawingFill) {
+		[self.fillColor set];
 		NSRectFill(bounds);
 	}
 
@@ -203,25 +205,28 @@ static NSString *SKTImageContentsKey = @"contents";
 	[transform translateXBy:bounds.origin.x yBy:bounds.origin.y];
 
 	// Flipping according to the user's wishes.
-	[transform translateXBy:(_isFlippedHorizontally ? bounds.size.width : 0.0f) yBy:(_isFlippedVertically ? bounds.size.height : 0.0f)];
-	[transform scaleXBy:(_isFlippedHorizontally ? -1.0f : 1.0f) yBy:(_isFlippedVertically ? -1.0f : 1.0f)];
+	BOOL flippedHorizontally = self.flippedHorizontally;
+	BOOL flippedVertically = self.flippedVertically;
+	[transform translateXBy:(flippedHorizontally ? bounds.size.width : 0.0) yBy:(flippedVertically ? bounds.size.height : 0.0)];
+	[transform scaleXBy:(flippedHorizontally ? -1.0 : 1.0) yBy:(flippedVertically ? -1.0 : 1.0)];
 
 	// Scaling to actually size the image (as opposed to scaling as part of flipping).
-	NSSize contentsSize = [_contents size];
+	NSImage *contents = self.contents;
+	NSSize contentsSize = contents.size;
 	[transform scaleXBy:(bounds.size.width / contentsSize.width) yBy:(bounds.size.height / contentsSize.height)];
 
 	// Flipping to accomodate -[NSImage drawAtPoint:fromRect:operation:fraction:]'s odd behavior.
-	if ([view isFlipped]) {
-		[transform translateXBy:0.0f yBy:contentsSize.height];
-		[transform scaleXBy:1.0f yBy:-1.0f];
+	if (view.flipped) {
+		[transform translateXBy:0.0 yBy:contentsSize.height];
+		[transform scaleXBy:1.0 yBy:-1.0];
 	}
 
 	// Do the actual drawing, saving and restoring the graphics state so as not to interfere with the drawing of selection handles or anything else in the same view.
 	[[NSGraphicsContext currentContext] saveGraphicsState];
 	[transform concat];
-	[_contents drawAtPoint:NSZeroPoint fromRect:NSMakeRect(0.0f, 0.0f, contentsSize.width, contentsSize.height) operation:NSCompositingOperationSourceOver fraction:1.0f];
+	[contents drawAtPoint:NSZeroPoint fromRect:NSMakeRect(0.0, 0.0, contentsSize.width, contentsSize.height) operation:NSCompositingOperationSourceOver fraction:1.0];
 	[[NSGraphicsContext currentContext] restoreGraphicsState];
-    
+
 }
 
 
@@ -244,60 +249,53 @@ static NSString *SKTImageContentsKey = @"contents";
 - (void)flipHorizontally {
 
 	// Simple.
-	[self setFlippedHorizontally:(_isFlippedHorizontally ? NO : YES)];
+	self.flippedHorizontally = !self.flippedHorizontally;
 
 }
 
 - (void)flipVertically {
 
 	// Simple.
-	[self setFlippedVertically:(_isFlippedVertically ? NO : YES)];
-    
+	self.flippedVertically = !self.flippedVertically;
+
 }
 
 
 - (void)makeNaturalSize {
 
 	// Return the image to its natural size and stop flipping it.
-	NSRect bounds = [self bounds];
-	bounds.size = [_contents size];
-	[self setBounds:bounds];
-	[self setFlippedHorizontally:NO];
-	[self setFlippedVertically:NO];
+	NSRect bounds = self.bounds;
+	bounds.size = self.contents.size;
+	self.bounds = bounds;
+	self.flippedHorizontally = NO;
+	self.flippedVertically = NO;
 
 }
 
 
-- (void)setBounds:(NSRect)bounds {
-
-	// Flush the transformed contents cache and then do the regular SKTGraphic thing.
-	[super setBounds:bounds];
-
-}
-
-
-- (NSSet *)keysForValuesToObserveForUndo {
+- (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
 	// This class defines a few properties for which changes are undoable, in addition to the ones inherited from SKTGraphic.
-	NSMutableSet *keys = [[super keysForValuesToObserveForUndo] mutableCopy];
+	NSMutableSet<NSString *> *keys = [super.keysForValuesToObserveForUndo mutableCopy];
 	[keys addObject:SKTImageIsFlippedHorizontallyKey];
 	[keys addObject:SKTImageIsFlippedVerticallyKey];
 	return keys;
-    
+
 }
 
 
 + (NSString *)presentablePropertyNameForKey:(NSString *)key {
 
 	// Pretty simple. As is usually the case when a key is passed into a method like this, we have to invoke super if we don't recognize the key.
-	static NSDictionary *presentablePropertyNamesByKey = nil;
-	if (!presentablePropertyNamesByKey) {
-		presentablePropertyNamesByKey = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
-			NSLocalizedStringFromTable(@"Horizontal Flipping", @"UndoStrings", @"Action name part for SKTImageIsFlippedHorizontallyKey."), SKTImageIsFlippedHorizontallyKey,
-			NSLocalizedStringFromTable(@"Vertical Flipping", @"UndoStrings",@"Action name part for SKTImageIsFlippedVerticallyKey."), SKTImageIsFlippedVerticallyKey,
-			nil];
-	}
-	NSString *presentablePropertyName = [presentablePropertyNamesByKey objectForKey:key];
+	static NSDictionary<NSString *, NSString *> *presentablePropertyNamesByKey = nil;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		presentablePropertyNamesByKey = @{
+			SKTImageIsFlippedHorizontallyKey: NSLocalizedStringFromTable(@"Horizontal Flipping", @"UndoStrings", @"Action name part for SKTImageIsFlippedHorizontallyKey."),
+			SKTImageIsFlippedVerticallyKey: NSLocalizedStringFromTable(@"Vertical Flipping", @"UndoStrings",@"Action name part for SKTImageIsFlippedVerticallyKey."),
+		};
+	});
+	NSString *presentablePropertyName = presentablePropertyNamesByKey[key];
 	if (!presentablePropertyName) {
 		presentablePropertyName = [super presentablePropertyNameForKey:key];
 	}

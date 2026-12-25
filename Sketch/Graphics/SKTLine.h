@@ -47,18 +47,17 @@
 
 #import "SKTGraphic.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 // The keys described down below.
-extern NSString *SKTLineBeginPointKey;
-extern NSString *SKTLineEndPointKey;
+extern NSString *const SKTLineBeginPointKey;
+extern NSString *const SKTLineEndPointKey;
 
-@interface SKTLine : SKTGraphic {
-	@private
+@interface SKTLine : SKTGraphic
 
-	// YES if the line's ending is to the right or below, respectively, it's beginning, NO otherwise. Because we reuse SKTGraphic's "bounds" property, we have to keep track of the corners of the bounds at which the line begins and ends. A more natural thing to do would be to just record two points, but then we'd be wasting an NSRect's worth of ivar space per instance, and have to override more SKTGraphic methods to boot. This of course raises the question of why SKTGraphic has a bounds property when it's not readily applicable to every conceivable subclass. Perhaps in the future it won't, but right now in Sketch it's the handy thing to do for four out of five subclasses.
-	BOOL _pointsRight;
-	BOOL _pointsDown;
-
-}
+// The two points that define the line segment. They're settable through KVC, which undo uses.
+@property (nonatomic, readonly) NSPoint beginPoint;
+@property (nonatomic, readonly) NSPoint endPoint;
 
 /* This class is KVC and KVO compliant for these keys:
 
@@ -71,3 +70,5 @@ Notice that we don't guarantee KVC or KVO compliance for "pointsRight" and "poin
 */
 
 @end
+
+NS_ASSUME_NONNULL_END
