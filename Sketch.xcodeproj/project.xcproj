@@ -14,22 +14,8 @@
     { "path": "AGENTS.md" },
     { "kind": "folder", "path": "Sketch", "target-membership": [ "Sketch" ] },
     {
-      "kind": "variant-group",
-      "name": "SKTError.strings",
-      "target-membership": [
-        "Sketch/resources",
-      ],
-      "children": [
-        {
-          "path": "English.lproj/SKTError.strings",
-          "encoding": "unicode",
-        },
-      ],
-    },
-    { "path": "SKTInfo.plist" },
-    {
       "kind": "folder",
-      "path": "Notes",
+      "path": "Supporting Files",
       "target-membership": [
         "Sketch",
       ],
@@ -37,119 +23,14 @@
         {
           "target": "Sketch",
           "exclusions": [
-            "ReadMe.rtf",
-            "ToDo.txt",
+            "SKTInfo.plist",
           ],
         },
       ],
-    }, {
-      "kind": "group",
-      "name": "Resources",
-      "children": [
-        { "path": "Draw2App.icns", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Draw2File.icns", "target-membership": [ "Sketch/resources" ] },
-        {
-          "kind": "variant-group",
-          "name": "InfoPlist.strings",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/InfoPlist.strings",
-              "encoding": "unicode",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "Draw2.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/Draw2.nib",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "DrawWindow.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/DrawWindow.nib",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "Inspector.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/Inspector.nib",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "GridPanel.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/GridPanel.nib",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "Preferences.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/Preferences.nib",
-            },
-          ],
-        }, {
-          "kind": "variant-group",
-          "name": "ToolPalette.nib",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/ToolPalette.nib",
-            },
-          ],
-        },
-        { "path": "Sketch.scriptSuite", "encoding": "utf8", "target-membership": [ "Sketch/resources" ] },
-        {
-          "kind": "variant-group",
-          "name": "Sketch.scriptTerminology",
-          "target-membership": [
-            "Sketch/resources",
-          ],
-          "children": [
-            {
-              "path": "English.lproj/Sketch.scriptTerminology",
-              "encoding": "utf8",
-            },
-          ],
-        },
-        { "path": "Sketch.sdef", "encoding": "macos-roman", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Arrow.tiff", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Circle.tiff", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Cross.tiff", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Line.tiff", "target-membership": [ "Sketch/resources" ] },
-        { "path": "Rectangle.tiff", "target-membership": [ "Sketch/resources" ] },
-        { "path": "TextGraphic.tiff", "target-membership": [ "Sketch/resources" ] },
-      ],
-    }, {
+    },
+    { "kind": "folder", "path": "Resources", "target-membership": [ "Sketch" ] },
+    { "path": "Notes" },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -212,7 +93,7 @@
         "GCC_C_LANGUAGE_STANDARD": "compiler-default",
         "GCC_DYNAMIC_NO_PIC[config=Debug]": "NO",
         "GCC_OPTIMIZATION_LEVEL[config=Debug]": "0",
-        "INFOPLIST_FILE": "SKTInfo.plist",
+        "INFOPLIST_FILE": "Supporting Files/SKTInfo.plist",
         "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
         "OTHER_LDFLAGS": [
           "-framework",

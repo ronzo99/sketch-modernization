@@ -19,7 +19,7 @@ Inside Xcode, prefer the `BuildProject` MCP tool and check `XcodeListNavigatorIs
 ## Things that currently differ from the usual defaults
 
 - **Manual reference counting (MRC), not ARC.** `CLANG_ENABLE_OBJC_ARC` is off. Code uses `retain`/`release`/`autorelease` and `dealloc` calls `[super dealloc]`. Follow that in all new code.
-- **Not a synchronized-root-group project.** All sources sit flat in the repo root, and `project.pbxproj` lists every file explicitly. A new `.h`/`.m` file is *not* built until it's added to the target in Xcode, so prefer adding code to existing files.
+- **Folder-based project layout.** The project file is `Sketch.xcodeproj/project.xcproj`. Sources live in `Sketch/` and bundle resources (nibs, icons, images, scripting files, `English.lproj`) in `Resources/`. Both are folder references, so a file placed in either folder joins the `Sketch` target automatically. `Supporting Files/SKTInfo.plist` is the Info.plist (`INFOPLIST_FILE`); it is excluded from the target so it isn't copied as a resource.
 - **`project.pbxproj` changes** go through the `UpdateTargetBuildSetting` tool or Xcode's UI, never hand edits. Notable settings: no prefix header (each file imports what it needs), Info.plist `SKTInfo.plist`, `ALWAYS_SEARCH_USER_PATHS = NO`, and `OTHER_LDFLAGS` links `UniformTypeIdentifiers` (modules are off, so frameworks such as UTType don't auto-link).
 - Several files are marked MacRoman in the project. Keep source text ASCII.
 - **Formatting:** indent with tabs, configured to display as 3 spaces. Preserve this tab width when editing.
@@ -32,7 +32,7 @@ MVC built on AppKit's document architecture, wired together with KVO and Cocoa b
 - **Model controller:** `SKTDocument` (`NSDocument`) owns the `graphics` array, using indexed KVC accessors `insertGraphics:atIndexes:` and `removeGraphicsAtIndexes:`. It reads and writes files, and exports to PDF and TIFF through `SKTRenderingView`.
 - **View controller:** `SKTWindowController` sets up the bindings. `SKTGraphicView` binds `graphics` to `document.graphics` and `selectionIndexes` to an `NSArrayController`. It also binds `grid` (`SKTGrid`), and `SKTZoomingScrollView` binds the zoom factor. `SKTGraphicView` overrides `bind:`/`unbind:` to observe these itself.
 - **View:** `SKTGraphicView` handles drawing, mouse tracking, selection, copy and paste, and drag and drop.
-- **Panels:** the inspector, grid, preferences and tool palette panels are each an `NSWindowController` subclass with a nib in `English.lproj`. `SKTAppDelegate` owns them and binds autosave preferences to `NSUserDefaultsController`.
+- **Panels:** the inspector, grid, preferences and tool palette panels are each an `NSWindowController` subclass with a nib in `Resources/English.lproj`. `SKTAppDelegate` owns them and binds autosave preferences to `NSUserDefaultsController`.
 
 ### Undo is observation-driven
 
@@ -46,7 +46,7 @@ Document types are UTIs (`com.apple.sketch2`, `com.apple.sketch1`), checked with
 
 ### Scripting
 
-AppleScript support is defined by `Sketch.sdef` (`OSAScriptingDefinition` in `SKTInfo.plist`). `Sketch.scriptSuite` and `English.lproj/Sketch.scriptTerminology` are older formats that are still bundled. `SKTDocument` exposes typed subsets of `graphics` (`rectangles`, `circles`, `lines`, `textAreas`, `images`) with custom object-specifier handling. `SKTGraphic` implements `-objectSpecifier`. `NSColor_SKTScripting.m` converts colors to and from AppleScript RGB descriptors.
+AppleScript support is defined by `Sketch.sdef` (`OSAScriptingDefinition` in `SKTInfo.plist`). `Resources/Sketch.scriptSuite` and `Resources/English.lproj/Sketch.scriptTerminology` are older formats that are still bundled. `SKTDocument` exposes typed subsets of `graphics` (`rectangles`, `circles`, `lines`, `textAreas`, `images`) with custom object-specifier handling. `SKTGraphic` implements `-objectSpecifier`. `NSColor_SKTScripting.m` converts colors to and from AppleScript RGB descriptors.
 
 ## Git
 
