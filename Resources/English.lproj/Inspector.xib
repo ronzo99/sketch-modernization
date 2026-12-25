@@ -22,7 +22,7 @@
                 <rect key="frame" x="0.0" y="0.0" width="306" height="280"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="38">
+                    <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="38">
                         <rect key="frame" x="18" y="231" width="41" height="18"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <buttonCell key="cell" type="check" title="Fill" imagePosition="leading" alignment="left" inset="2" id="118">
@@ -35,7 +35,7 @@
                             <outlet property="nextKeyView" destination="12" id="54"/>
                         </connections>
                     </button>
-                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="12">
+                    <colorWell translatesAutoresizingMaskIntoConstraints="NO" id="12">
                         <rect key="frame" x="65" y="221" width="52" height="39"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
@@ -45,7 +45,7 @@
                             <outlet property="nextKeyView" destination="39" id="56"/>
                         </connections>
                     </colorWell>
-                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="39">
+                    <button imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="39">
                         <rect key="frame" x="180" y="231" width="48" height="18"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <buttonCell key="cell" type="check" title="Line" imagePosition="leading" alignment="left" inset="2" id="119">
@@ -58,7 +58,7 @@
                             <outlet property="nextKeyView" destination="13" id="58"/>
                         </connections>
                     </button>
-                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="13">
+                    <colorWell translatesAutoresizingMaskIntoConstraints="NO" id="13">
                         <rect key="frame" x="234" y="221" width="52" height="39"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
@@ -68,7 +68,7 @@
                             <outlet property="nextKeyView" destination="8" id="60"/>
                         </connections>
                     </colorWell>
-                    <box autoresizesSubviews="NO" fixedFrame="YES" title="Line Width" translatesAutoresizingMaskIntoConstraints="NO" id="15">
+                    <box autoresizesSubviews="NO" title="Line Width" translatesAutoresizingMaskIntoConstraints="NO" id="15">
                         <rect key="frame" x="17" y="132" width="272" height="81"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <view key="contentView" id="FTR-2x-eiW">
@@ -109,7 +109,7 @@
                         </view>
                         <font key="titleFont" metaFont="system"/>
                     </box>
-                    <box autoresizesSubviews="NO" fixedFrame="YES" title="Dimensions" translatesAutoresizingMaskIntoConstraints="NO" id="11">
+                    <box autoresizesSubviews="NO" title="Dimensions" translatesAutoresizingMaskIntoConstraints="NO" id="11">
                         <rect key="frame" x="17" y="10" width="272" height="112"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <view key="contentView" id="eaP-FM-l13">
@@ -241,6 +241,32 @@
                         <font key="titleFont" metaFont="system"/>
                     </box>
                 </subviews>
+                <constraints>
+                    <constraint firstItem="38" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="18" id="Inspector-FillLeading"/>
+                    <constraint firstItem="38" firstAttribute="top" secondItem="6" secondAttribute="top" constant="31" id="Inspector-FillTop"/>
+                    <constraint firstItem="38" firstAttribute="width" constant="41" id="Inspector-FillWidth"/>
+                    <constraint firstItem="38" firstAttribute="height" constant="18" id="Inspector-FillHeight"/>
+                    <constraint firstItem="12" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="65" id="Inspector-FillColorLeading"/>
+                    <constraint firstItem="12" firstAttribute="top" secondItem="6" secondAttribute="top" constant="20" id="Inspector-FillColorTop"/>
+                    <constraint firstItem="12" firstAttribute="width" constant="52" id="Inspector-FillColorWidth"/>
+                    <constraint firstItem="12" firstAttribute="height" constant="39" id="Inspector-FillColorHeight"/>
+                    <constraint firstItem="39" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="180" id="Inspector-LineLeading"/>
+                    <constraint firstItem="39" firstAttribute="top" secondItem="6" secondAttribute="top" constant="31" id="Inspector-LineTop"/>
+                    <constraint firstItem="39" firstAttribute="width" constant="48" id="Inspector-LineWidth"/>
+                    <constraint firstItem="39" firstAttribute="height" constant="18" id="Inspector-LineHeight"/>
+                    <constraint firstItem="13" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="234" id="Inspector-LineColorLeading"/>
+                    <constraint firstItem="13" firstAttribute="top" secondItem="6" secondAttribute="top" constant="20" id="Inspector-LineColorTop"/>
+                    <constraint firstItem="13" firstAttribute="width" constant="52" id="Inspector-LineColorWidth"/>
+                    <constraint firstItem="13" firstAttribute="height" constant="39" id="Inspector-LineColorHeight"/>
+                    <constraint firstItem="15" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="17" id="Inspector-LineWidthBoxLeading"/>
+                    <constraint firstItem="15" firstAttribute="top" secondItem="6" secondAttribute="top" constant="67" id="Inspector-LineWidthBoxTop"/>
+                    <constraint firstItem="15" firstAttribute="width" constant="272" id="Inspector-LineWidthBoxWidth"/>
+                    <constraint firstItem="15" firstAttribute="height" constant="81" id="Inspector-LineWidthBoxHeight"/>
+                    <constraint firstItem="11" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="17" id="Inspector-DimensionsBoxLeading"/>
+                    <constraint firstItem="11" firstAttribute="top" secondItem="6" secondAttribute="top" constant="158" id="Inspector-DimensionsBoxTop"/>
+                    <constraint firstItem="11" firstAttribute="width" constant="272" id="Inspector-DimensionsBoxWidth"/>
+                    <constraint firstItem="11" firstAttribute="height" constant="112" id="Inspector-DimensionsBoxHeight"/>
+                </constraints>
             </view>
             <connections>
                 <outlet property="delegate" destination="-2" id="51"/>
