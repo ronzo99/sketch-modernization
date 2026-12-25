@@ -219,7 +219,7 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 }
 
 
-// Conformance to the NSMenuItemValidation protocol.
+// Conformance to the NSObject(NSMenuValidation) informal protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 
     // A few menu item's names change between starting with "Show" and "Hide."

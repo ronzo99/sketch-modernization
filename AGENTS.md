@@ -20,7 +20,7 @@ Inside Xcode, prefer the `BuildProject` MCP tool and check `XcodeListNavigatorIs
 
 - **Manual reference counting (MRC), not ARC.** `CLANG_ENABLE_OBJC_ARC` is off. Code uses `retain`/`release`/`autorelease` and `dealloc` calls `[super dealloc]`. Follow that in all new code.
 - **Not a synchronized-root-group project.** All sources sit flat in the repo root, and `project.pbxproj` lists every file explicitly. A new `.h`/`.m` file is *not* built until it's added to the target in Xcode, so prefer adding code to existing files.
-- **`project.pbxproj` changes** go through the `UpdateTargetBuildSetting` tool or Xcode's UI, never hand edits. Notable settings: prefix header `SKTPrefix.h`, Info.plist `SKTInfo.plist`, `ALWAYS_SEARCH_USER_PATHS = NO`, and `OTHER_LDFLAGS` links `UniformTypeIdentifiers` (modules are off, so frameworks such as UTType don't auto-link).
+- **`project.pbxproj` changes** go through the `UpdateTargetBuildSetting` tool or Xcode's UI, never hand edits. Notable settings: no prefix header (each file imports what it needs), Info.plist `SKTInfo.plist`, `ALWAYS_SEARCH_USER_PATHS = NO`, and `OTHER_LDFLAGS` links `UniformTypeIdentifiers` (modules are off, so frameworks such as UTType don't auto-link).
 - Several files are marked MacRoman in the project. Keep source text ASCII.
 - **Formatting:** indent with tabs, configured to display as 3 spaces. Preserve this tab width when editing.
 
