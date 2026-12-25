@@ -22,8 +22,95 @@
                 <rect key="frame" x="0.0" y="0.0" width="306" height="280"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
+                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="38">
+                        <rect key="frame" x="18" y="231" width="41" height="18"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <buttonCell key="cell" type="check" title="Fill" imagePosition="leading" alignment="left" inset="2" id="118">
+                            <behavior key="behavior" pushIn="YES" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                            <font key="font" metaFont="system"/>
+                        </buttonCell>
+                        <connections>
+                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.canSetDrawingFill" id="115"/>
+                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.drawingFill" id="101"/>
+                            <outlet property="nextKeyView" destination="12" id="54"/>
+                        </connections>
+                    </button>
+                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="12">
+                        <rect key="frame" x="65" y="221" width="52" height="39"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                        <connections>
+                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingFill" id="102"/>
+                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.fillColor" id="84"/>
+                            <outlet property="nextKeyView" destination="39" id="56"/>
+                        </connections>
+                    </colorWell>
+                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="39">
+                        <rect key="frame" x="180" y="231" width="48" height="18"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <buttonCell key="cell" type="check" title="Line" imagePosition="leading" alignment="left" inset="2" id="119">
+                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                            <font key="font" metaFont="system"/>
+                        </buttonCell>
+                        <connections>
+                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.canSetDrawingStroke" id="116"/>
+                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="103"/>
+                            <outlet property="nextKeyView" destination="13" id="58"/>
+                        </connections>
+                    </button>
+                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="13">
+                        <rect key="frame" x="234" y="221" width="52" height="39"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                        <connections>
+                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="104"/>
+                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeColor" id="86"/>
+                            <outlet property="nextKeyView" destination="8" id="60"/>
+                        </connections>
+                    </colorWell>
+                    <box autoresizesSubviews="NO" fixedFrame="YES" title="Line Width" translatesAutoresizingMaskIntoConstraints="NO" id="15">
+                        <rect key="frame" x="17" y="132" width="272" height="81"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <view key="contentView" id="FTR-2x-eiW">
+                            <rect key="frame" x="0.0" y="0.0" width="272" height="67"/>
+                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <subviews>
+                                <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8">
+                                    <rect key="frame" x="14" y="20" width="154" height="16"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <sliderCell key="cell" continuous="YES" alignment="left" maxValue="18" tickMarkPosition="below" sliderType="linear" id="128">
+                                        <font key="font" metaFont="system"/>
+                                    </sliderCell>
+                                    <connections>
+                                        <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="105"/>
+                                        <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="90"/>
+                                        <outlet property="nextKeyView" destination="37" id="62"/>
+                                    </connections>
+                                </slider>
+                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="37">
+                                    <rect key="frame" x="176" y="16" width="72" height="24"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" alignment="left" drawsBackground="YES" id="129">
+                                        <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" usesGroupingSeparator="NO" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" minimumFractionDigits="2" maximumFractionDigits="2" id="73">
+                                            <real key="minimum" value="0.0"/>
+                                            <real key="maximum" value="18"/>
+                                        </numberFormatter>
+                                        <font key="font" metaFont="system"/>
+                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                    <connections>
+                                        <binding destination="78" name="editable" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="106"/>
+                                        <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="92"/>
+                                        <outlet property="nextKeyView" destination="33" id="64"/>
+                                    </connections>
+                                </textField>
+                            </subviews>
+                        </view>
+                        <font key="titleFont" metaFont="system"/>
+                    </box>
                     <box autoresizesSubviews="NO" fixedFrame="YES" title="Dimensions" translatesAutoresizingMaskIntoConstraints="NO" id="11">
-                        <rect key="frame" x="17" y="16" width="272" height="112"/>
+                        <rect key="frame" x="17" y="10" width="272" height="112"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <view key="contentView" id="eaP-FM-l13">
                             <rect key="frame" x="0.0" y="0.0" width="272" height="98"/>
@@ -153,100 +240,13 @@
                         </view>
                         <font key="titleFont" metaFont="system"/>
                     </box>
-                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="12">
-                        <rect key="frame" x="65" y="221" width="52" height="39"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                        <connections>
-                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingFill" id="102"/>
-                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.fillColor" id="84"/>
-                            <outlet property="nextKeyView" destination="39" id="56"/>
-                        </connections>
-                    </colorWell>
-                    <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="13">
-                        <rect key="frame" x="196" y="221" width="52" height="39"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                        <connections>
-                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="104"/>
-                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeColor" id="86"/>
-                            <outlet property="nextKeyView" destination="8" id="60"/>
-                        </connections>
-                    </colorWell>
-                    <box autoresizesSubviews="NO" fixedFrame="YES" title="Line Width" translatesAutoresizingMaskIntoConstraints="NO" id="15">
-                        <rect key="frame" x="17" y="132" width="272" height="81"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <view key="contentView" id="FTR-2x-eiW">
-                            <rect key="frame" x="0.0" y="0.0" width="272" height="67"/>
-                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                            <subviews>
-                                <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8">
-                                    <rect key="frame" x="14" y="20" width="154" height="16"/>
-                                    <autoresizingMask key="autoresizingMask"/>
-                                    <sliderCell key="cell" continuous="YES" alignment="left" maxValue="18" tickMarkPosition="below" sliderType="linear" id="128">
-                                        <font key="font" metaFont="system"/>
-                                    </sliderCell>
-                                    <connections>
-                                        <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="105"/>
-                                        <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="90"/>
-                                        <outlet property="nextKeyView" destination="37" id="62"/>
-                                    </connections>
-                                </slider>
-                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="37">
-                                    <rect key="frame" x="176" y="16" width="72" height="24"/>
-                                    <autoresizingMask key="autoresizingMask"/>
-                                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" alignment="left" drawsBackground="YES" id="129">
-                                        <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" usesGroupingSeparator="NO" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" minimumFractionDigits="2" maximumFractionDigits="2" id="73">
-                                            <real key="minimum" value="0.0"/>
-                                            <real key="maximum" value="18"/>
-                                        </numberFormatter>
-                                        <font key="font" metaFont="system"/>
-                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                    <connections>
-                                        <binding destination="78" name="editable" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="106"/>
-                                        <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="92"/>
-                                        <outlet property="nextKeyView" destination="33" id="64"/>
-                                    </connections>
-                                </textField>
-                            </subviews>
-                        </view>
-                        <font key="titleFont" metaFont="system"/>
-                    </box>
-                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="38">
-                        <rect key="frame" x="18" y="231" width="41" height="18"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <buttonCell key="cell" type="check" title="Fill" imagePosition="leading" alignment="left" inset="2" id="118">
-                            <behavior key="behavior" pushIn="YES" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.canSetDrawingFill" id="115"/>
-                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.drawingFill" id="101"/>
-                            <outlet property="nextKeyView" destination="12" id="54"/>
-                        </connections>
-                    </button>
-                    <button imageHugsTitle="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="39">
-                        <rect key="frame" x="142" y="231" width="48" height="18"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <buttonCell key="cell" type="check" title="Line" imagePosition="leading" alignment="left" inset="2" id="119">
-                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                            <font key="font" metaFont="system"/>
-                        </buttonCell>
-                        <connections>
-                            <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.canSetDrawingStroke" id="116"/>
-                            <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="103"/>
-                            <outlet property="nextKeyView" destination="13" id="58"/>
-                        </connections>
-                    </button>
                 </subviews>
             </view>
             <connections>
                 <outlet property="delegate" destination="-2" id="51"/>
                 <outlet property="initialFirstResponder" destination="37" id="52"/>
             </connections>
-            <point key="canvasLocation" x="159" y="-304"/>
+            <point key="canvasLocation" x="-598" y="-363"/>
         </window>
         <customObject id="78" userLabel="Shared App" customClass="NSApplication"/>
     </objects>
