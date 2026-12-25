@@ -124,6 +124,7 @@
 		38D54A7607D51A2A00514CB8 /* Sketch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sketch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		38FA46CF0847B7AC002B08B0 /* SKTError.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SKTError.h; sourceTree = "<group>"; };
 		38FA46D00847B7AC002B08B0 /* SKTError.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SKTError.m; sourceTree = "<group>"; };
+		F130B54830DEE2450032AD77 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +142,7 @@
 		0A3ECED8FE888A39C02AAC07 /* Sketch */ = {
 			isa = PBXGroup;
 			children = (
+				F130B54830DEE2450032AD77 /* AGENTS.md */,
 				2811962814C8F3B2004103CE /* ReadMe.rtf */,
 				0A3ECEE3FE888A39C02AAC07 /* SKTAppDelegate.h */,
 				0A3ECEDAFE888A39C02AAC07 /* SKTAppDelegate.m */,
