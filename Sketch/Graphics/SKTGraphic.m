@@ -288,11 +288,11 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 	for (NSDictionary<NSString *, id> *properties in propertiesArray) {
 		if ([properties isKindOfClass:[NSDictionary class]]) {
 
-			// Figure out the class of graphic to instantiate. The value of the SKTGraphicClassNameKey entry must be an Objective-C class name. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
+			// Figure out the class of graphic to instantiate. The value of the SKTGraphicClassNameKey entry must be the name of a concrete subclass of SKTGraphic. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. And don't trust the class name either: the data may come from outside this process, and instantiating any other class could crash or worse.
 			NSString *className = properties[SKTGraphicClassNameKey];
 			if ([className isKindOfClass:[NSString class]]) {
 				Class class = NSClassFromString(className);
-				if (class) {
+				if (class && class!=[SKTGraphic class] && [class isSubclassOfClass:[SKTGraphic class]]) {
 
 					// Create a new graphic. If it doesn't work then just do nothing. We could return an NSError, but doing things this way 1) means that a user might be able to rescue graphics from a partially corrupted document, and 2) is easier.
 					SKTGraphic *graphic = [[class alloc] initWithProperties:properties];

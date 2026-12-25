@@ -323,6 +323,16 @@
 }
 
 
+// File and pasteboard data is untrusted, so a class name must not make the app instantiate anything but a concrete graphic class.
+- (void)testGraphicsWithPropertiesOnlyInstantiatesConcreteGraphicClasses {
+	NSArray *propertiesArray = @[@{@"className": @"NSObject"}, @{@"className": @"NSString"}, @{@"className": @"SKTGraphic"}, @{@"className": @"NSView"}, @{@"className": @"SKTRectangle"}];
+	NSArray<SKTGraphic *> *graphics = nil;
+	XCTAssertNoThrow(graphics = [SKTGraphic graphicsWithProperties:propertiesArray]);
+	XCTAssertEqual(graphics.count, 1U);
+	XCTAssertEqual([graphics.firstObject class], [SKTRectangle class]);
+}
+
+
 #pragma mark *** Editing ***
 
 
