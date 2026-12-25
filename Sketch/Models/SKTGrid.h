@@ -51,16 +51,16 @@
 extern NSString *SKTGridAnyKey;
 
 @interface SKTGrid : NSObject {
-    @private
+	@private
 
-    // The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. There isn't a full complement of corresponding getter or setter methods. KVC's direct instance variable access, KVO's autonotifying, and KVO's property dependency mechanism make them unnecessary. If in the future we decide that we need to do more complicated things when these values are gotten or set we can add getter and setter methods then, and no bound object will know the difference (so don't let me hear any more guff about direct ivar access "breaking encapsulation").
-    NSColor *_color;
-    CGFloat _spacing;
-    BOOL _isAlwaysShown;
-    BOOL _isConstraining;
+	// The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. There isn't a full complement of corresponding getter or setter methods. KVC's direct instance variable access, KVO's autonotifying, and KVO's property dependency mechanism make them unnecessary. If in the future we decide that we need to do more complicated things when these values are gotten or set we can add getter and setter methods then, and no bound object will know the difference (so don't let me hear any more guff about direct ivar access "breaking encapsulation").
+	NSColor *_color;
+	CGFloat _spacing;
+	BOOL _isAlwaysShown;
+	BOOL _isConstraining;
 
-    // Sometimes we temporarily show the grid to provide feedback for user changes to the grid spacing. When we do that we use a timer to turn it off again.
-    __weak NSTimer *_hidingTimer;
+	// Sometimes we temporarily show the grid to provide feedback for user changes to the grid spacing. When we do that we use a timer to turn it off again.
+	__weak NSTimer *_hidingTimer;
     
 }
 

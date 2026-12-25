@@ -53,18 +53,18 @@
 
 - (NSBezierPath *)bezierPathForDrawing {
     
-    // Simple.
-    NSBezierPath *path = [NSBezierPath bezierPathWithOvalInRect:[self bounds]];
-    [path setLineWidth:[self strokeWidth]];
-    return path;
+	// Simple.
+	NSBezierPath *path = [NSBezierPath bezierPathWithOvalInRect:[self bounds]];
+	[path setLineWidth:[self strokeWidth]];
+	return path;
     
 }
 
 
 - (BOOL)isContentsUnderPoint:(NSPoint)point {
     
-    // Just check to see if the point is in the path.
-    return [[self bezierPathForDrawing] containsPoint:point];
+	// Just check to see if the point is in the path.
+	return [[self bezierPathForDrawing] containsPoint:point];
 
 }
 

@@ -52,16 +52,16 @@ extern NSString *SKTTextScriptingContentsKey;
 extern NSString *SKTTextUndoContentsKey;
 
 @interface SKTText : SKTGraphic<NSTextStorageDelegate> {
-    @private
+	@private
 
-    // The value underlying the key-value coding (KVC) and observing (KVO) compliance described below.
-    NSTextStorage *_contents;
+	// The value underlying the key-value coding (KVC) and observing (KVO) compliance described below.
+	NSTextStorage *_contents;
 
-    // Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
-    BOOL _contentsBeingChangedByScripting;
+	// Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
+	BOOL _contentsBeingChangedByScripting;
 
-    // Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
-    BOOL _boundsBeingChangedToMatchContents;
+	// Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
+	BOOL _boundsBeingChangedToMatchContents;
 
 }
 

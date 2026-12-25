@@ -53,10 +53,10 @@
 
 - (NSBezierPath *)bezierPathForDrawing {
 
-    // Simple.
-    NSBezierPath *path = [NSBezierPath bezierPathWithRect:[self bounds]];
-    [path setLineWidth:[self strokeWidth]];
-    return path;
+	// Simple.
+	NSBezierPath *path = [NSBezierPath bezierPathWithRect:[self bounds]];
+	[path setLineWidth:[self strokeWidth]];
+	return path;
 
 }
 

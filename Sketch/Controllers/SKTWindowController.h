@@ -50,16 +50,16 @@
 @class SKTGraphicView, SKTGrid, SKTZoomingScrollView;
 
 @interface SKTWindowController : NSWindowController<NSMenuItemValidation> {
-    @private
+	@private
 
-    // The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. 
-    IBOutlet NSArrayController *_graphicsController;
-    SKTGrid *_grid;
-    CGFloat _zoomFactor;
+	// The values underlying the key-value coding (KVC) and observing (KVO) compliance described below. 
+	IBOutlet NSArrayController *_graphicsController;
+	SKTGrid *_grid;
+	CGFloat _zoomFactor;
 
-    // Other objects we expect to find in the nib.
-    IBOutlet SKTGraphicView *_graphicView;
-    IBOutlet SKTZoomingScrollView *_zoomingScrollView;
+	// Other objects we expect to find in the nib.
+	IBOutlet SKTGraphicView *_graphicView;
+	IBOutlet SKTZoomingScrollView *_zoomingScrollView;
 
 }
 

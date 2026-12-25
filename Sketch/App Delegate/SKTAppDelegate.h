@@ -48,14 +48,14 @@
 #import <Cocoa/Cocoa.h>
 
 @interface SKTAppDelegate : NSObject<NSMenuItemValidation> {
-    @private
-    NSWindowController *_preferencesPanelController;
-    NSWindowController *_graphicsInspectorController;
-    NSWindowController *_gridInspectorController;
+	@private
+	NSWindowController *_preferencesPanelController;
+	NSWindowController *_graphicsInspectorController;
+	NSWindowController *_gridInspectorController;
 
-    // Values that come from the user defaults, via the key-value bindings that we set up in -applicationWillFinishLaunching:. It might be a little more natural to put this functionality in a subclass of NSDocumentController, but it doesn't make a big difference. At the time these were added Sketch had no subclass of SKTDocumentController. Now that it has one it's not worthwhile to move this stuff.
-    BOOL _autosaves;
-    NSTimeInterval _autosavingDelay;
+	// Values that come from the user defaults, via the key-value bindings that we set up in -applicationWillFinishLaunching:. It might be a little more natural to put this functionality in a subclass of NSDocumentController, but it doesn't make a big difference. At the time these were added Sketch had no subclass of SKTDocumentController. Now that it has one it's not worthwhile to move this stuff.
+	BOOL _autosaves;
+	NSTimeInterval _autosavingDelay;
 
 }
 

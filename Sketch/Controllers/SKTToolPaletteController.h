@@ -48,11 +48,11 @@
 #import <Cocoa/Cocoa.h>
 
 @interface SKTToolPaletteController : NSWindowController {
-    // The stack of tool buttons. Each button's tag identifies its tool.
-    IBOutlet NSStackView *toolButtonStack;
+	// The stack of tool buttons. Each button's tag identifies its tool.
+	IBOutlet NSStackView *toolButtonStack;
 
-    // The tag of the selected tool's button.
-    NSInteger _selectedToolTag;
+	// The tag of the selected tool's button.
+	NSInteger _selectedToolTag;
 }
 
 + (id)sharedToolPaletteController;

@@ -54,33 +54,33 @@
 
 + (NSColor *)scriptingRGBColorWithDescriptor:(NSAppleEventDescriptor *)inDescriptor {
 
-    // We're expected to handle everything that can be coerced to RGB colors, not just RGB colors.
-    NSColor *color = nil;
-    NSAppleEventDescriptor *rgbColorDescriptor = [inDescriptor coerceToDescriptorType:typeRGBColor];
-    if (rgbColorDescriptor) {
+	// We're expected to handle everything that can be coerced to RGB colors, not just RGB colors.
+	NSColor *color = nil;
+	NSAppleEventDescriptor *rgbColorDescriptor = [inDescriptor coerceToDescriptorType:typeRGBColor];
+	if (rgbColorDescriptor) {
 
-	// RGBColors contain 16-bit red, green, and blue components. Don't trust structures found in Apple event descriptors though.
-	NSData *descriptorData = [rgbColorDescriptor data];
-	if ([descriptorData length]==sizeof(RGBColor)) {
-	    const RGBColor *qdColor = (const RGBColor *)[descriptorData bytes];
-	    color = [NSColor colorWithCalibratedRed:((CGFloat)qdColor->red / 65535.0f) green:((CGFloat)qdColor->green / 65535.0f) blue:((CGFloat)qdColor->blue / 65535.0f) alpha:1.0];
+		// RGBColors contain 16-bit red, green, and blue components. Don't trust structures found in Apple event descriptors though.
+		NSData *descriptorData = [rgbColorDescriptor data];
+		if ([descriptorData length]==sizeof(RGBColor)) {
+			const RGBColor *qdColor = (const RGBColor *)[descriptorData bytes];
+			color = [NSColor colorWithCalibratedRed:((CGFloat)qdColor->red / 65535.0f) green:((CGFloat)qdColor->green / 65535.0f) blue:((CGFloat)qdColor->blue / 65535.0f) alpha:1.0];
+		}
+
 	}
-
-    }
-    return color;
+	return color;
 
 }
 
 
 - (NSAppleEventDescriptor *)scriptingRGBColorDescriptor {
 
-    // RGBColors contain 16-bit red, green, and blue components.
-    NSColor *colorAsCalibratedRGB = [self colorUsingColorSpace:[NSColorSpace genericRGBColorSpace]];
-    RGBColor qdColor;
-    qdColor.red = (unsigned short)([colorAsCalibratedRGB redComponent] * 65535.0f);
-    qdColor.green = (unsigned short)([colorAsCalibratedRGB greenComponent] * 65535.0f);
-    qdColor.blue = (unsigned short)([colorAsCalibratedRGB blueComponent] * 65535.0f);
-    return [NSAppleEventDescriptor descriptorWithDescriptorType:typeRGBColor bytes:&qdColor length:sizeof(RGBColor)];
+	// RGBColors contain 16-bit red, green, and blue components.
+	NSColor *colorAsCalibratedRGB = [self colorUsingColorSpace:[NSColorSpace genericRGBColorSpace]];
+	RGBColor qdColor;
+	qdColor.red = (unsigned short)([colorAsCalibratedRGB redComponent] * 65535.0f);
+	qdColor.green = (unsigned short)([colorAsCalibratedRGB greenComponent] * 65535.0f);
+	qdColor.blue = (unsigned short)([colorAsCalibratedRGB blueComponent] * 65535.0f);
+	return [NSAppleEventDescriptor descriptorWithDescriptorType:typeRGBColor bytes:&qdColor length:sizeof(RGBColor)];
 
 }
 

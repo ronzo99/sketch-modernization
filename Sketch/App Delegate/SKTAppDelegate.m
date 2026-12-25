@@ -66,21 +66,21 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 
 - (BOOL)isWindowShown {
 
-    // Simple.
-    return [[self window] isVisible];
+	// Simple.
+	return [[self window] isVisible];
 
 }
 
 
 - (void)showOrHideWindow {
 
-    // Simple.
-    NSWindow *window = [self window];
-    if ([window isVisible]) {
-	[window orderOut:self];
-    } else {
-	[self showWindow:self];
-    }
+	// Simple.
+	NSWindow *window = [self window];
+	if ([window isVisible]) {
+		[window orderOut:self];
+	} else {
+		[self showWindow:self];
+	}
 
 }
 
@@ -97,8 +97,8 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 // Conformance to the NSObject(NSApplicationNotifications) informal protocol.
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
 
-    // The tool palette should always show up right away.
-    [self showOrHideToolPalette:self];
+	// The tool palette should always show up right away.
+	[self showOrHideToolPalette:self];
 
 }
 
@@ -109,61 +109,61 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 // Conformance to the NSObject(NSApplicationNotifications) informal protocol.
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
 
-    // Set up the default values of our autosaving preferences very early, before there's any chance of a binding using them. The default is for autosaving to be off, but 60 seconds if the user turns it on.
-    NSUserDefaultsController *userDefaultsController = [NSUserDefaultsController sharedUserDefaultsController];
-    [userDefaultsController setInitialValues:[NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithBool:NO], SKTAppAutosavesPreferenceKey, [NSNumber numberWithDouble:60.0], SKTAppAutosavingDelayPreferenceKey, nil]];
+	// Set up the default values of our autosaving preferences very early, before there's any chance of a binding using them. The default is for autosaving to be off, but 60 seconds if the user turns it on.
+	NSUserDefaultsController *userDefaultsController = [NSUserDefaultsController sharedUserDefaultsController];
+	[userDefaultsController setInitialValues:[NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithBool:NO], SKTAppAutosavesPreferenceKey, [NSNumber numberWithDouble:60.0], SKTAppAutosavingDelayPreferenceKey, nil]];
 
-    // Bind this object's "autosaves" and "autosavingDelay" properties to the user defaults of the same name. We don't bother with ivars for these values. This is just the quick way to get our -setAutosaves: and -setAutosavingDelay: methods invoked.
-    [self bind:SKTAppAutosavesPreferenceKey toObject:userDefaultsController withKeyPath:[@"values." stringByAppendingString:SKTAppAutosavesPreferenceKey] options:nil];
-    [self bind:SKTAppAutosavingDelayPreferenceKey toObject:userDefaultsController withKeyPath:[@"values." stringByAppendingString:SKTAppAutosavingDelayPreferenceKey] options:nil];
+	// Bind this object's "autosaves" and "autosavingDelay" properties to the user defaults of the same name. We don't bother with ivars for these values. This is just the quick way to get our -setAutosaves: and -setAutosavingDelay: methods invoked.
+	[self bind:SKTAppAutosavesPreferenceKey toObject:userDefaultsController withKeyPath:[@"values." stringByAppendingString:SKTAppAutosavesPreferenceKey] options:nil];
+	[self bind:SKTAppAutosavingDelayPreferenceKey toObject:userDefaultsController withKeyPath:[@"values." stringByAppendingString:SKTAppAutosavingDelayPreferenceKey] options:nil];
     
 }
 
 
 - (void)setAutosaves:(BOOL)autosaves {
     
-    // The user has toggled the "autosave documents" checkbox in the preferences panel.
-    if (autosaves) {
+	// The user has toggled the "autosave documents" checkbox in the preferences panel.
+	if (autosaves) {
 
-	// Get the autosaving delay and set it in the NSDocumentController.
-	[[NSDocumentController sharedDocumentController] setAutosavingDelay:_autosavingDelay];
+		// Get the autosaving delay and set it in the NSDocumentController.
+		[[NSDocumentController sharedDocumentController] setAutosavingDelay:_autosavingDelay];
 
-    } else {
+	} else {
 
-	// Set a zero autosaving delay in the NSDocumentController. This tells it to turn off autosaving.
-	[[NSDocumentController sharedDocumentController] setAutosavingDelay:0.0];
+		// Set a zero autosaving delay in the NSDocumentController. This tells it to turn off autosaving.
+		[[NSDocumentController sharedDocumentController] setAutosavingDelay:0.0];
 
-    }
-    _autosaves = autosaves;
+	}
+	_autosaves = autosaves;
 
 }
 
 
 - (void)setAutosavingDelay:(NSTimeInterval)autosaveDelay {
 
-    // Is autosaving even turned on right now?
-    if (_autosaves) {
+	// Is autosaving even turned on right now?
+	if (_autosaves) {
 
-	// Set the new autosaving delay in the document controller, but only if autosaving is being done right now.
-	[[NSDocumentController sharedDocumentController] setAutosavingDelay:autosaveDelay];
+		// Set the new autosaving delay in the document controller, but only if autosaving is being done right now.
+		[[NSDocumentController sharedDocumentController] setAutosavingDelay:autosaveDelay];
 
-    }
-    _autosavingDelay = autosaveDelay;
+	}
+	_autosavingDelay = autosaveDelay;
 
 }
 
 
 - (IBAction)showPreferencesPanel:(id)sender {
 
-    // We always show the same preferences panel. Its controller doesn't get deallocated when the user closes it.
-    if (!_preferencesPanelController) {
-	_preferencesPanelController = [[NSWindowController alloc] initWithWindowNibName:@"Preferences"];
+	// We always show the same preferences panel. Its controller doesn't get deallocated when the user closes it.
+	if (!_preferencesPanelController) {
+		_preferencesPanelController = [[NSWindowController alloc] initWithWindowNibName:@"Preferences"];
 
-	// Make the panel appear in a good default location.
-	[[_preferencesPanelController window] center];
+		// Make the panel appear in a good default location.
+		[[_preferencesPanelController window] center];
 
-    }
-    [_preferencesPanelController showWindow:sender];
+	}
+	[_preferencesPanelController showWindow:sender];
 
 }
 
@@ -173,48 +173,48 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 
 - (IBAction)showOrHideGraphicsInspector:(id)sender {
 
-    // We always show the same inspector panel. Its controller doesn't get deallocated when the user closes it.
-    if (!_graphicsInspectorController) {
-	_graphicsInspectorController = [[NSWindowController alloc] initWithWindowNibName:@"Inspector"];
+	// We always show the same inspector panel. Its controller doesn't get deallocated when the user closes it.
+	if (!_graphicsInspectorController) {
+		_graphicsInspectorController = [[NSWindowController alloc] initWithWindowNibName:@"Inspector"];
 
-    	// Make the panel appear in the same place when the user quits and relaunches the application.
-	[_graphicsInspectorController setShouldCascadeWindows:NO];
-	[_graphicsInspectorController setWindowFrameAutosaveName:@"Inspector"];
+		// Make the panel appear in the same place when the user quits and relaunches the application.
+		[_graphicsInspectorController setShouldCascadeWindows:NO];
+		[_graphicsInspectorController setWindowFrameAutosaveName:@"Inspector"];
 
-    }
-    [_graphicsInspectorController showOrHideWindow];
+	}
+	[_graphicsInspectorController showOrHideWindow];
 
 }
 
 
 - (IBAction)showOrHideGridInspector:(id)sender {
 
-    // We always show the same grid inspector panel. Its controller doesn't get deallocated when the user closes it.
-    if (!_gridInspectorController) {
-	_gridInspectorController = [[NSWindowController alloc] initWithWindowNibName:@"GridPanel"];
+	// We always show the same grid inspector panel. Its controller doesn't get deallocated when the user closes it.
+	if (!_gridInspectorController) {
+		_gridInspectorController = [[NSWindowController alloc] initWithWindowNibName:@"GridPanel"];
 
-	// Make the panel appear in the same place when the user quits and relaunches the application.
-	[_graphicsInspectorController setShouldCascadeWindows:NO];
-	[_gridInspectorController setWindowFrameAutosaveName:@"Grid"];
+		// Make the panel appear in the same place when the user quits and relaunches the application.
+		[_graphicsInspectorController setShouldCascadeWindows:NO];
+		[_gridInspectorController setWindowFrameAutosaveName:@"Grid"];
 
-    }
-    [_gridInspectorController showOrHideWindow];
+	}
+	[_gridInspectorController showOrHideWindow];
 
 }
 
 
 - (IBAction)showOrHideToolPalette:(id)sender {
 
-    // We always show the same tool palette panel. Its controller doesn't get deallocated when the user closes it.
-    [[SKTToolPaletteController sharedToolPaletteController] showOrHideWindow];
+	// We always show the same tool palette panel. Its controller doesn't get deallocated when the user closes it.
+	[[SKTToolPaletteController sharedToolPaletteController] showOrHideWindow];
 
 }
 
 
 - (IBAction)chooseSelectionTool:(id)sender {
 
-    // Simple.
-    [[SKTToolPaletteController sharedToolPaletteController] selectArrowTool];
+	// Simple.
+	[[SKTToolPaletteController sharedToolPaletteController] selectArrowTool];
 
 }
 
@@ -222,16 +222,16 @@ static NSString *SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 // Conformance to the NSObject(NSMenuValidation) informal protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 
-    // A few menu item's names change between starting with "Show" and "Hide."
-    SEL action = [menuItem action];
-    if (action==@selector(showOrHideGraphicsInspector:)) {
-	[menuItem setTitle:([_graphicsInspectorController isWindowShown] ? NSLocalizedStringFromTable(@"Hide Inspector", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Inspector", @"SKTAppDelegate", @"A main menu item title."))];
-    } else if (action==@selector(showOrHideGridInspector:)) {
-	[menuItem setTitle:([_gridInspectorController isWindowShown] ? NSLocalizedStringFromTable(@"Hide Grid Options", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Grid Options", @"SKTAppDelegate", @"A main menu item title."))];
-    } else if (action==@selector(showOrHideToolPalette:)) {
-	[menuItem setTitle:([[SKTToolPaletteController sharedToolPaletteController] isWindowShown] ? NSLocalizedStringFromTable(@"Hide Tools", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Tools", @"SKTAppDelegate", @"A main menu item title."))];
-    }
-    return YES;
+	// A few menu item's names change between starting with "Show" and "Hide."
+	SEL action = [menuItem action];
+	if (action==@selector(showOrHideGraphicsInspector:)) {
+		[menuItem setTitle:([_graphicsInspectorController isWindowShown] ? NSLocalizedStringFromTable(@"Hide Inspector", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Inspector", @"SKTAppDelegate", @"A main menu item title."))];
+	} else if (action==@selector(showOrHideGridInspector:)) {
+		[menuItem setTitle:([_gridInspectorController isWindowShown] ? NSLocalizedStringFromTable(@"Hide Grid Options", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Grid Options", @"SKTAppDelegate", @"A main menu item title."))];
+	} else if (action==@selector(showOrHideToolPalette:)) {
+		[menuItem setTitle:([[SKTToolPaletteController sharedToolPaletteController] isWindowShown] ? NSLocalizedStringFromTable(@"Hide Tools", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Tools", @"SKTAppDelegate", @"A main menu item title."))];
+	}
+	return YES;
 
 }
 

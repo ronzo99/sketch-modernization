@@ -48,11 +48,11 @@
 #import <Cocoa/Cocoa.h>
 
 @interface SKTRenderingView : NSView {
-    @private
+	@private
 
-    // The graphics and print job title that were specified at initialization time.
-    NSArray *_graphics;
-    NSString *_printJobTitle;
+	// The graphics and print job title that were specified at initialization time.
+	NSArray *_graphics;
+	NSString *_printJobTitle;
 
 }
 

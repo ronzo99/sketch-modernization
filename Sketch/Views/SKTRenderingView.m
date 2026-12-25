@@ -59,74 +59,74 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
 + (NSData *)pdfDataWithGraphics:(NSArray *)graphics {
 
-    // Create a view that will be used just for making PDF.
-    NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
-    SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:bounds graphics:graphics printJobTitle:nil];
-    NSData *pdfData = [view dataWithPDFInsideRect:bounds];
-    return pdfData;
+	// Create a view that will be used just for making PDF.
+	NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
+	SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:bounds graphics:graphics printJobTitle:nil];
+	NSData *pdfData = [view dataWithPDFInsideRect:bounds];
+	return pdfData;
 
 }
 
 
 + (NSData *)tiffDataWithGraphics:(NSArray *)graphics error:(NSError **)outError {
 
-    // How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...)
-    NSData *tiffData = nil;
-    NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
-    if (!NSIsEmptyRect(bounds)) {
+	// How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...)
+	NSData *tiffData = nil;
+	NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
+	if (!NSIsEmptyRect(bounds)) {
 	
-	// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
-	NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
-	NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
-	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
-	[bitmap setSize:bounds.size];
+		// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
+		NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+		NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+		[bitmap setSize:bounds.size];
 
-	// Prepare to draw in the bitmap.
-	[NSGraphicsContext saveGraphicsState];
-	NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
-	[NSGraphicsContext setCurrentContext:currentContext];
+		// Prepare to draw in the bitmap.
+		[NSGraphicsContext saveGraphicsState];
+		NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+		[NSGraphicsContext setCurrentContext:currentContext];
 
-	// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place. Sketch's coordinate system is flipped, so flip it.
-	NSAffineTransform *transform = [NSAffineTransform transform];
-	[transform translateXBy:0.0f yBy:bounds.size.height];
-	[transform scaleXBy:1.0f yBy:-1.0f];
-	[transform translateXBy:(0.0f - bounds.origin.x) yBy:(0.0f - bounds.origin.y)];
-	[transform concat];
+		// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place. Sketch's coordinate system is flipped, so flip it.
+		NSAffineTransform *transform = [NSAffineTransform transform];
+		[transform translateXBy:0.0f yBy:bounds.size.height];
+		[transform scaleXBy:1.0f yBy:-1.0f];
+		[transform translateXBy:(0.0f - bounds.origin.x) yBy:(0.0f - bounds.origin.y)];
+		[transform concat];
 	
-	// Draw the graphics back to front.
-	NSUInteger graphicIndex = [graphics count];
-	while (graphicIndex-->0) {
-	    SKTGraphic *graphic = [graphics objectAtIndex:graphicIndex];
-	    [currentContext saveGraphicsState];
-	    [NSBezierPath clipRect:[graphic drawingBounds]];
-	    [graphic drawContentsInView:nil isBeingCreateOrEdited:NO];
-	    [currentContext restoreGraphicsState];
+		// Draw the graphics back to front.
+		NSUInteger graphicIndex = [graphics count];
+		while (graphicIndex-->0) {
+			SKTGraphic *graphic = [graphics objectAtIndex:graphicIndex];
+			[currentContext saveGraphicsState];
+			[NSBezierPath clipRect:[graphic drawingBounds]];
+			[graphic drawContentsInView:nil isBeingCreateOrEdited:NO];
+			[currentContext restoreGraphicsState];
+		}
+	
+		// We're done drawing.
+		[NSGraphicsContext restoreGraphicsState];
+		tiffData = [bitmap TIFFRepresentation];
+	
+	} else if (outError) {
+	
+		// In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
+		*outError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
+	
 	}
-	
-	// We're done drawing.
-	[NSGraphicsContext restoreGraphicsState];
-	tiffData = [bitmap TIFFRepresentation];
-	
-    } else if (outError) {
-	
-	// In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
-	*outError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
-	
-    }
-    return tiffData;
+	return tiffData;
     
 }
 
 
 - (id)initWithFrame:(NSRect)frame graphics:(NSArray *)graphics printJobTitle:(NSString *)printJobTitle {
 
-    // Do the regular Cocoa thing.
-    self = [super initWithFrame:frame];
-    if (self) {
-	_graphics = [graphics copy];
-	_printJobTitle = [printJobTitle copy];
-    }
-    return self;
+	// Do the regular Cocoa thing.
+	self = [super initWithFrame:frame];
+	if (self) {
+		_graphics = [graphics copy];
+		_printJobTitle = [printJobTitle copy];
+	}
+	return self;
 
 }
 
@@ -134,26 +134,26 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 // An override of the NSView method.
 - (void)drawRect:(NSRect)rect {
 
-    // Draw the background background.
-    [[NSColor whiteColor] set];
-    NSRectFill(rect);
+	// Draw the background background.
+	[[NSColor whiteColor] set];
+	NSRectFill(rect);
     
-    // Draw every graphic that intersects the rectangle to be drawn. In Sketch the frontmost graphics have the lowest indexes.
-    NSGraphicsContext *currentContext = [NSGraphicsContext currentContext];
-    NSInteger graphicCount = [_graphics count];
-    for (NSInteger index = graphicCount - 1; index>=0; index--) {
-        SKTGraphic *graphic = [_graphics objectAtIndex:index];
-        NSRect graphicDrawingBounds = [graphic drawingBounds];
-        if (NSIntersectsRect(rect, graphicDrawingBounds)) {
+	// Draw every graphic that intersects the rectangle to be drawn. In Sketch the frontmost graphics have the lowest indexes.
+	NSGraphicsContext *currentContext = [NSGraphicsContext currentContext];
+	NSInteger graphicCount = [_graphics count];
+	for (NSInteger index = graphicCount - 1; index>=0; index--) {
+		SKTGraphic *graphic = [_graphics objectAtIndex:index];
+		NSRect graphicDrawingBounds = [graphic drawingBounds];
+		if (NSIntersectsRect(rect, graphicDrawingBounds)) {
 
-	    // Draw the graphic.
-            [currentContext saveGraphicsState];
-            [NSBezierPath clipRect:graphicDrawingBounds];
-            [graphic drawContentsInView:self isBeingCreateOrEdited:NO];
-            [currentContext restoreGraphicsState];
+			// Draw the graphic.
+			[currentContext saveGraphicsState];
+			[NSBezierPath clipRect:graphicDrawingBounds];
+			[graphic drawContentsInView:self isBeingCreateOrEdited:NO];
+			[currentContext restoreGraphicsState];
 	    
-        }
-    }
+		}
+	}
     
 }
 
@@ -161,8 +161,8 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 // An override of the NSView method.
 - (BOOL)isFlipped {
 
-    // Put (0, 0) at the top-left of the view.
-    return YES;
+	// Put (0, 0) at the top-left of the view.
+	return YES;
 
 }
 
@@ -170,8 +170,8 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 // An override of the NSView method.
 - (BOOL)isOpaque {
 
-    // Our override of -drawRect: always draws a background.
-    return YES;
+	// Our override of -drawRect: always draws a background.
+	return YES;
 
 }
 
@@ -179,8 +179,8 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 // An override of the NSView method.
 - (NSString *)printJobTitle {
     
-    // Do the regular Cocoa thing.
-    return _printJobTitle;
+	// Do the regular Cocoa thing.
+	return _printJobTitle;
 
 }
 

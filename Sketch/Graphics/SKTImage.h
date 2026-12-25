@@ -53,14 +53,14 @@ extern NSString *SKTImageIsFlippedVerticallyKey;
 extern NSString *SKTImageFilePathKey;
 
 @interface SKTImage : SKTGraphic {
-    @private
+	@private
 
-    // The image that's being presented.
-    NSImage *_contents;
+	// The image that's being presented.
+	NSImage *_contents;
 
-    // The values underlying some of the key-value coding (KVC) and observing (KVO) compliance described below.
-    BOOL _isFlippedHorizontally;
-    BOOL _isFlippedVertically;
+	// The values underlying some of the key-value coding (KVC) and observing (KVO) compliance described below.
+	BOOL _isFlippedHorizontally;
+	BOOL _isFlippedVertically;
 
 }
 

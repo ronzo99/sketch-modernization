@@ -72,19 +72,19 @@ NSData *SKTArchivedDataForObject(id<NSSecureCoding> object);
 id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data);
 
 @interface SKTGraphic : NSObject<NSCopying> {
-    @private
+	@private
 
-    // The values underlying some of the key-value coding (KVC) and observing (KVO) compliance described below. Any corresponding getter or setter methods are there for invocation by code in subclasses, not for KVC or KVO compliance. KVC's direct instance variable access, KVO's autonotifying, and KVO's property dependency mechanism makes them unnecessary for the latter purpose.
-    // If you look closely, you'll notice that SKTGraphic itself never touches these instance variables directly except in initializers, -copyWithZone:, and public accessors. SKTGraphic is following a good rule: if a class publishes getters and setters it should itself invoke them, because people who override methods to customize behavior are right to expect their overrides to actually be invoked.
-    NSRect _bounds;
-    BOOL _isDrawingFill;
-    NSColor *_fillColor;
-    BOOL _isDrawingStroke;
-    NSColor *_strokeColor;
-    CGFloat _strokeWidth;
+	// The values underlying some of the key-value coding (KVC) and observing (KVO) compliance described below. Any corresponding getter or setter methods are there for invocation by code in subclasses, not for KVC or KVO compliance. KVC's direct instance variable access, KVO's autonotifying, and KVO's property dependency mechanism makes them unnecessary for the latter purpose.
+	// If you look closely, you'll notice that SKTGraphic itself never touches these instance variables directly except in initializers, -copyWithZone:, and public accessors. SKTGraphic is following a good rule: if a class publishes getters and setters it should itself invoke them, because people who override methods to customize behavior are right to expect their overrides to actually be invoked.
+	NSRect _bounds;
+	BOOL _isDrawingFill;
+	NSColor *_fillColor;
+	BOOL _isDrawingStroke;
+	NSColor *_strokeColor;
+	CGFloat _strokeWidth;
 
-    // The object that contains the graphic (weak), from the point of view of scriptability. This is here only for use by this class' override of scripting's -objectSpecifier method. In Sketch this is an SKTDocument.
-    __weak NSObject *_scriptingContainer;
+	// The object that contains the graphic (weak), from the point of view of scriptability. This is here only for use by this class' override of scripting's -objectSpecifier method. In Sketch this is an SKTDocument.
+	__weak NSObject *_scriptingContainer;
 
 }
 
