@@ -269,4 +269,21 @@
 }
 
 
+#pragma mark *** Limits ***
+
+
+// A TIFF big enough to exhaust memory fails with an error instead.
+- (void)testTIFFThatWouldBeTooLargeIsAnError {
+	NSArray<NSValue *> *hugeBounds = @[[NSValue valueWithRect:NSMakeRect(0.0, 0.0, 100000.0, 100000.0)], [NSValue valueWithRect:NSMakeRect(0.0, 0.0, INFINITY, 10.0)], [NSValue valueWithRect:NSMakeRect(0.0, 0.0, 10.0, HUGE_VAL)]];
+	for (NSValue *bounds in hugeBounds) {
+		NSError *error = nil;
+		NSData *tiffData = [NSData data];
+		XCTAssertNoThrow(tiffData = [SKTRenderingView tiffDataWithGraphics:@[[self boxWithBounds:bounds.rectValue color:NSColor.redColor]] error:&error]);
+		XCTAssertNil(tiffData, @"%@", bounds);
+		XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+		XCTAssertEqual(error.code, SKTWriteTIFFTooLargeError, @"%@", bounds);
+	}
+}
+
+
 @end

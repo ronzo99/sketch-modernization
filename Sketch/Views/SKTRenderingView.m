@@ -53,6 +53,9 @@
 // The resolution of the TIFFs that Sketch makes, which matches a Retina display.
 static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
+// The most pixels that a TIFF can have, 8192 by 8192, which take 256 MB to draw. That's a 4096-point square, much larger than any page.
+static const CGFloat SKTRenderingViewTIFFMaximumPixelCount = 8192.0 * 8192.0;
+
 
 @interface SKTRenderingView ()
 
@@ -84,52 +87,68 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
 + (NSData *)tiffDataWithGraphics:(NSArray<SKTGraphic *> *)graphics error:(NSError **)outError {
 
-	// How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...)
-	NSData *tiffData = nil;
+	// How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...) In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
 	NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
-	if (!NSIsEmptyRect(bounds)) {
-	
-		// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
-		NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
-		NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
-
-		// Round the size up to whole pixels too, so the scale is the same on both axes even when the graphics have fractional bounds. The extra fraction of a point is transparent.
-		bounds.size = NSMakeSize((pixelsWide / SKTRenderingViewTIFFPixelsPerPoint), (pixelsHigh / SKTRenderingViewTIFFPixelsPerPoint));
-		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
-		bitmap.size = bounds.size;
-
-		// Prepare to draw in the bitmap. Sketch's coordinate system is flipped, so tell the graphics context that it is, the way a flipped view does. Images and text check that to draw the right way up. Make the bitmap's own context after setting its size, which it uses to scale points to pixels.
-		[NSGraphicsContext saveGraphicsState];
-		NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithCGContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap].CGContext flipped:YES];
-		NSGraphicsContext.currentContext = currentContext;
-
-		// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place, and flip the coordinates to match the flipped context.
-		NSAffineTransform *transform = [NSAffineTransform transform];
-		[transform translateXBy:0.0 yBy:NSHeight(bounds)];
-		[transform scaleXBy:1.0 yBy:-1.0];
-		[transform translateXBy:-NSMinX(bounds) yBy:-NSMinY(bounds)];
-		[transform concat];
-	
-		// Draw the graphics back to front. In Sketch the frontmost graphics have the lowest indexes.
-		for (SKTGraphic *graphic in graphics.reverseObjectEnumerator) {
-			[currentContext saveGraphicsState];
-			[NSBezierPath clipRect:graphic.drawingBounds];
-			[graphic drawContentsInView:nil isBeingCreateOrEdited:NO];
-			[currentContext restoreGraphicsState];
+	if (NSIsEmptyRect(bounds)) {
+		if (outError) {
+			*outError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
 		}
-	
-		// We're done drawing.
-		[NSGraphicsContext restoreGraphicsState];
-		tiffData = bitmap.TIFFRepresentation;
-	
-	} else if (outError) {
-	
-		// In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
-		*outError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
-	
+		return nil;
 	}
-	return tiffData;
-    
+
+	// Graphics can be far apart, or huge, especially ones made by scripts or read from damaged files, so don't try to make a TIFF that would exhaust memory. Check the size in floating point, before converting it to whole pixels can overflow.
+	CGFloat pixelsWideFloat = ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+	CGFloat pixelsHighFloat = ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+	if (!isfinite(pixelsWideFloat) || !isfinite(pixelsHighFloat) || !isfinite(NSMinX(bounds)) || !isfinite(NSMinY(bounds)) || pixelsWideFloat * pixelsHighFloat>SKTRenderingViewTIFFMaximumPixelCount) {
+		if (outError) {
+			*outError = SKTErrorWithCode(SKTWriteTIFFTooLargeError);
+		}
+		return nil;
+	}
+
+	// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
+	NSInteger pixelsWide = (NSInteger)pixelsWideFloat;
+	NSInteger pixelsHigh = (NSInteger)pixelsHighFloat;
+	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
+
+	// Round the size up to whole pixels too, so the scale is the same on both axes even when the graphics have fractional bounds. The extra fraction of a point is transparent. Set the size before making the bitmap's graphics context, which scales points to pixels according to it.
+	bounds.size = NSMakeSize((pixelsWide / SKTRenderingViewTIFFPixelsPerPoint), (pixelsHigh / SKTRenderingViewTIFFPixelsPerPoint));
+	bitmap.size = bounds.size;
+	NSGraphicsContext *bitmapContext = bitmap ? [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap] : nil;
+	if (!bitmapContext) {
+
+		// There wasn't enough memory after all.
+		if (outError) {
+			*outError = SKTErrorWithCode(SKTWriteTIFFTooLargeError);
+		}
+		return nil;
+
+	}
+
+	// Prepare to draw in the bitmap. Sketch's coordinate system is flipped, so tell the graphics context that it is, the way a flipped view does. Images and text check that to draw the right way up.
+	[NSGraphicsContext saveGraphicsState];
+	NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithCGContext:bitmapContext.CGContext flipped:YES];
+	NSGraphicsContext.currentContext = currentContext;
+
+	// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place, and flip the coordinates to match the flipped context.
+	NSAffineTransform *transform = [NSAffineTransform transform];
+	[transform translateXBy:0.0 yBy:NSHeight(bounds)];
+	[transform scaleXBy:1.0 yBy:-1.0];
+	[transform translateXBy:-NSMinX(bounds) yBy:-NSMinY(bounds)];
+	[transform concat];
+
+	// Draw the graphics back to front. In Sketch the frontmost graphics have the lowest indexes.
+	for (SKTGraphic *graphic in graphics.reverseObjectEnumerator) {
+		[currentContext saveGraphicsState];
+		[NSBezierPath clipRect:graphic.drawingBounds];
+		[graphic drawContentsInView:nil isBeingCreateOrEdited:NO];
+		[currentContext restoreGraphicsState];
+	}
+
+	// We're done drawing.
+	[NSGraphicsContext restoreGraphicsState];
+	return bitmap.TIFFRepresentation;
+
 }
 
 

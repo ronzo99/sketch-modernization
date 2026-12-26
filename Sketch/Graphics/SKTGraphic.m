@@ -374,7 +374,13 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 		Class stringClass = [NSString class];
 		NSString *boundsString = properties[SKTGraphicBoundsKey];
 		if ([boundsString isKindOfClass:stringClass]) {
-			_bounds = NSRectFromString(boundsString);
+
+			// NSRectFromString() turns numbers too large for a double into infinities, which would break drawing, hit testing and exporting. Keep the default bounds instead.
+			NSRect bounds = NSRectFromString(boundsString);
+			if (isfinite(bounds.origin.x) && isfinite(bounds.origin.y) && isfinite(bounds.size.width) && isfinite(bounds.size.height)) {
+				_bounds = bounds;
+			}
+
 		}
 		NSNumber *isDrawingFillNumber = properties[SKTGraphicIsDrawingFillKey];
 		if ([isDrawingFillNumber isKindOfClass:numberClass]) {

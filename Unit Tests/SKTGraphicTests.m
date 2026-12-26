@@ -611,4 +611,15 @@
 }
 
 
+// File data is untrusted, and bounds that aren't finite would break drawing and exporting. NSRectFromString() makes them from numbers too large for a double.
+- (void)testBoundsThatArentFiniteAreIgnored {
+	for (NSString *boundsString in @[@"{{0, 0}, {1e400, 10}}", @"{{0, -1e400}, {10, 10}}", @"{{1e400, 0}, {10, 10}}", @"{{0, 0}, {10, -1e400}}"]) {
+		SKTBox *box = [[SKTBox alloc] initWithProperties:@{SKTGraphicBoundsKey: boundsString}];
+		XCTAssertTrue(NSEqualRects(box.bounds, NSZeroRect), @"%@ became %@", boundsString, NSStringFromRect(box.bounds));
+	}
+	SKTBox *box = [[SKTBox alloc] initWithProperties:@{SKTGraphicBoundsKey: @"{{1, 2}, {3, 4}}"}];
+	XCTAssertTrue(NSEqualRects(box.bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
+}
+
+
 @end

@@ -56,7 +56,7 @@ NS_ASSUME_NONNULL_BEGIN
 // Return the array of graphics as a PDF image.
 + (NSData *)pdfDataWithGraphics:(NSArray<SKTGraphic *> *)graphics;
 
-// Return the array of graphics as a TIFF image, or nil and an error if the graphics don't cover any area.
+// Return the array of graphics as a TIFF image, or nil and an error if the graphics don't cover any area or the TIFF would be too large to make.
 + (nullable NSData *)tiffDataWithGraphics:(NSArray<SKTGraphic *> *)graphics error:(NSError **)outError;
 
 // This class' designated initializer. printJobTitle must be non-nil if the view is going to be used as the view of an NSPrintOperation.

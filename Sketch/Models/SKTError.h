@@ -55,7 +55,8 @@ typedef NS_ERROR_ENUM(SKTErrorDomain, SKTErrorCode) {
 	SKTUnknownFileReadError = 1,
 	SKTUnknownPasteboardReadError = 2,
 	SKTWriteCouldntMakeTIFFError = 3,
-	SKTReadNewerVersionError = 4
+	SKTReadNewerVersionError = 4,
+	SKTWriteTIFFTooLargeError = 5
 };
 
 // Given one of the error codes declared above, return an NSError whose user info is set up to match.
