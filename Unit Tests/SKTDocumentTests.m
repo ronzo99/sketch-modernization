@@ -287,6 +287,27 @@
 }
 
 
+// A file from a newer Sketch may hold things this one would drop when it saves, so don't open it.
+- (void)testReadingANewerVersionFails {
+	SKTDocument *document = self.document;
+	[self addGraphics:@[[[SKTBox alloc] init]] toDocument:document];
+	NSData *data = [NSPropertyListSerialization dataWithPropertyList:@{@"version": @4, @"graphics": @[]} format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	NSError *error = nil;
+	XCTAssertFalse([document readFromData:data ofType:@"com.apple.sketch2" error:&error]);
+	XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+	XCTAssertEqual(error.code, SKTReadNewerVersionError);
+	XCTAssertEqual(document.graphics.count, 1U);
+}
+
+
+// Files written by any earlier version still open.
+- (void)testReadingAnOlderVersionWorks {
+	NSData *data = [NSPropertyListSerialization dataWithPropertyList:@{@"version": @2, @"graphics": @[]} format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	NSError *error = nil;
+	XCTAssertTrue([self.document readFromData:data ofType:@"com.apple.sketch2" error:&error], @"%@", error);
+}
+
+
 // Sketch only declares the Sketch 2 document type, so any other type fails cleanly instead of asserting.
 - (void)testReadingATypeSketchDoesntDeclareFails {
 	SKTDocument *document = self.document;

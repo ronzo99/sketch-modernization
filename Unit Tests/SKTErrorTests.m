@@ -21,6 +21,7 @@
 	XCTAssertEqual(SKTUnknownFileReadError, 1);
 	XCTAssertEqual(SKTUnknownPasteboardReadError, 2);
 	XCTAssertEqual(SKTWriteCouldntMakeTIFFError, 3);
+	XCTAssertEqual(SKTReadNewerVersionError, 4);
 }
 
 
@@ -32,6 +33,10 @@
 	NSError *tiffError = SKTErrorWithCode(SKTWriteCouldntMakeTIFFError);
 	XCTAssertEqualObjects([tiffError localizedDescription], @"A TIFF image could not be made because it would be empty.");
 	XCTAssertEqualObjects([tiffError localizedFailureReason], @"The TIFF image would be empty.");
+
+	NSError *newerVersionError = SKTErrorWithCode(SKTReadNewerVersionError);
+	XCTAssertEqualObjects([newerVersionError localizedDescription], @"The Sketch document could not be read because it was made by a newer version of Sketch.");
+	XCTAssertEqualObjects([newerVersionError localizedFailureReason], @"It was made by a newer version of Sketch.");
 }
 
 

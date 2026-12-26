@@ -235,6 +235,15 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 		return NO;
 	}
 
+	// A file written by a newer Sketch may hold things this version doesn't know about, which it would drop when saving, so don't open it. A file with no version number, or one that isn't a number, is read as well as possible.
+	NSNumber *version = properties[SKTDocumentVersionKey];
+	if ([version isKindOfClass:[NSNumber class]] && version.integerValue>SKTDocumentCurrentVersion) {
+		if (outError) {
+			*outError = SKTErrorWithCode(SKTReadNewerVersionError);
+		}
+		return NO;
+	}
+
 	// Get the graphics. Strictly speaking the property list of an empty document should have an empty graphics array, not no graphics array, but we cope easily with either. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
 	NSArray *graphicPropertiesArray = properties[SKTDocumentGraphicsKey];
 	NSArray<SKTGraphic *> *graphics = [graphicPropertiesArray isKindOfClass:[NSArray class]] ? [SKTGraphic graphicsWithProperties:graphicPropertiesArray] : @[];

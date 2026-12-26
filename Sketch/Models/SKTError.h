@@ -54,7 +54,8 @@ extern NSErrorDomain const SKTErrorDomain;
 typedef NS_ERROR_ENUM(SKTErrorDomain, SKTErrorCode) {
 	SKTUnknownFileReadError = 1,
 	SKTUnknownPasteboardReadError = 2,
-	SKTWriteCouldntMakeTIFFError = 3
+	SKTWriteCouldntMakeTIFFError = 3,
+	SKTReadNewerVersionError = 4
 };
 
 // Given one of the error codes declared above, return an NSError whose user info is set up to match.
