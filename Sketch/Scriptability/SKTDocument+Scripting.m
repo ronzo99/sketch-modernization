@@ -47,6 +47,7 @@
 
 #import "SKTDocument+Scripting.h"
 #import "SKTGraphic+Scripting.h"
+#import "Scripting.h"
 #import "SKTCircle.h"
 #import "SKTImage.h"
 #import "SKTLine.h"
@@ -75,6 +76,19 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 
 
 @implementation SKTDocument (Scripting)
+
+
+// Overrides of the NSObject(NSKeyValueCoding) methods. See SKTReportUndefinedKeyToCurrentScriptCommand().
+- (nullable id)valueForUndefinedKey:(NSString *)key {
+	return SKTReportUndefinedKeyToCurrentScriptCommand(self, key) ? nil : [super valueForUndefinedKey:key];
+}
+
+
+- (void)setValue:(nullable id)value forUndefinedKey:(NSString *)key {
+	if (!SKTReportUndefinedKeyToCurrentScriptCommand(self, key)) {
+		[super setValue:value forUndefinedKey:key];
+	}
+}
 
 
 // An override of the NSObject(NSScripting) method.

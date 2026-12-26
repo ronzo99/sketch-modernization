@@ -46,6 +46,7 @@
  */
 
 #import "SKTText+Scripting.h"
+#import "Scripting.h"
 
 
 // The string constant declared in the header. Only the unit tests use it.
@@ -61,6 +62,19 @@ NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
 
 
 @implementation SKTText (Scripting)
+
+
+// Overrides of the NSObject(NSKeyValueCoding) methods. See SKTReportUndefinedKeyToCurrentScriptCommand().
+- (nullable id)valueForUndefinedKey:(NSString *)key {
+	return SKTReportUndefinedKeyToCurrentScriptCommand(self, key) ? nil : [super valueForUndefinedKey:key];
+}
+
+
+- (void)setValue:(nullable id)value forUndefinedKey:(NSString *)key {
+	if (!SKTReportUndefinedKeyToCurrentScriptCommand(self, key)) {
+		[super setValue:value forUndefinedKey:key];
+	}
+}
 
 
 - (void)willChangeScriptingContents {

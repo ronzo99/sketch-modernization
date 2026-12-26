@@ -58,6 +58,8 @@ extern NSString *const SKTTextScriptingContentsKey;
 
 "scriptingContents" (an NSTextStorage; read-write; coercible from NSString) -  The text being presented by this object. This is a to-one relationship, so it's meaningful to get an SKTText's "scriptingContents" and mutate it, which is exactly what Cocoa's built-in support for text scripting does.
 
+The category also overrides -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
+
 */
 
 // The getter returns the text storage itself. The setter takes an NSAttributedString or an NSString, so these aren't declared as a property.

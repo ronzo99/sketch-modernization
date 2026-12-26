@@ -58,6 +58,8 @@ extern NSString *const SKTImageFileURLKey;
 
 "fileURL" (a file NSURL locating an image file; write-only) - the scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript.
 
+The category also overrides -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
+
 */
 
 - (void)setFileURL:(nullable NSURL *)fileURL;

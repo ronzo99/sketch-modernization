@@ -57,7 +57,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 "rectangles", "circles", "lines", "textAreas" and "images" (NSArrays of SKTGraphics; read-write) - The subsets of "graphics" that are of one class. Inserting into or removing from one of them inserts into or removes from "graphics".
 
-The category also overrides -newScriptingObjectOfClass:forValueForKey:withContentsValue:properties: and -indicesOfObjectsByEvaluatingObjectSpecifier:, and implements -objectSpecifierForGraphic: from the NSObject(SKTGraphicScriptingContainer) informal protocol.
+The category also overrides -newScriptingObjectOfClass:forValueForKey:withContentsValue:properties:, -indicesOfObjectsByEvaluatingObjectSpecifier:, -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h), and implements -objectSpecifierForGraphic: from the NSObject(SKTGraphicScriptingContainer) informal protocol.
 
 */
 

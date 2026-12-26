@@ -57,7 +57,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 "scriptingStrokeWidth" (a floating point NSNumber; read-write) - The width of the stroke that will be used for this graphic when it's drawn, or nil if stroking is not being done. This attribute is derived from "strokeWidth." It's here because we want to accurately report "missing value" when stroking is not being done. Since it's here we might as well let scripters turn off stroking by setting "missing value" too.
 
-The category also overrides -objectSpecifier, which asks the graphic's scriptingContainer to create the specifier.
+The category also overrides -objectSpecifier, which asks the graphic's scriptingContainer to create the specifier, and -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
 
 */
 
