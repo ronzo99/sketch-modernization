@@ -467,4 +467,73 @@
 }
 
 
+#pragma mark *** Deferred Updates ***
+
+
+// Spin the run loop until something that a graphic defers to it has happened.
+- (void)waitUntil:(BOOL (^)(void))condition {
+	NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(id object, NSDictionary *bindings) {
+		return condition();
+	}];
+	[self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:predicate object:nil]] timeout:5.0];
+}
+
+
+- (void)testTextHeightFollowsItsContents {
+	SKTText *text = [[SKTText alloc] init];
+	text.bounds = NSMakeRect(10.0, 20.0, 200.0, 5.0);
+	[(NSTextStorage *)[text valueForKey:@"contents"] replaceCharactersInRange:NSMakeRange(0, 0) withString:@"One\nTwo\nThree\nFour"];
+	[self waitUntil:^BOOL{
+		return NSHeight(text.bounds) > 5.0;
+	}];
+	XCTAssertEqual(NSHeight(text.bounds), [[text valueForKey:@"naturalSize"] sizeValue].height);
+	XCTAssertTrue(NSEqualPoints(text.bounds.origin, NSMakePoint(10.0, 20.0)));
+	XCTAssertEqual(NSWidth(text.bounds), 200.0);
+}
+
+
+- (void)testScriptedContentsChangesAreObservedUntilTheScriptingCommandIsDone {
+	SKTText *text = [[SKTText alloc] init];
+	text.bounds = NSMakeRect(0.0, 0.0, 200.0, 100.0);
+	XCTAssertFalse([text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey]);
+	NSTextStorage *scriptingContents = [text valueForKey:SKTTextScriptingContentsKey];
+	XCTAssertEqual(scriptingContents, [text valueForKey:@"contents"]);
+	XCTAssertTrue([text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey]);
+	[self waitUntil:^BOOL{
+		return ![text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey];
+	}];
+}
+
+
+- (NSURL *)temporaryDirectoryURL {
+	NSURL *directoryURL = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+	XCTAssertTrue([NSFileManager.defaultManager createDirectoryAtURL:directoryURL withIntermediateDirectories:YES attributes:nil error:NULL]);
+	[self addTeardownBlock:^{
+		[NSFileManager.defaultManager removeItemAtURL:directoryURL error:NULL];
+	}];
+	return directoryURL;
+}
+
+
+- (void)testSettingTheFilePathLoadsTheImage {
+	NSURL *directoryURL = [self temporaryDirectoryURL];
+	NSURL *fileURL = [directoryURL URLByAppendingPathComponent:@"Image.png"];
+	NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:30 pixelsHigh:20 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+	XCTAssertTrue([[bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToURL:fileURL atomically:YES]);
+
+	SKTImage *image = [[SKTImage alloc] init];
+	[image setValue:fileURL.path forKey:SKTImageFilePathKey];
+	XCTAssertTrue(NSEqualSizes([[image valueForKey:@"contents"] size], NSMakeSize(30.0, 20.0)));
+
+	// Paths from scripts aren't necessarily tidy.
+	SKTImage *otherImage = [[SKTImage alloc] init];
+	[otherImage setValue:[[directoryURL.path stringByAppendingPathComponent:@"Missing/.."] stringByAppendingPathComponent:@"Image.png"] forKey:SKTImageFilePathKey];
+	XCTAssertTrue(NSEqualSizes([[otherImage valueForKey:@"contents"] size], NSMakeSize(30.0, 20.0)));
+
+	// A file that isn't there leaves the image without contents.
+	[image setValue:[directoryURL URLByAppendingPathComponent:@"Missing.png"].path forKey:SKTImageFilePathKey];
+	XCTAssertNil([image valueForKey:@"contents"]);
+}
+
+
 @end

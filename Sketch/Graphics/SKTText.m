@@ -168,7 +168,9 @@ static NSString *const SKTTextContentsKey = @"contents";
 - (void)textStorage:(NSTextStorage *)textStorage didProcessEditing:(NSTextStorageEditActions)editedMask range:(NSRange)editedRange changeInLength:(NSInteger)delta {
 
 	// The work we're going to do here involves sending -glyphRangeForTextContainer: to a layout manager, but you can't send that message to a layout manager attached to a text storage that's still responding to -endEditing, so defer the work to a point where -endEditing has returned.
-	[self performSelector:@selector(setHeightToMatchContents) withObject:nil afterDelay:0.0];
+	dispatch_async(dispatch_get_main_queue(), ^{
+		[self setHeightToMatchContents];
+	});
 
 }
 
@@ -208,7 +210,9 @@ static NSString *const SKTTextContentsKey = @"contents";
 	// Before returning an NSTextStorage that Cocoa's scripting support can work with, do the first part of notifying observers, and then schedule the second part of notifying observers for after all potential scripted changes caused by the current scripting command have been done.
 	// An alternative to the way we notify key-value observers here would be to return an NSTextStorage that's a proxy to the one held by this object, and make it send this object the -willChangeValueForKey:/-didChangeValueForKey: messages around forwarding of mutation messages (sort of like what the collection proxy objects returned by KVC for sets and arrays do), but that wouldn't gain us anything as far as we know right now, and might even lead to performance problems (because one scripting command could result in potentially many KVO notifications).
 	[self willChangeScriptingContents];
-	[self performSelector:@selector(didChangeScriptingContents) withObject:nil afterDelay:0.0];
+	dispatch_async(dispatch_get_main_queue(), ^{
+		[self didChangeScriptingContents];
+	});
 	return self.contents;
 
 }
