@@ -257,6 +257,17 @@
 }
 
 
+#pragma mark *** Printing ***
+
+
+// The print view draws the document's own graphics, which the main thread can change while a print runs, so the print operation must not draw on a thread of its own.
+- (void)testPrintingDoesntSpawnASeparateThread {
+	NSPrintOperation *printOperation = [self.document printOperationWithSettings:@{} error:NULL];
+	XCTAssertNotNil(printOperation);
+	XCTAssertFalse(printOperation.canSpawnSeparateThread);
+}
+
+
 - (void)testExportsPDF {
 	SKTDocument *document = self.document;
 	SKTBox *box = [[SKTBox alloc] init];

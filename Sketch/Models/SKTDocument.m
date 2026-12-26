@@ -342,8 +342,8 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 	// Create a print operation.
 	NSPrintOperation *printOperation = [NSPrintOperation printOperationWithView:renderingView printInfo:self.printInfo];
 
-	// Specify that the print operation can run in a separate thread. This will cause the print progress panel to appear as a sheet on the document window.
-	printOperation.canSpawnSeparateThread = YES;
+	// Don't let the print operation draw on a thread of its own. The rendering view draws the document's own graphics, which the main thread can change during printing, through the inspector, another window of the document, or a script. Text areas also share one layout manager for drawing.
+	printOperation.canSpawnSeparateThread = NO;
 
 	// Set any print settings that might have been specified in a Print Document Apple event. We do it this way because we shouldn't be mutating the result of [self printInfo] here, and using the result of [printOperation printInfo], a copy of the original print info, means we don't have to make yet another temporary copy of [self printInfo].
 	[printOperation.printInfo.dictionary addEntriesFromDictionary:printSettings];
