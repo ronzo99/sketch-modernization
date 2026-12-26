@@ -58,7 +58,7 @@
 // Set up the view the way SKTWindowController and DrawWindow.xib do, in a window that isn't shown.
 - (void)setUp {
 	[super setUp];
-	[[SKTToolPaletteController sharedToolPaletteController] selectArrowTool];
+	[SKTToolPaletteController.sharedToolPaletteController selectArrowTool];
 
 	self.document = [[SKTDocument alloc] init];
 	self.document.undoManager.groupsByEvent = NO;
@@ -94,7 +94,7 @@
 	self.window.delegate = nil;
 	[self.window close];
 	[self.pasteboard releaseGlobally];
-	[[SKTToolPaletteController sharedToolPaletteController] selectArrowTool];
+	[SKTToolPaletteController.sharedToolPaletteController selectArrowTool];
 	[super tearDown];
 }
 
@@ -158,7 +158,7 @@
 
 
 - (void)assertColor:(NSColor *)color isOpaqueGreen:(BOOL)isOpaqueGreen {
-	NSColor *sRGBColor = [color colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+	NSColor *sRGBColor = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
 	BOOL colorIsOpaqueGreen = sRGBColor && sRGBColor.redComponent < 0.01 && sRGBColor.greenComponent > 0.99 && sRGBColor.blueComponent < 0.01 && sRGBColor.alphaComponent > 0.99;
 	XCTAssertEqual(colorIsOpaqueGreen, isOpaqueGreen, @"%@", color);
 }
@@ -202,7 +202,7 @@
 
 
 - (void)selectToolWithImageName:(NSString *)imageName {
-	NSMutableArray<NSView *> *views = [NSMutableArray arrayWithObject:[SKTToolPaletteController sharedToolPaletteController].window.contentView];
+	NSMutableArray<NSView *> *views = [NSMutableArray arrayWithObject:SKTToolPaletteController.sharedToolPaletteController.window.contentView];
 	while (views.count > 0) {
 		NSView *view = views.lastObject;
 		[views removeLastObject];
@@ -267,7 +267,7 @@
 	blue.drawingStroke = NO;
 	[self addGraphics:@[red, blue]];
 
-	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:40 pixelsHigh:40 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:40 pixelsHigh:40 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
 	[self.view displayRectIgnoringOpacity:NSMakeRect(0.0, 0.0, 40.0, 40.0) inContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap]];
 	NSUInteger (^redAndBlueAt)(NSInteger, NSInteger) = ^NSUInteger(NSInteger x, NSInteger y) {
 		NSUInteger samples[4] = {0, 0, 0, 0};

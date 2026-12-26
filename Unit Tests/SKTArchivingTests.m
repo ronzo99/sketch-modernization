@@ -139,7 +139,7 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 - (void)testGraphicColorsRoundTrip {
 	SKTGraphic *original = [[SKTRectangle alloc] init];
 	[original setValue:[NSColor colorWithCalibratedRed:0.25 green:0.5 blue:0.75 alpha:1.0] forKey:SKTGraphicFillColorKey];
-	[original setValue:[NSColor systemRedColor] forKey:SKTGraphicStrokeColorKey];
+	[original setValue:NSColor.systemRedColor forKey:SKTGraphicStrokeColorKey];
 	SKTGraphic *copy = [[SKTRectangle alloc] initWithProperties:[original properties]];
 	XCTAssertEqualObjects([copy fillColor], [original fillColor]);
 	XCTAssertEqualObjects([copy strokeColor], [original strokeColor]);
@@ -148,7 +148,7 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 
 - (void)testTextContentsRoundTrip {
 	SKTText *original = [[SKTText alloc] init];
-	NSDictionary *attributes = @{NSFontAttributeName: [NSFont boldSystemFontOfSize:24.0], NSForegroundColorAttributeName: [NSColor systemBlueColor]};
+	NSDictionary *attributes = @{NSFontAttributeName: [NSFont boldSystemFontOfSize:24.0], NSForegroundColorAttributeName: NSColor.systemBlueColor};
 	[[original valueForKey:SKTArchivingTestsContentsKey] setAttributedString:[[NSAttributedString alloc] initWithString:@"Sketch" attributes:attributes]];
 	SKTText *copy = [[SKTText alloc] initWithProperties:[original properties]];
 	XCTAssertEqualObjects([copy valueForKey:SKTArchivingTestsContentsKey], [original valueForKey:SKTArchivingTestsContentsKey]);

@@ -9,7 +9,7 @@
 // +[NSScriptCommand currentCommand] is non-nil only while Cocoa Scripting runs a command on the main thread.
 BOOL SKTSetCurrentScriptCommandError(NSInteger errorNumber, NSString *errorString) {
 
-	NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
+	NSScriptCommand *currentScriptCommand = NSScriptCommand.currentCommand;
 	if (!currentScriptCommand) {
 		return NO;
 	}
@@ -44,7 +44,7 @@ BOOL SKTSetCurrentScriptCommandError(NSInteger errorNumber, NSString *errorStrin
  */
 BOOL SKTReportUndefinedKeyToCurrentScriptCommand(id object, NSString *key) {
 
-	if (![NSScriptCommand currentCommand]) {
+	if (!NSScriptCommand.currentCommand) {
 		return NO;
 	}
 	NSString *format = NSLocalizedStringFromTable(@"Sketch doesn't support the \"%1$@\" key for a %2$@.", @"Scripting", @"A scripting error message. The first argument is a key-value coding key and the second is a class name.");

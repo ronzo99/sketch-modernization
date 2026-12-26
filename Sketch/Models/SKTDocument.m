@@ -107,7 +107,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 		_graphics = [[NSMutableArray alloc] init];
 
 		// Before anything undoable happens, register for a notification we need.
-		[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(observeUndoManagerCheckpoint:) name:NSUndoManagerCheckpointNotification object:self.undoManager];
+		[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(observeUndoManagerCheckpoint:) name:NSUndoManagerCheckpointNotification object:self.undoManager];
 
 	}
 	return self;
@@ -121,7 +121,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 	[self stopObservingGraphics:_graphics];
 
 	// Undo what we did in -init.
-	[[NSNotificationCenter defaultCenter] removeObserver:self name:NSUndoManagerCheckpointNotification object:self.undoManager];
+	[NSNotificationCenter.defaultCenter removeObserver:self name:NSUndoManagerCheckpointNotification object:self.undoManager];
 
 }
 

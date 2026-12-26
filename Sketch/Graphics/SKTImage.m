@@ -210,10 +210,10 @@ static NSString *const SKTImageContentsKey = @"contents";
 	}
 
 	// Do the actual drawing, saving and restoring the graphics state so as not to interfere with the drawing of selection handles or anything else in the same view.
-	[[NSGraphicsContext currentContext] saveGraphicsState];
+	[NSGraphicsContext.currentContext saveGraphicsState];
 	[transform concat];
 	[contents drawAtPoint:NSZeroPoint fromRect:NSMakeRect(0.0, 0.0, contentsSize.width, contentsSize.height) operation:NSCompositingOperationSourceOver fraction:1.0];
-	[[NSGraphicsContext currentContext] restoreGraphicsState];
+	[NSGraphicsContext.currentContext restoreGraphicsState];
 
 }
 

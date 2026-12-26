@@ -19,7 +19,7 @@
 	[super setUp];
 
 	// The palette controller is a shared object, so start every test from the same state.
-	_controller = [SKTToolPaletteController sharedToolPaletteController];
+	_controller = SKTToolPaletteController.sharedToolPaletteController;
 	XCTAssertNotNil([_controller window]);
 	[_controller selectArrowTool];
 }

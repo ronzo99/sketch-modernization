@@ -149,13 +149,13 @@
 	XCTAssertNotNil(windowController.window);
 	NSScrollView *scrollView = [[windowController valueForKey:@"graphicView"] enclosingScrollView];
 
-	SKTToolPaletteController *toolPaletteController = [SKTToolPaletteController sharedToolPaletteController];
+	SKTToolPaletteController *toolPaletteController = SKTToolPaletteController.sharedToolPaletteController;
 	NSButton *rectangleToolButton = [[NSButton alloc] init];
 	rectangleToolButton.tag = 1;
 	[toolPaletteController selectToolAction:rectangleToolButton];
-	XCTAssertEqual(scrollView.documentCursor, [SKTRectangle creationCursor]);
+	XCTAssertEqual(scrollView.documentCursor, SKTRectangle.creationCursor);
 	[toolPaletteController selectArrowTool];
-	XCTAssertEqual(scrollView.documentCursor, [NSCursor arrowCursor]);
+	XCTAssertEqual(scrollView.documentCursor, NSCursor.arrowCursor);
 
 	[windowController close];
 	[document removeWindowController:windowController];

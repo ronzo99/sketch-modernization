@@ -75,7 +75,7 @@ static const NSTimeInterval SKTGridTemporaryShowingTime = 1.0;
 	if (self) {
 
 		// Establish reasonable defaults. 9 points is an eighth of an inch, which is a reasonable default.
-		_color = [NSColor lightGrayColor];
+		_color = NSColor.lightGrayColor;
 		_spacing = 9.0;
 
 	}

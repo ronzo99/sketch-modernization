@@ -264,7 +264,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 	if (isBeingCreatedOrEditing) {
 
 		// Just draw a focus ring.
-		[[NSColor controlBackgroundColor] set];
+		[NSColor.controlBackgroundColor set];
 		NSFrameRect(NSInsetRect(bounds, -1.0, -1.0));
 
 	} else {
@@ -348,7 +348,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 
 /*
     // This is has been handy for debugging text editing view size problems though.
-    [textView setBackgroundColor:[NSColor greenColor]];
+    [textView setBackgroundColor:NSColor.greenColor];
     [textView setDrawsBackground:YES];
 */
 

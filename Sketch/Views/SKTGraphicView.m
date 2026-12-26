@@ -356,7 +356,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 		// Have graphics been removed from the bound-to container?
 		NSArray<SKTGraphic *> *oldGraphics = change[NSKeyValueChangeOldKey];
-		if (oldGraphics && ![oldGraphics isEqual:[NSNull null]]) {
+		if (oldGraphics && ![oldGraphics isEqual:NSNull.null]) {
 
 			// Yes. Stop observing them because we don't want to leave dangling observations.
 			[self stopObservingGraphics:oldGraphics];
@@ -375,7 +375,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 		// Have graphics been added to the bound-to container?
 		NSArray<SKTGraphic *> *newGraphics = change[NSKeyValueChangeNewKey];
-		if (newGraphics && ![newGraphics isEqual:[NSNull null]]) {
+		if (newGraphics && ![newGraphics isEqual:NSNull.null]) {
 
 			// Yes. Start observing them so we know when we need to redraw the parts of the view where they sit.
 			[self startObservingGraphics:newGraphics];

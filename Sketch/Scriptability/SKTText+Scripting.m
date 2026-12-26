@@ -110,7 +110,7 @@ NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
 	if ([contents isKindOfClass:[NSString class]]) {
 		coercedContents = contents;
 	} else {
-		coercedContents = [[NSScriptCoercionHandler sharedCoercionHandler] coerceValue:contents toClass:[NSTextStorage class]];
+		coercedContents = [NSScriptCoercionHandler.sharedCoercionHandler coerceValue:contents toClass:[NSTextStorage class]];
 	}
 	return coercedContents;
 

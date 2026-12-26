@@ -38,7 +38,7 @@
 
 - (void)testColorsFromDescriptorsAreSRGB {
 	NSColor *color = [NSColor scriptingRGBColorWithDescriptor:[self descriptorWithRed:65535 green:32768 blue:0]];
-	XCTAssertEqualObjects(color.colorSpace, [NSColorSpace sRGBColorSpace]);
+	XCTAssertEqualObjects(color.colorSpace, NSColorSpace.sRGBColorSpace);
 	XCTAssertEqualWithAccuracy(color.redComponent, 1.0, 0.000001);
 	XCTAssertEqualWithAccuracy(color.greenComponent, 32768.0 / 65535.0, 0.000001);
 	XCTAssertEqualWithAccuracy(color.blueComponent, 0.0, 0.000001);

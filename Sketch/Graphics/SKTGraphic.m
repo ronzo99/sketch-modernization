@@ -126,9 +126,9 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 		// Set up decent defaults for a new graphic.
 		_bounds = NSZeroRect;
 		_drawingFill = NO;
-		_fillColor = [NSColor whiteColor];
+		_fillColor = NSColor.whiteColor;
 		_drawingStroke = YES;
-		_strokeColor = [NSColor blackColor];
+		_strokeColor = NSColor.blackColor;
 		_strokeWidth = 1.0;
 
 	}
@@ -499,11 +499,11 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 	// Draw the shadow of the handle.
 	NSRect handleShadowBounds = NSOffsetRect(handleBounds, 1.0, 1.0);
-	[[NSColor separatorColor] set];
+	[NSColor.separatorColor set];
 	NSRectFill(handleShadowBounds);
 
 	// Draw the handle itself.
-	[[NSColor controlBackgroundColor] set];
+	[NSColor.controlBackgroundColor set];
 	NSRectFill(handleBounds);
 
 }

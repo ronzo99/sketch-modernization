@@ -52,9 +52,9 @@
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	XCTAssertTrue(NSEqualRects(graphic.bounds, NSZeroRect));
 	XCTAssertFalse(graphic.drawingFill);
-	XCTAssertEqualObjects(graphic.fillColor, [NSColor whiteColor]);
+	XCTAssertEqualObjects(graphic.fillColor, NSColor.whiteColor);
 	XCTAssertTrue(graphic.drawingStroke);
-	XCTAssertEqualObjects(graphic.strokeColor, [NSColor blackColor]);
+	XCTAssertEqualObjects(graphic.strokeColor, NSColor.blackColor);
 	XCTAssertEqual(graphic.strokeWidth, 1.0);
 	XCTAssertNil(graphic.scriptingContainer);
 }
@@ -64,15 +64,15 @@
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	graphic.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
 	graphic.drawingFill = YES;
-	graphic.fillColor = [NSColor systemRedColor];
+	graphic.fillColor = NSColor.systemRedColor;
 	graphic.drawingStroke = NO;
-	graphic.strokeColor = [NSColor systemBlueColor];
+	graphic.strokeColor = NSColor.systemBlueColor;
 	graphic.strokeWidth = 5.0;
 	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
 	XCTAssertTrue(graphic.drawingFill);
-	XCTAssertEqualObjects(graphic.fillColor, [NSColor systemRedColor]);
+	XCTAssertEqualObjects(graphic.fillColor, NSColor.systemRedColor);
 	XCTAssertFalse(graphic.drawingStroke);
-	XCTAssertEqualObjects(graphic.strokeColor, [NSColor systemBlueColor]);
+	XCTAssertEqualObjects(graphic.strokeColor, NSColor.systemBlueColor);
 	XCTAssertEqual(graphic.strokeWidth, 5.0);
 }
 
@@ -82,9 +82,9 @@
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	NSDictionary<NSString *, id> *values = @{
 		SKTGraphicIsDrawingFillKey: @YES,
-		SKTGraphicFillColorKey: [NSColor systemRedColor],
+		SKTGraphicFillColorKey: NSColor.systemRedColor,
 		SKTGraphicIsDrawingStrokeKey: @NO,
-		SKTGraphicStrokeColorKey: [NSColor systemBlueColor],
+		SKTGraphicStrokeColorKey: NSColor.systemBlueColor,
 		SKTGraphicStrokeWidthKey: @3.0,
 		SKTGraphicXPositionKey: @10.0,
 		SKTGraphicYPositionKey: @20.0,
@@ -137,7 +137,7 @@
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingBoundsKey ofGraphic:graphic whenSettingValue:@4.0 forKey:SKTGraphicStrokeWidthKey], 1U);
 	XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingBoundsKey ofGraphic:graphic whenSettingValue:@12.0 forKey:SKTGraphicXPositionKey], 1U);
-	NSDictionary<NSString *, id> *contentsValues = @{SKTGraphicIsDrawingFillKey: @YES, SKTGraphicFillColorKey: [NSColor systemRedColor], SKTGraphicIsDrawingStrokeKey: @NO, SKTGraphicStrokeColorKey: [NSColor systemBlueColor]};
+	NSDictionary<NSString *, id> *contentsValues = @{SKTGraphicIsDrawingFillKey: @YES, SKTGraphicFillColorKey: NSColor.systemRedColor, SKTGraphicIsDrawingStrokeKey: @NO, SKTGraphicStrokeColorKey: NSColor.systemBlueColor};
 	for (NSString *key in contentsValues) {
 		XCTAssertEqual([self notificationCountForKey:SKTGraphicDrawingContentsKey ofGraphic:graphic whenSettingValue:contentsValues[key] forKey:key], 1U, @"%@", key);
 	}
@@ -174,18 +174,18 @@
 	SKTCircle *original = [[SKTCircle alloc] init];
 	original.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
 	original.drawingFill = YES;
-	original.fillColor = [NSColor systemRedColor];
+	original.fillColor = NSColor.systemRedColor;
 	original.drawingStroke = NO;
-	original.strokeColor = [NSColor systemBlueColor];
+	original.strokeColor = NSColor.systemBlueColor;
 	original.strokeWidth = 5.0;
 	original.scriptingContainer = container;
 	SKTCircle *copy = [original copy];
 	XCTAssertEqual([copy class], [SKTCircle class]);
 	XCTAssertTrue(NSEqualRects(copy.bounds, original.bounds));
 	XCTAssertTrue(copy.drawingFill);
-	XCTAssertEqualObjects(copy.fillColor, [NSColor systemRedColor]);
+	XCTAssertEqualObjects(copy.fillColor, NSColor.systemRedColor);
 	XCTAssertFalse(copy.drawingStroke);
-	XCTAssertEqualObjects(copy.strokeColor, [NSColor systemBlueColor]);
+	XCTAssertEqualObjects(copy.strokeColor, NSColor.systemBlueColor);
 	XCTAssertEqual(copy.strokeWidth, 5.0);
 	XCTAssertEqual(original.scriptingContainer, container);
 	XCTAssertNil(copy.scriptingContainer);
@@ -364,7 +364,7 @@
 - (void)testResizingPastAnEdgeFlipsTheHandle {
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	graphic.bounds = NSMakeRect(10.0, 10.0, 20.0, 20.0);
-	NSInteger handle = [SKTRectangle creationSizingHandle];
+	NSInteger handle = SKTRectangle.creationSizingHandle;
 	XCTAssertEqual([graphic handleUnderPoint:NSMakePoint(30.0, 30.0)], handle);
 	NSInteger newHandle = [graphic resizeByMovingHandle:handle toPoint:NSMakePoint(0.0, 40.0)];
 	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(0.0, 10.0, 10.0, 30.0)));
@@ -380,7 +380,7 @@
 - (void)testResizingAnImagePastAnEdgeFlipsIt {
 	SKTImage *image = [[SKTImage alloc] initWithPosition:NSMakePoint(10.0, 10.0) contents:[self imageWithSize:NSMakeSize(4.0, 2.0)]];
 	XCTAssertTrue(NSEqualRects(image.bounds, NSMakeRect(8.0, 9.0, 4.0, 2.0)));
-	[image resizeByMovingHandle:[SKTImage creationSizingHandle] toPoint:NSMakePoint(0.0, 20.0)];
+	[image resizeByMovingHandle:SKTImage.creationSizingHandle toPoint:NSMakePoint(0.0, 20.0)];
 	XCTAssertTrue(image.flippedHorizontally);
 	XCTAssertFalse(image.flippedVertically);
 	[image makeNaturalSize];
@@ -420,24 +420,24 @@
 
 - (void)testSetColorFillsShapesAndStrokesLines {
 	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
-	[rectangle setColor:[NSColor systemGreenColor]];
+	[rectangle setColor:NSColor.systemGreenColor];
 	XCTAssertTrue(rectangle.drawingFill);
-	XCTAssertEqualObjects(rectangle.fillColor, [NSColor systemGreenColor]);
+	XCTAssertEqualObjects(rectangle.fillColor, NSColor.systemGreenColor);
 	SKTLine *line = [[SKTLine alloc] init];
-	[line setColor:[NSColor systemGreenColor]];
-	XCTAssertEqualObjects(line.strokeColor, [NSColor systemGreenColor]);
+	[line setColor:NSColor.systemGreenColor];
+	XCTAssertEqualObjects(line.strokeColor, NSColor.systemGreenColor);
 	SKTImage *image = [[SKTImage alloc] init];
-	[image setColor:[NSColor systemGreenColor]];
-	XCTAssertEqualObjects(image.fillColor, [NSColor whiteColor]);
+	[image setColor:NSColor.systemGreenColor];
+	XCTAssertEqualObjects(image.fillColor, NSColor.whiteColor);
 }
 
 
 - (void)testScriptingColorsTurnFillingAndStrokingOnAndOff {
 	SKTRectangle *graphic = [[SKTRectangle alloc] init];
 	XCTAssertNil([graphic valueForKey:@"scriptingFillColor"]);
-	[graphic setValue:[NSColor systemRedColor] forKey:@"scriptingFillColor"];
+	[graphic setValue:NSColor.systemRedColor forKey:@"scriptingFillColor"];
 	XCTAssertTrue(graphic.drawingFill);
-	XCTAssertEqualObjects([graphic valueForKey:@"scriptingFillColor"], [NSColor systemRedColor]);
+	XCTAssertEqualObjects([graphic valueForKey:@"scriptingFillColor"], NSColor.systemRedColor);
 	XCTAssertEqualObjects([graphic valueForKey:@"scriptingStrokeWidth"], @1.0);
 	[graphic setValue:nil forKey:@"scriptingStrokeColor"];
 	XCTAssertFalse(graphic.drawingStroke);
@@ -455,7 +455,7 @@
 	XCTAssertTrue([line isContentsUnderPoint:NSMakePoint(5.0, 5.0)]);
 	XCTAssertFalse([line isContentsUnderPoint:NSMakePoint(9.0, 1.0)]);
 	XCTAssertEqual([line handleUnderPoint:NSMakePoint(5.0, 5.0)], SKTGraphicNoHandle);
-	NSInteger endHandle = [SKTLine creationSizingHandle];
+	NSInteger endHandle = SKTLine.creationSizingHandle;
 	XCTAssertEqual([line handleUnderPoint:NSMakePoint(10.0, 10.0)], endHandle);
 	[line resizeByMovingHandle:endHandle toPoint:NSMakePoint(-4.0, 2.0)];
 	XCTAssertTrue(NSEqualPoints(line.beginPoint, NSZeroPoint));
@@ -464,8 +464,8 @@
 
 
 - (void)testCreationCursorIsShared {
-	XCTAssertNotNil([SKTGraphic creationCursor]);
-	XCTAssertEqual([SKTRectangle creationCursor], [SKTGraphic creationCursor]);
+	XCTAssertNotNil(SKTGraphic.creationCursor);
+	XCTAssertEqual(SKTRectangle.creationCursor, SKTGraphic.creationCursor);
 }
 
 

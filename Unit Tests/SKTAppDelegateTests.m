@@ -23,7 +23,7 @@
 
 - (void)tearDown {
 	NSDocumentController.sharedDocumentController.autosavingDelay = self.oldAutosavingDelay;
-	[[SKTToolPaletteController sharedToolPaletteController] selectArrowTool];
+	[SKTToolPaletteController.sharedToolPaletteController selectArrowTool];
 	[super tearDown];
 }
 
@@ -101,14 +101,14 @@
 	[gridPanel orderOut:nil];
 	XCTAssertEqualObjects([self titleOfMenuItemWithAction:@selector(showOrHideGridInspector:)], @"Show Grid Options");
 
-	BOOL toolPaletteIsShown = [SKTToolPaletteController sharedToolPaletteController].window.visible;
+	BOOL toolPaletteIsShown = SKTToolPaletteController.sharedToolPaletteController.window.visible;
 	XCTAssertEqualObjects([self titleOfMenuItemWithAction:@selector(showOrHideToolPalette:)], (toolPaletteIsShown ? @"Hide Tools" : @"Show Tools"));
 	XCTAssertEqualObjects([self titleOfMenuItemWithAction:@selector(newDocument:)], @"Item", @"Other menu items are enabled and keep their titles");
 }
 
 
 - (void)testShowOrHideToolPaletteTogglesIt {
-	NSWindow *toolPalette = [SKTToolPaletteController sharedToolPaletteController].window;
+	NSWindow *toolPalette = SKTToolPaletteController.sharedToolPaletteController.window;
 	BOOL wasShown = toolPalette.visible;
 	[self.appDelegate showOrHideToolPalette:nil];
 	XCTAssertEqual(toolPalette.visible, !wasShown);
@@ -118,7 +118,7 @@
 
 
 - (void)testChooseSelectionTool {
-	SKTToolPaletteController *toolPaletteController = [SKTToolPaletteController sharedToolPaletteController];
+	SKTToolPaletteController *toolPaletteController = SKTToolPaletteController.sharedToolPaletteController;
 	[toolPaletteController setValue:@2 forKey:@"selectedToolTag"];
 	XCTAssertEqual(toolPaletteController.currentGraphicClass, [SKTCircle class]);
 	[self.appDelegate chooseSelectionTool:nil];

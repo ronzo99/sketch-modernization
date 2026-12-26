@@ -112,13 +112,13 @@
 	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
 	[self addGraphics:@[rectangle] toDocument:document];
 	[self inUndoGroupOfDocument:document do:^{
-		rectangle.fillColor = [NSColor systemRedColor];
+		rectangle.fillColor = NSColor.systemRedColor;
 	}];
 	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Fill Color");
 	[document.undoManager undo];
-	XCTAssertEqualObjects(rectangle.fillColor, [NSColor whiteColor]);
+	XCTAssertEqualObjects(rectangle.fillColor, NSColor.whiteColor);
 	[document.undoManager redo];
-	XCTAssertEqualObjects(rectangle.fillColor, [NSColor systemRedColor]);
+	XCTAssertEqualObjects(rectangle.fillColor, NSColor.systemRedColor);
 }
 
 
@@ -144,12 +144,12 @@
 	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
 	[self addGraphics:@[rectangle] toDocument:document];
 	[self inUndoGroupOfDocument:document do:^{
-		rectangle.fillColor = [NSColor systemRedColor];
+		rectangle.fillColor = NSColor.systemRedColor;
 		rectangle.strokeWidth = 3.0;
 	}];
 	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Multiple Graphic Properties");
 	[document.undoManager undo];
-	XCTAssertEqualObjects(rectangle.fillColor, [NSColor whiteColor]);
+	XCTAssertEqualObjects(rectangle.fillColor, NSColor.whiteColor);
 	XCTAssertEqual(rectangle.strokeWidth, 1.0);
 }
 
@@ -189,7 +189,7 @@
 	[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] removeObjectAtIndex:0];
 	[document.undoManager enableUndoRegistration];
 	[self inUndoGroupOfDocument:document do:^{
-		rectangle.fillColor = [NSColor systemRedColor];
+		rectangle.fillColor = NSColor.systemRedColor;
 	}];
 	[self assertNoUndoActionWasRegisteredInDocument:document];
 }

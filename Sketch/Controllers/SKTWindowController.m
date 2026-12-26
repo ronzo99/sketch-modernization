@@ -118,7 +118,7 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
 
 		// The "new value" in the change dictionary will be NSNull, instead of just not existing, if the value for some key in the key path is nil. In this case there are times in an NSWindowController's life cycle when its document is nil. Don't update the graphic view's size when we get notifications about that.
 		NSValue *documentCanvasSizeValue = change[NSKeyValueChangeNewKey];
-		if (![documentCanvasSizeValue isEqual:[NSNull null]]) {
+		if (![documentCanvasSizeValue isEqual:NSNull.null]) {
 			[self observeDocumentCanvasSize:documentCanvasSizeValue.sizeValue];
 		}
 
@@ -135,8 +135,8 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
 - (void)selectedToolDidChange:(nullable NSNotification *)notification {
 
 	// Just set the correct cursor: the creation cursor of the selected tool's graphic class, or the arrow for the selection tool.
-	NSCursor *cursor = [[SKTToolPaletteController sharedToolPaletteController].currentGraphicClass creationCursor];
-	self.graphicView.enclosingScrollView.documentCursor = cursor ?: [NSCursor arrowCursor];
+	NSCursor *cursor = [SKTToolPaletteController.sharedToolPaletteController.currentGraphicClass creationCursor];
+	self.graphicView.enclosingScrollView.documentCursor = cursor ?: NSCursor.arrowCursor;
 
 }
 
@@ -188,7 +188,7 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
     
 	// Start observing the tool palette.
 	[self selectedToolDidChange:nil];
-	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(selectedToolDidChange:) name:SKTSelectedToolDidChangeNotification object:[SKTToolPaletteController sharedToolPaletteController]];
+	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(selectedToolDidChange:) name:SKTSelectedToolDidChangeNotification object:SKTToolPaletteController.sharedToolPaletteController];
 
 }
 

@@ -23,7 +23,7 @@
 
 - (void)testDefaults {
 	SKTGrid *grid = [[SKTGrid alloc] init];
-	XCTAssertEqualObjects(grid.color, [NSColor lightGrayColor]);
+	XCTAssertEqualObjects(grid.color, NSColor.lightGrayColor);
 	XCTAssertEqual(grid.spacing, 9.0);
 	XCTAssertFalse(grid.alwaysShown);
 	XCTAssertFalse(grid.constraining);
@@ -35,11 +35,11 @@
 // The grid panel and the menu bindings use these keys by name, so they must stay KVC-compliant.
 - (void)testBoundKeysAreKVCCompliant {
 	SKTGrid *grid = [[SKTGrid alloc] init];
-	[grid setValue:[NSColor systemRedColor] forKey:@"color"];
+	[grid setValue:NSColor.systemRedColor forKey:@"color"];
 	[grid setValue:@12.0 forKey:@"spacing"];
 	[grid setValue:@YES forKey:@"alwaysShown"];
 	[grid setValue:@YES forKey:@"constraining"];
-	XCTAssertEqualObjects([grid valueForKey:@"color"], [NSColor systemRedColor]);
+	XCTAssertEqualObjects([grid valueForKey:@"color"], NSColor.systemRedColor);
 	XCTAssertEqualObjects([grid valueForKey:@"spacing"], @12.0);
 	XCTAssertEqualObjects([grid valueForKey:@"alwaysShown"], @YES);
 	XCTAssertEqualObjects([grid valueForKey:@"constraining"], @YES);
@@ -88,7 +88,7 @@
 
 // Graphic views observe "any" to know when to redraw the grid.
 - (void)testChangingADrawingPropertyNotifiesObserversOfAny {
-	NSDictionary *changes = @{@"color": [NSColor systemBlueColor], @"spacing": @20.0, @"alwaysShown": @YES, @"constraining": @YES};
+	NSDictionary *changes = @{@"color": NSColor.systemBlueColor, @"spacing": @20.0, @"alwaysShown": @YES, @"constraining": @YES};
 	for (NSString *key in changes) {
 		SKTGrid *grid = [[SKTGrid alloc] init];
 		SKTGridTestsAnyObserver *observer = [[SKTGridTestsAnyObserver alloc] init];
@@ -111,7 +111,7 @@
 	// The temporary grid hides after about a second.
 	NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:3.0];
 	while (observer.notificationCount < 2 && [deadline timeIntervalSinceNow] > 0) {
-		[[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+		[NSRunLoop.currentRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
 	}
 	[grid removeObserver:observer forKeyPath:SKTGridAnyKey];
 	XCTAssertEqual(observer.notificationCount, 2U);

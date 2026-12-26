@@ -108,7 +108,7 @@ NSNotificationName const SKTSelectedToolDidChangeNotification = @"SKTSelectedToo
 	for (NSButton *button in self.toolButtonStack.arrangedSubviews) {
 		button.state = (button.tag == tag) ? NSControlStateValueOn : NSControlStateValueOff;
 	}
-	[[NSNotificationCenter defaultCenter] postNotificationName:SKTSelectedToolDidChangeNotification object:self];
+	[NSNotificationCenter.defaultCenter postNotificationName:SKTSelectedToolDidChangeNotification object:self];
 }
 
 - (IBAction)selectToolAction:(id)sender {

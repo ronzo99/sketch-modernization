@@ -95,7 +95,7 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
 		// Round the size up to whole pixels too, so the scale is the same on both axes even when the graphics have fractional bounds. The extra fraction of a point is transparent.
 		bounds.size = NSMakeSize((pixelsWide / SKTRenderingViewTIFFPixelsPerPoint), (pixelsHigh / SKTRenderingViewTIFFPixelsPerPoint));
-		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
 		bitmap.size = bounds.size;
 
 		// Prepare to draw in the bitmap.

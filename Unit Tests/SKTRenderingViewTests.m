@@ -25,7 +25,7 @@
 
 // A red square near the top left of the canvas and a blue one near the bottom right. Sketch's canvas is flipped, so "top" is the smaller y.
 - (NSArray *)redAndBlueSquares {
-	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:[NSColor redColor]], [self rectangleWithBounds:NSMakeRect(80.0, 80.0, 20.0, 20.0) color:[NSColor blueColor]]];
+	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self rectangleWithBounds:NSMakeRect(80.0, 80.0, 20.0, 20.0) color:NSColor.blueColor]];
 }
 
 
@@ -64,7 +64,7 @@
 
 // Fractional drawing bounds, which are common, mustn't make the two axes scale differently.
 - (void)testTIFFOfFractionalBoundsHasTwoPixelsPerPointOnBothAxes {
-	NSArray *graphics = @[[self rectangleWithBounds:NSMakeRect(0.3, 0.0, 10.15, 20.0) color:[NSColor redColor]]];
+	NSArray *graphics = @[[self rectangleWithBounds:NSMakeRect(0.3, 0.0, 10.15, 20.0) color:NSColor.redColor]];
 	NSRect drawingBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
 	XCTAssertNotEqual(NSWidth(drawingBounds) * 2.0, ceil(NSWidth(drawingBounds) * 2.0), @"The test needs fractional bounds");
 	NSBitmapImageRep *bitmap = [self bitmapFromTIFFData:[SKTRenderingView tiffDataWithGraphics:graphics error:NULL]];
@@ -101,7 +101,7 @@
 	NSArray *graphics = [self redAndBlueSquares];
 	NSRect drawingBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
 	NSBitmapImageRep *bitmap = [self bitmapFromTIFFData:[SKTRenderingView tiffDataWithGraphics:graphics error:NULL]];
-	XCTAssertEqualObjects([bitmap colorSpace], [NSColorSpace sRGBColorSpace]);
+	XCTAssertEqualObjects([bitmap colorSpace], NSColorSpace.sRGBColorSpace);
 	[self assertColor:[self colorInBitmap:bitmap atCanvasPoint:NSMakePoint(10.0, 10.0) canvasBounds:drawingBounds] isCloseToRed:1.0 green:0.0 blue:0.0];
 	[self assertColor:[self colorInBitmap:bitmap atCanvasPoint:NSMakePoint(90.0, 90.0) canvasBounds:drawingBounds] isCloseToRed:0.0 green:0.0 blue:1.0];
 }
@@ -125,7 +125,7 @@
 
 // Graphics at lower indexes are in front.
 - (NSArray<SKTGraphic *> *)overlappingRedOverBlueSquares {
-	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:[NSColor redColor]], [self rectangleWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0) color:[NSColor blueColor]]];
+	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self rectangleWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0) color:NSColor.blueColor]];
 }
 
 
@@ -151,7 +151,7 @@
 - (void)testViewDrawsAWhitePageWithTheFirstGraphicInFront {
 	SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:NSMakeRect(0.0, 0.0, 40.0, 40.0) graphics:[self overlappingRedOverBlueSquares] printJobTitle:@"Title"];
 	// Render into a bitmap with a known color space, because one from -bitmapImageRepForCachingDisplayInRect: holds the display's colors but doesn't always say so.
-	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:40 pixelsHigh:40 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:40 pixelsHigh:40 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
 	[view displayRectIgnoringOpacity:view.bounds inContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap]];
 	NSRect canvasBounds = view.bounds;
 	NSColor *(^colorAt)(CGFloat, CGFloat) = ^(CGFloat x, CGFloat y) {

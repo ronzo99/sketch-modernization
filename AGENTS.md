@@ -24,6 +24,7 @@ Inside Xcode, prefer the `BuildProject` MCP tool and check `XcodeListNavigatorIs
 - **`project.pbxproj` changes** go through the `UpdateTargetBuildSetting` tool or Xcode's UI, never hand edits. Notable settings: no prefix header (each file imports what it needs), Info.plist `SKTInfo.plist`, `ALWAYS_SEARCH_USER_PATHS = NO`, and `OTHER_LDFLAGS` links `UniformTypeIdentifiers` (modules are off, so frameworks such as UTType don't auto-link).
 - Several files are marked MacRoman in the project. Keep source text ASCII.
 - **Formatting:** indent with tabs, configured to display as 3 spaces. Preserve this tab width when editing.
+- **Class getters use dot syntax:** a zero-argument class method that returns a shared, current or constant value is written `NSScriptCommand.currentCommand`, `NSNotificationCenter.defaultCenter` or `NSColor.whiteColor`, not `[NSScriptCommand currentCommand]`. Keep brackets for `alloc`, `class`, factories that make a new object (`[NSMutableArray array]`, `[NSBezierPath bezierPath]`), actions (`[NSGraphicsContext saveGraphicsState]`), and sends to a `Class`-typed value. In comments, name methods as `+[NSScriptCommand currentCommand]`.
 
 ## Architecture
 

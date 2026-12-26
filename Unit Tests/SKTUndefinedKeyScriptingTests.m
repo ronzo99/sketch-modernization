@@ -31,7 +31,7 @@ static id SKTStubbedCurrentCommandIMP(id self, SEL _cmd) {
 
 // Cocoa only sets the current command while it dispatches a real Apple event, and a real event can't name a key that Sketch.sdef doesn't declare. So make +currentCommand return a command of our own while the block runs.
 - (NSScriptCommand *)runAsCurrentScriptCommand:(void (^)(void))block {
-	NSScriptCommandDescription *description = [[NSScriptSuiteRegistry sharedScriptSuiteRegistry] commandDescriptionWithAppleEventClass:kAECoreSuite andAppleEventCode:kAEGetData];
+	NSScriptCommandDescription *description = [NSScriptSuiteRegistry.sharedScriptSuiteRegistry commandDescriptionWithAppleEventClass:kAECoreSuite andAppleEventCode:kAEGetData];
 	NSScriptCommand *command = [[NSScriptCommand alloc] initWithCommandDescription:description];
 	Method method = class_getClassMethod([NSScriptCommand class], @selector(currentCommand));
 	IMP originalIMP = method_setImplementation(method, (IMP)SKTStubbedCurrentCommandIMP);
@@ -48,7 +48,7 @@ static id SKTStubbedCurrentCommandIMP(id self, SEL _cmd) {
 
 // Outside a script command, an undefined key is still a programming error.
 - (void)testUndefinedKeysRaiseOutsideScripting {
-	XCTAssertNil([NSScriptCommand currentCommand]);
+	XCTAssertNil(NSScriptCommand.currentCommand);
 	for (id object in [self scriptableObjects]) {
 		XCTAssertThrowsSpecificNamed([object valueForKey:@"noSuchKey"], NSException, NSUndefinedKeyException, @"%@", [object class]);
 		XCTAssertThrowsSpecificNamed([object setValue:@1 forKey:@"noSuchKey"], NSException, NSUndefinedKeyException, @"%@", [object class]);
@@ -71,7 +71,7 @@ static id SKTStubbedCurrentCommandIMP(id self, SEL _cmd) {
 			XCTAssertTrue([command.scriptErrorString containsString:NSStringFromClass([object class])]);
 		}
 	}
-	XCTAssertNil([NSScriptCommand currentCommand]);
+	XCTAssertNil(NSScriptCommand.currentCommand);
 }
 
 

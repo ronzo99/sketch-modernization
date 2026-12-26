@@ -81,7 +81,7 @@ static const CGFloat SKTRGBColorComponentMaximum = 65535.0;
 - (NSAppleEventDescriptor *)scriptingRGBColorDescriptor {
 
 	// RGBColors contain 16-bit red, green, and blue components. Round them, so that converting a descriptor to a color and back gives the same components. A color that can't be converted to sRGB, like a pattern, becomes black.
-	NSColor *sRGBColor = [self colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+	NSColor *sRGBColor = [self colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
 	RGBColor rgbColor = {0, 0, 0};
 	if (sRGBColor) {
 		rgbColor.red = (unsigned short)lround(fmin(fmax(sRGBColor.redComponent, 0.0), 1.0) * SKTRGBColorComponentMaximum);
