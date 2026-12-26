@@ -592,6 +592,17 @@
 }
 
 
+// A text file, which isn't an image.
+- (NSURL *)textFile {
+	NSURL *fileURL = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingPathExtension:@"txt"]];
+	XCTAssertTrue([@"Not an image" writeToURL:fileURL atomically:YES encoding:NSUTF8StringEncoding error:NULL]);
+	[self addTeardownBlock:^{
+		[NSFileManager.defaultManager removeItemAtURL:fileURL error:NULL];
+	}];
+	return fileURL;
+}
+
+
 - (void)assertGraphic:(SKTGraphic *)graphic isImageCenteredAt:(NSPoint)center size:(NSSize)size {
 	XCTAssertTrue([graphic isKindOfClass:[SKTImage class]]);
 	XCTAssertTrue(NSEqualRects(graphic.bounds, NSMakeRect(center.x - size.width / 2.0, center.y - size.height / 2.0, size.width, size.height)), @"%@", NSStringFromRect(graphic.bounds));
@@ -624,6 +635,33 @@
 }
 
 
+// Only image files can be pasted.
+- (void)testPastingAFileThatIsntAnImageDoesNothing {
+	[self.pasteboard clearContents];
+	[self.pasteboard writeObjects:@[self.textFile]];
+	[self inUndoGroup:^{
+		[self.view pasteFromPasteboard:self.pasteboard];
+	}];
+	XCTAssertEqual(self.graphics.count, 0);
+}
+
+
+// A file that isn't an image doesn't hide image data that's also on the pasteboard.
+- (void)testPastingImageDataThatComesWithAFileThatIsntAnImage {
+	NSPasteboardItem *item = [[NSPasteboardItem alloc] init];
+	[item setString:self.textFile.absoluteString forType:NSPasteboardTypeFileURL];
+	[item setData:[self imageOfSize:NSMakeSize(30.0, 20.0)].TIFFRepresentation forType:NSPasteboardTypeTIFF];
+	[self.pasteboard clearContents];
+	[self.pasteboard writeObjects:@[item]];
+	[self inUndoGroup:^{
+		[self.view pasteFromPasteboard:self.pasteboard];
+	}];
+	XCTAssertEqual(self.graphics.count, 1);
+	XCTAssertTrue([self.graphics.firstObject isKindOfClass:[SKTImage class]]);
+	[self assertUndoActionName:@"Paste"];
+}
+
+
 #pragma mark *** Drag and Drop ***
 
 
@@ -647,7 +685,6 @@
 	[self inUndoGroup:^{
 		XCTAssertTrue([self.view prepareForDragOperation:draggingInfo]);
 		XCTAssertTrue([self.view performDragOperation:draggingInfo]);
-		[self.view concludeDragOperation:draggingInfo];
 	}];
 	[self assertColor:boxes[1].fillColor isOpaqueGreen:YES];
 	[self assertColor:boxes[0].fillColor isOpaqueGreen:NO];
@@ -661,7 +698,6 @@
 	XCTAssertEqual([self.view draggingEntered:draggingInfo], NSDragOperationCopy);
 	[self inUndoGroup:^{
 		XCTAssertTrue([self.view performDragOperation:draggingInfo]);
-		[self.view concludeDragOperation:draggingInfo];
 	}];
 	XCTAssertEqual(self.graphics.count, 1);
 	[self assertGraphic:self.graphics.firstObject isImageCenteredAt:NSMakePoint(200.0, 150.0) size:NSMakeSize(30.0, 20.0)];
@@ -676,10 +712,41 @@
 	XCTAssertEqual([self.view draggingEntered:draggingInfo], NSDragOperationCopy);
 	[self inUndoGroup:^{
 		XCTAssertTrue([self.view performDragOperation:draggingInfo]);
-		[self.view concludeDragOperation:draggingInfo];
 	}];
 	XCTAssertEqual(self.graphics.count, 1);
 	[self assertGraphic:self.graphics.firstObject isImageCenteredAt:NSMakePoint(200.0, 130.0) size:NSMakeSize(30.0, 20.0)];
+}
+
+
+// Dropping a file that isn't an image, or more than one file, is refused up front, and does nothing if it's dropped anyway.
+- (void)testDroppingFilesThatArentOneImageIsRefused {
+	NSArray<NSArray<NSURL *> *> *fileLists = @[@[self.textFile], @[[self imageFileOfSize:NSMakeSize(30.0, 20.0)], [self imageFileOfSize:NSMakeSize(30.0, 20.0)]]];
+	for (NSArray<NSURL *> *fileURLs in fileLists) {
+		[self.pasteboard clearContents];
+		[self.pasteboard writeObjects:fileURLs];
+		id<NSDraggingInfo> draggingInfo = [self draggingInfoAtPoint:NSMakePoint(200.0, 150.0)];
+		XCTAssertEqual([self.view draggingEntered:draggingInfo], NSDragOperationNone, @"%@", fileURLs);
+		XCTAssertEqual([self.view draggingUpdated:draggingInfo], NSDragOperationNone, @"%@", fileURLs);
+		[self inUndoGroup:^{
+			XCTAssertFalse([self.view performDragOperation:draggingInfo], @"%@", fileURLs);
+		}];
+		XCTAssertEqual(self.graphics.count, 0, @"%@", fileURLs);
+	}
+}
+
+
+// An image file that's gone by the time it's dropped fails the drop, so the dragged image slides back.
+- (void)testDroppingAnImageFileThatCantBeReadFails {
+	NSURL *fileURL = [self imageFileOfSize:NSMakeSize(30.0, 20.0)];
+	[self.pasteboard clearContents];
+	[self.pasteboard writeObjects:@[fileURL]];
+	id<NSDraggingInfo> draggingInfo = [self draggingInfoAtPoint:NSMakePoint(200.0, 150.0)];
+	XCTAssertEqual([self.view draggingEntered:draggingInfo], NSDragOperationCopy);
+	XCTAssertTrue([NSFileManager.defaultManager removeItemAtURL:fileURL error:NULL]);
+	[self inUndoGroup:^{
+		XCTAssertFalse([self.view performDragOperation:draggingInfo]);
+	}];
+	XCTAssertEqual(self.graphics.count, 0);
 }
 
 

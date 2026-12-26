@@ -51,6 +51,7 @@
 #import "SKTImage.h"
 #import "SKTRenderingView.h"
 #import "SKTToolPaletteController.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 
 // The names of the bindings supported by this class, in addition to the ones whose support is inherited from NSView.
@@ -1117,10 +1118,24 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 }
 
 
-// The URL of the file on the pasteboard, if there's exactly one.
-- (NSURL *)singleFileURLFromPasteboard:(NSPasteboard *)pasteboard {
+// The URL of the file on the pasteboard, if there's exactly one and it's a kind of image that NSImage can read.
+- (NSURL *)imageFileURLFromPasteboard:(NSPasteboard *)pasteboard {
 	NSArray<NSURL *> *fileURLs = [pasteboard readObjectsForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
-	return (fileURLs.count==1) ? fileURLs.firstObject : nil;
+	if (fileURLs.count!=1) {
+		return nil;
+	}
+	NSURL *fileURL = fileURLs.firstObject;
+	UTType *contentType = nil;
+	[fileURL getResourceValue:&contentType forKey:NSURLContentTypeKey error:NULL];
+	if (contentType) {
+		for (NSString *imageTypeIdentifier in NSImage.imageTypes) {
+			UTType *imageType = [UTType typeWithIdentifier:imageTypeIdentifier];
+			if (imageType && [contentType conformsToType:imageType]) {
+				return fileURL;
+			}
+		}
+	}
+	return nil;
 }
 
 
@@ -1205,12 +1220,11 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 
 		}
 
-	} else if ([typeName isEqualToString:NSPasteboardTypeFileURL]) {
-		if ([self makeNewImageFromContentsOfURL:[self singleFileURLFromPasteboard:pasteboard] atPoint:NSMakePoint(50.0, 50.0)]) {
-			[self.undoManager setActionName:NSLocalizedStringFromTable(@"Paste", @"UndoStrings", @"Action name for paste.")];
-		}
-	} else if ([self makeNewImageFromPasteboard:pasteboard atPoint:NSMakePoint(50.0, 50.0)]) {
+	} else if ([self makeNewImageFromContentsOfURL:[self imageFileURLFromPasteboard:pasteboard] atPoint:NSMakePoint(50.0, 50.0)] || [self makeNewImageFromPasteboard:pasteboard atPoint:NSMakePoint(50.0, 50.0)]) {
+
+		// An image file, or image data. A file that isn't an image doesn't hide image data that's also on the pasteboard.
 		[self.undoManager setActionName:NSLocalizedStringFromTable(@"Paste", @"UndoStrings", @"Action name for paste.")];
+
 	}
 
 }
@@ -1236,18 +1250,16 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 #pragma mark *** Drag and Drop ***
 
 
+// A color can be dropped on a graphic. One image file can be dropped anywhere, and so can image data, as long as no files come with it. Files that aren't one image are refused, because NSImage would otherwise offer to read them.
 - (NSDragOperation)dragOperationForDraggingInfo:(id<NSDraggingInfo>)sender {
 	NSPasteboard *pasteboard = sender.draggingPasteboard;
 	NSPasteboardType type = [pasteboard availableTypeFromArray:@[NSPasteboardTypeColor, NSPasteboardTypeFileURL]];
 	if ([type isEqualToString:NSPasteboardTypeColor]) {
 		NSPoint point = [self convertPoint:sender.draggingLocation fromView:nil];
-		if ([self graphicUnderPoint:point index:NULL isSelected:NULL handle:NULL]) {
-			return NSDragOperationGeneric;
-		}
+		return [self graphicUnderPoint:point index:NULL isSelected:NULL handle:NULL] ? NSDragOperationGeneric : NSDragOperationNone;
 	} else if ([type isEqualToString:NSPasteboardTypeFileURL]) {
-		return NSDragOperationCopy;
-	}
-	if ([pasteboard canReadObjectForClasses:@[[NSImage class]] options:nil]) {
+		return [self imageFileURLFromPasteboard:pasteboard] ? NSDragOperationCopy : NSDragOperationNone;
+	} else if ([pasteboard canReadObjectForClasses:@[[NSImage class]] options:nil]) {
 		return NSDragOperationCopy;
 	}
 	return NSDragOperationNone;
@@ -1264,23 +1276,26 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 - (BOOL)prepareForDragOperation:(id<NSDraggingInfo>)sender {
 	return YES;
 }
+// Do the drop here, not in -concludeDragOperation:, so a drop that can't be done returns NO and the dragged image slides back.
 - (BOOL)performDragOperation:(id<NSDraggingInfo>)sender {
-	return YES;
-}
-- (void)concludeDragOperation:(id<NSDraggingInfo>)sender {
+	if ([self dragOperationForDraggingInfo:sender]==NSDragOperationNone) {
+		return NO;
+	}
 	NSPasteboard *pasteboard = sender.draggingPasteboard;
 	NSPasteboardType type = [pasteboard availableTypeFromArray:@[NSPasteboardTypeColor, NSPasteboardTypeFileURL]];
 	NSPoint point = [self convertPoint:sender.draggingLocation fromView:nil];
 	if ([type isEqualToString:NSPasteboardTypeColor]) {
 		SKTGraphic *hitGraphic = [self graphicUnderPoint:point index:NULL isSelected:NULL handle:NULL];
 		NSColor *color = [NSColor colorFromPasteboard:pasteboard];
-		if (hitGraphic && color) {
-			[hitGraphic setColor:[color colorWithAlphaComponent:1.0]];
+		if (!hitGraphic || !color) {
+			return NO;
 		}
+		[hitGraphic setColor:[color colorWithAlphaComponent:1.0]];
+		return YES;
 	} else if ([type isEqualToString:NSPasteboardTypeFileURL]) {
-		[self makeNewImageFromContentsOfURL:[self singleFileURLFromPasteboard:pasteboard] atPoint:point];
+		return [self makeNewImageFromContentsOfURL:[self imageFileURLFromPasteboard:pasteboard] atPoint:point];
 	} else {
-		[self makeNewImageFromPasteboard:pasteboard atPoint:[self convertPoint:sender.draggedImageLocation fromView:nil]];
+		return [self makeNewImageFromPasteboard:pasteboard atPoint:[self convertPoint:sender.draggedImageLocation fromView:nil]];
 	}
 }
 
