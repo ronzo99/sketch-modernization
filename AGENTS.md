@@ -4,7 +4,7 @@ This file provides guidance to coding agents and human when working with code in
 
 ## Project
 
-Apple's classic **Sketch** AppKit sample (a vector drawing app, Objective-C), is being modernized so it builds with Xcode 27 and runs on macOS 27 or later (see `Documentation/ReadMe.md`). The goal is to stay close to the original sample while removing deprecated APIs. `Notes/ReadMe-Legacy.rtf` holds Apple's original design notes. Parts are out of date (e.g. they mention `scriptSuite`/`drawInView:isSelected:`), so treat them as background, not truth.
+Apple's classic **Sketch** AppKit sample (a vector drawing app, Objective-C), is being modernized so it builds with Xcode 27 and runs on macOS 27 or later (see `docs/ReadMe.md`). The goal is to stay close to the original sample while removing deprecated APIs. `Notes/ReadMe-Legacy.rtf` holds Apple's original design notes. Parts are out of date (e.g. they mention `scriptSuite`/`drawInView:isSelected:`), so treat them as background, not truth.
 
 ## Build
 
