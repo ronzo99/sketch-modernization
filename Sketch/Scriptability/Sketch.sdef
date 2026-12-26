@@ -376,7 +376,7 @@
 				<cocoa insert-at-beginning="yes"/>
 			</element>
 			<element type="box">
-				<cocoa insert-at-beginning="yes" key="rectangles"/>
+				<cocoa insert-at-beginning="yes"/>
 			</element>
 			<element type="oval">
 				<cocoa insert-at-beginning="yes"/>
@@ -428,7 +428,7 @@
 		</class>
 
 		<class name="box" plural="boxes" code="d2rc" inherits="graphic" description="A rectangular graphic.">
-			<cocoa class="SKTRectangle"/>
+			<cocoa class="SKTBox"/>
 		</class>
 
 		<class name="oval" code="d2cr" inherits="graphic" description="An oval graphic.">

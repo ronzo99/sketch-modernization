@@ -1,5 +1,5 @@
 /*
-     File: SKTRectangle.h
+     File: SKTBox.m
  Abstract: A graphic object to represent a rectangle.
   Version: 1.8
  
@@ -45,11 +45,20 @@
  
  */
 
-#import "SKTGraphic.h"
+#import "SKTBox.h"
 
-NS_ASSUME_NONNULL_BEGIN
 
-@interface SKTRectangle : SKTGraphic
+@implementation SKTBox
+
+
+- (NSBezierPath *)bezierPathForDrawing {
+
+	// Simple.
+	NSBezierPath *path = [NSBezierPath bezierPathWithRect:self.bounds];
+	[path setLineWidth:self.strokeWidth];
+	return path;
+
+}
+
+
 @end
-
-NS_ASSUME_NONNULL_END

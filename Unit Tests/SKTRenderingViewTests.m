@@ -1,7 +1,7 @@
 #import <XCTest/XCTest.h>
+#import "SKTBox.h"
 #import "SKTError.h"
 #import "SKTGraphic.h"
-#import "SKTRectangle.h"
 #import "SKTRenderingView.h"
 
 
@@ -12,20 +12,20 @@
 @implementation SKTRenderingViewTests
 
 
-// A filled, unstroked rectangle graphic.
-- (SKTGraphic *)rectangleWithBounds:(NSRect)bounds color:(NSColor *)color {
-	SKTGraphic *rectangle = [[SKTRectangle alloc] init];
-	[rectangle setBounds:bounds];
-	[rectangle setValue:@YES forKey:SKTGraphicIsDrawingFillKey];
-	[rectangle setValue:color forKey:SKTGraphicFillColorKey];
-	[rectangle setValue:@NO forKey:SKTGraphicIsDrawingStrokeKey];
-	return rectangle;
+// A filled, unstroked box graphic.
+- (SKTGraphic *)boxWithBounds:(NSRect)bounds color:(NSColor *)color {
+	SKTGraphic *box = [[SKTBox alloc] init];
+	[box setBounds:bounds];
+	[box setValue:@YES forKey:SKTGraphicIsDrawingFillKey];
+	[box setValue:color forKey:SKTGraphicFillColorKey];
+	[box setValue:@NO forKey:SKTGraphicIsDrawingStrokeKey];
+	return box;
 }
 
 
 // A red square near the top left of the canvas and a blue one near the bottom right. Sketch's canvas is flipped, so "top" is the smaller y.
 - (NSArray *)redAndBlueSquares {
-	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self rectangleWithBounds:NSMakeRect(80.0, 80.0, 20.0, 20.0) color:NSColor.blueColor]];
+	return @[[self boxWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self boxWithBounds:NSMakeRect(80.0, 80.0, 20.0, 20.0) color:NSColor.blueColor]];
 }
 
 
@@ -64,7 +64,7 @@
 
 // Fractional drawing bounds, which are common, mustn't make the two axes scale differently.
 - (void)testTIFFOfFractionalBoundsHasTwoPixelsPerPointOnBothAxes {
-	NSArray *graphics = @[[self rectangleWithBounds:NSMakeRect(0.3, 0.0, 10.15, 20.0) color:NSColor.redColor]];
+	NSArray *graphics = @[[self boxWithBounds:NSMakeRect(0.3, 0.0, 10.15, 20.0) color:NSColor.redColor]];
 	NSRect drawingBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
 	XCTAssertNotEqual(NSWidth(drawingBounds) * 2.0, ceil(NSWidth(drawingBounds) * 2.0), @"The test needs fractional bounds");
 	NSBitmapImageRep *bitmap = [self bitmapFromTIFFData:[SKTRenderingView tiffDataWithGraphics:graphics error:NULL]];
@@ -125,7 +125,7 @@
 
 // Graphics at lower indexes are in front.
 - (NSArray<SKTGraphic *> *)overlappingRedOverBlueSquares {
-	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self rectangleWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0) color:NSColor.blueColor]];
+	return @[[self boxWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:NSColor.redColor], [self boxWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0) color:NSColor.blueColor]];
 }
 
 

@@ -1,8 +1,8 @@
 #import <XCTest/XCTest.h>
+#import "SKTBox.h"
 #import "SKTDocument.h"
 #import "SKTGraphic.h"
 #import "SKTImage.h"
-#import "SKTRectangle.h"
 #import "SKTText.h"
 
 
@@ -78,9 +78,9 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 
 
 - (void)testGraphicDoesNotInstantiateUnexpectedClassForFillColor {
-	NSMutableDictionary *properties = [[[SKTRectangle alloc] init] properties];
+	NSMutableDictionary *properties = [[[SKTBox alloc] init] properties];
 	[properties setObject:[self canaryData] forKey:SKTGraphicFillColorKey];
-	SKTGraphic *graphic = [[SKTRectangle alloc] initWithProperties:properties];
+	SKTGraphic *graphic = [[SKTBox alloc] initWithProperties:properties];
 	XCTAssertFalse(SKTArchivingTestsCanaryWasDecoded);
 	XCTAssertTrue([[graphic fillColor] isKindOfClass:[NSColor class]]);
 }
@@ -88,18 +88,18 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 
 // Sketch only reads keyed archives. Old-style NSArchiver data can't be restricted to expected classes, so it must be ignored entirely.
 - (void)testGraphicIgnoresUnkeyedArchiveData {
-	NSMutableDictionary *properties = [[[SKTRectangle alloc] init] properties];
+	NSMutableDictionary *properties = [[[SKTBox alloc] init] properties];
 	[properties setObject:[self unkeyedCanaryData] forKey:SKTGraphicFillColorKey];
-	SKTGraphic *graphic = [[SKTRectangle alloc] initWithProperties:properties];
+	SKTGraphic *graphic = [[SKTBox alloc] initWithProperties:properties];
 	XCTAssertFalse(SKTArchivingTestsCanaryWasDecoded);
 	XCTAssertTrue([[graphic fillColor] isKindOfClass:[NSColor class]]);
 }
 
 
 - (void)testGraphicDoesNotInstantiateUnexpectedClassForStrokeColor {
-	NSMutableDictionary *properties = [[[SKTRectangle alloc] init] properties];
+	NSMutableDictionary *properties = [[[SKTBox alloc] init] properties];
 	[properties setObject:[self canaryData] forKey:SKTGraphicStrokeColorKey];
-	SKTGraphic *graphic = [[SKTRectangle alloc] initWithProperties:properties];
+	SKTGraphic *graphic = [[SKTBox alloc] initWithProperties:properties];
 	XCTAssertFalse(SKTArchivingTestsCanaryWasDecoded);
 	XCTAssertTrue([[graphic strokeColor] isKindOfClass:[NSColor class]]);
 }
@@ -137,10 +137,10 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 
 
 - (void)testGraphicColorsRoundTrip {
-	SKTGraphic *original = [[SKTRectangle alloc] init];
+	SKTGraphic *original = [[SKTBox alloc] init];
 	[original setValue:[NSColor colorWithCalibratedRed:0.25 green:0.5 blue:0.75 alpha:1.0] forKey:SKTGraphicFillColorKey];
 	[original setValue:NSColor.systemRedColor forKey:SKTGraphicStrokeColorKey];
-	SKTGraphic *copy = [[SKTRectangle alloc] initWithProperties:[original properties]];
+	SKTGraphic *copy = [[SKTBox alloc] initWithProperties:[original properties]];
 	XCTAssertEqualObjects([copy fillColor], [original fillColor]);
 	XCTAssertEqualObjects([copy strokeColor], [original strokeColor]);
 }
@@ -172,7 +172,7 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 	NSPrintInfo *printInfo = [[NSPrintInfo alloc] init];
 	[printInfo setLeftMargin:123.0];
 	[original setPrintInfo:printInfo];
-	SKTGraphic *graphic = [[SKTRectangle alloc] init];
+	SKTGraphic *graphic = [[SKTBox alloc] init];
 	[graphic setBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)];
 	[[original mutableArrayValueForKey:SKTDocumentGraphicsKey] addObject:graphic];
 

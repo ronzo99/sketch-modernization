@@ -46,15 +46,15 @@
  */
 
 #import "SKTToolPaletteController.h"
+#import "SKTBox.h"
 #import "SKTLine.h"
 #import "SKTOval.h"
-#import "SKTRectangle.h"
 #import "SKTText.h"
 
 // The tags of the tool buttons in ToolPalette.xib.
 typedef NS_ENUM(NSInteger, SKTToolTag) {
 	SKTArrowToolTag = 0,
-	SKTRectToolTag,
+	SKTBoxToolTag,
 	SKTOvalToolTag,
 	SKTLineToolTag,
 	SKTTextToolTag,
@@ -117,8 +117,8 @@ NSNotificationName const SKTSelectedToolDidChangeNotification = @"SKTSelectedToo
 
 - (Class)currentGraphicClass {
 	switch (self.selectedToolTag) {
-		case SKTRectToolTag:
-			return [SKTRectangle class];
+		case SKTBoxToolTag:
+			return [SKTBox class];
 		case SKTOvalToolTag:
 			return [SKTOval class];
 		case SKTLineToolTag:

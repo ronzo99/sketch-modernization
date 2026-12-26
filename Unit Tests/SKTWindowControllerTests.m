@@ -1,8 +1,8 @@
 #import <XCTest/XCTest.h>
+#import "SKTBox.h"
 #import "SKTDocument.h"
 #import "SKTGraphicView.h"
 #import "SKTGrid.h"
-#import "SKTRectangle.h"
 #import "SKTToolPaletteController.h"
 #import "SKTWindowController.h"
 
@@ -117,15 +117,15 @@
 
 - (void)testLoadedWindowShowsTheDocument {
 	SKTDocument *document = [[SKTDocument alloc] init];
-	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
+	SKTBox *box = [[SKTBox alloc] init];
 	[document.undoManager disableUndoRegistration];
-	[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] addObject:rectangle];
+	[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] addObject:box];
 	SKTWindowController *windowController = [[SKTWindowController alloc] init];
 	[document addWindowController:windowController];
 	XCTAssertNotNil(windowController.window);
 
 	// The graphics controller's content comes from the document, and the graphic view is the size of the canvas.
-	XCTAssertEqualObjects(windowController.graphicsController.arrangedObjects, @[rectangle]);
+	XCTAssertEqualObjects(windowController.graphicsController.arrangedObjects, @[box]);
 	SKTGraphicView *graphicView = [windowController valueForKey:@"graphicView"];
 	XCTAssertTrue(NSEqualSizes(graphicView.frame.size, document.canvasSize));
 	XCTAssertNotNil([windowController valueForKey:@"zoomingScrollView"]);
@@ -153,7 +153,7 @@
 	NSButton *rectangleToolButton = [[NSButton alloc] init];
 	rectangleToolButton.tag = 1;
 	[toolPaletteController selectToolAction:rectangleToolButton];
-	XCTAssertEqual(scrollView.documentCursor, SKTRectangle.creationCursor);
+	XCTAssertEqual(scrollView.documentCursor, SKTBox.creationCursor);
 	[toolPaletteController selectArrowTool];
 	XCTAssertEqual(scrollView.documentCursor, NSCursor.arrowCursor);
 

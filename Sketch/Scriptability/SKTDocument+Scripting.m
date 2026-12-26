@@ -48,10 +48,10 @@
 #import "SKTDocument+Scripting.h"
 #import "SKTGraphic+Scripting.h"
 #import "Scripting.h"
+#import "SKTBox.h"
 #import "SKTImage.h"
 #import "SKTLine.h"
 #import "SKTOval.h"
-#import "SKTRectangle.h"
 #import "SKTText.h"
 
 
@@ -60,7 +60,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 	static NSSet<NSString *> *graphicsKeys = nil;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		graphicsKeys = [NSSet setWithObjects:SKTDocumentGraphicsKey, @"rectangles", @"ovals", @"lines", @"textAreas", @"images", nil];
+		graphicsKeys = [NSSet setWithObjects:SKTDocumentGraphicsKey, @"boxes", @"ovals", @"lines", @"textAreas", @"images", nil];
 	});
 	return key && [graphicsKeys containsObject:key];
 }
@@ -68,8 +68,8 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 
 // Return the key of the typed subset of graphics that a graphic belongs to, like "ovals" for an SKTOval, or "graphics" for any other kind of graphic.
 static NSString *SKTDocumentScriptingKeyForGraphic(SKTGraphic *graphic) {
-	if ([graphic isKindOfClass:[SKTRectangle class]]) {
-		return @"rectangles";
+	if ([graphic isKindOfClass:[SKTBox class]]) {
+		return @"boxes";
 	} else if ([graphic isKindOfClass:[SKTOval class]]) {
 		return @"ovals";
 	} else if ([graphic isKindOfClass:[SKTLine class]]) {
@@ -158,8 +158,8 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 - (nullable SKTGraphic *)valueInGraphicsWithUniqueID:(id)uniqueID {
 	return SKTGraphicWithUniqueID(self.graphics, uniqueID);
 }
-- (nullable SKTGraphic *)valueInRectanglesWithUniqueID:(id)uniqueID {
-	return SKTGraphicWithUniqueID(self.rectangles, uniqueID);
+- (nullable SKTGraphic *)valueInBoxesWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.boxes, uniqueID);
 }
 - (nullable SKTGraphic *)valueInOvalsWithUniqueID:(id)uniqueID {
 	return SKTGraphicWithUniqueID(self.ovals, uniqueID);
@@ -175,7 +175,7 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-// These are methods that wouldn't be here if this class weren't scriptable for relationships like "ovals," "rectangles," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect, KVO autonotification would be done.
+// These are methods that wouldn't be here if this class weren't scriptable for relationships like "ovals," "boxes," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect, KVO autonotification would be done.
 
 
 - (void)insertGraphic:(SKTGraphic *)graphic atIndex:(NSUInteger)index {
@@ -212,7 +212,7 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-// Insert a graphic into the subset of graphics of one class, at an index in that subset. MF:!!! This is not going to be ideal. If we are being asked to, say, "make a new rectangle at after rectangle 2", we will be after rectangle 2, but we may be after some other stuff as well since we will be asked to insertInRectangles:atIndex:3...
+// Insert a graphic into the subset of graphics of one class, at an index in that subset. MF:!!! This is not going to be ideal. If we are being asked to, say, "make a new box at after box 2", we will be after box 2, but we may be after some other stuff as well since we will be asked to insertInBoxes:atIndex:3...
 - (void)insertGraphic:(SKTGraphic *)graphic atIndex:(NSUInteger)index inGraphicsOfClass:(Class)graphicClass {
 	NSArray<SKTGraphic *> *graphicsOfClass = [self graphicsOfClass:graphicClass];
 	if (index==graphicsOfClass.count) {
@@ -229,14 +229,14 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-- (NSArray<SKTGraphic *> *)rectangles {
-	return [self graphicsOfClass:[SKTRectangle class]];
+- (NSArray<SKTGraphic *> *)boxes {
+	return [self graphicsOfClass:[SKTBox class]];
 }
-- (void)insertObject:(SKTGraphic *)graphic inRectanglesAtIndex:(NSUInteger)index {
-	[self insertGraphic:graphic atIndex:index inGraphicsOfClass:[SKTRectangle class]];
+- (void)insertObject:(SKTGraphic *)graphic inBoxesAtIndex:(NSUInteger)index {
+	[self insertGraphic:graphic atIndex:index inGraphicsOfClass:[SKTBox class]];
 }
-- (void)removeObjectFromRectanglesAtIndex:(NSUInteger)index {
-	[self removeGraphicAtIndex:index inGraphicsOfClass:[SKTRectangle class]];
+- (void)removeObjectFromBoxesAtIndex:(NSUInteger)index {
+	[self removeGraphicAtIndex:index inGraphicsOfClass:[SKTBox class]];
 }
 
 
@@ -295,7 +295,7 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 
 
 // The following "indicesOf..." methods are in support of scripting. They allow more flexible range and relative specifiers to be used with the different graphic keys of a SKTDocument.
-// The scripting engine does not know about the fact that the "rectangles" key is really just a subset of the "graphics" key, so script code like "rectangles from oval 1 to line 4" don't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
+// The scripting engine does not know about the fact that the "boxes" key is really just a subset of the "graphics" key, so script code like "boxes from oval 1 to line 4" don't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
 - (nullable NSArray<NSNumber *> *)indicesOfObjectsByEvaluatingRangeSpecifier:(NSRangeSpecifier *)rangeSpec {
 	NSString *key = rangeSpec.key;
 	NSScriptObjectSpecifier *startSpec = rangeSpec.startSpecifier;

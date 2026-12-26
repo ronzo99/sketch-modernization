@@ -1,10 +1,10 @@
 #import <XCTest/XCTest.h>
+#import "SKTBox.h"
 #import "SKTDocument.h"
 #import "SKTGraphic.h"
 #import "SKTGraphicView.h"
 #import "SKTGrid.h"
 #import "SKTImage.h"
-#import "SKTRectangle.h"
 #import "SKTText.h"
 #import "SKTToolPaletteController.h"
 
@@ -118,10 +118,10 @@
 }
 
 
-- (SKTGraphic *)rectangleWithBounds:(NSRect)bounds {
-	SKTGraphic *rectangle = [[SKTRectangle alloc] init];
-	rectangle.bounds = bounds;
-	return rectangle;
+- (SKTGraphic *)boxWithBounds:(NSRect)bounds {
+	SKTGraphic *box = [[SKTBox alloc] init];
+	box.bounds = bounds;
+	return box;
 }
 
 
@@ -134,11 +134,11 @@
 }
 
 
-// Three rectangles of different sizes, all selected.
-- (NSArray<SKTGraphic *> *)addThreeSelectedRectangles {
-	NSArray *rectangles = [self addGraphics:@[[self rectangleWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)], [self rectangleWithBounds:NSMakeRect(100.0, 110.0, 50.0, 60.0)], [self rectangleWithBounds:NSMakeRect(200.0, 210.0, 70.0, 80.0)]]];
+// Three boxes of different sizes, all selected.
+- (NSArray<SKTGraphic *> *)addThreeSelectedBoxes {
+	NSArray *boxes = [self addGraphics:@[[self boxWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)], [self boxWithBounds:NSMakeRect(100.0, 110.0, 50.0, 60.0)], [self boxWithBounds:NSMakeRect(200.0, 210.0, 70.0, 80.0)]]];
 	[self.view selectAll:nil];
-	return rectangles;
+	return boxes;
 }
 
 
@@ -237,7 +237,7 @@
 
 
 - (void)testSelectAllAndDeselectAll {
-	[self addGraphics:@[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 10.0, 10.0)], [self rectangleWithBounds:NSMakeRect(20.0, 20.0, 10.0, 10.0)]]];
+	[self addGraphics:@[[self boxWithBounds:NSMakeRect(0.0, 0.0, 10.0, 10.0)], [self boxWithBounds:NSMakeRect(20.0, 20.0, 10.0, 10.0)]]];
 	[self.view selectAll:nil];
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, 2)]);
 	[self.view deselectAll:nil];
@@ -246,7 +246,7 @@
 
 
 - (void)testFirstMouseIsAcceptedOnlyWithoutASelection {
-	[self addGraphics:@[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 10.0, 10.0)]]];
+	[self addGraphics:@[[self boxWithBounds:NSMakeRect(0.0, 0.0, 10.0, 10.0)]]];
 	XCTAssertTrue([self.view acceptsFirstMouse:nil]);
 	[self.view selectAll:nil];
 	XCTAssertFalse([self.view acceptsFirstMouse:nil]);
@@ -257,11 +257,11 @@
 
 
 - (void)testDrawsAWhiteBackgroundWithTheFirstGraphicInFront {
-	SKTGraphic *red = [self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0)];
+	SKTGraphic *red = [self boxWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0)];
 	red.drawingFill = YES;
 	red.fillColor = NSColor.redColor;
 	red.drawingStroke = NO;
-	SKTGraphic *blue = [self rectangleWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0)];
+	SKTGraphic *blue = [self boxWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0)];
 	blue.drawingFill = YES;
 	blue.fillColor = NSColor.blueColor;
 	blue.drawingStroke = NO;
@@ -284,16 +284,16 @@
 
 
 - (void)testDeleteRemovesTheSelectedGraphics {
-	NSArray *rectangles = [self addThreeSelectedRectangles];
+	NSArray *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	[self performActionInUndoGroup:@selector(delete:)];
-	XCTAssertEqualObjects(self.graphics, (@[rectangles[0], rectangles[2]]));
+	XCTAssertEqualObjects(self.graphics, (@[boxes[0], boxes[2]]));
 	[self assertUndoActionName:@"Delete"];
 }
 
 
 - (void)testDeleteBackwardAndForwardDelete {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:0]];
 	[self inUndoGroup:^{
 		[self.view deleteBackward:nil];
@@ -324,10 +324,10 @@
 		[[self.document mutableArrayValueForKey:SKTDocumentGraphicsKey] removeAllObjects];
 		[self.undoManager enableUndoRegistration];
 		[self.undoManager removeAllActions];
-		NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+		NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 		[self performActionInUndoGroup:NSSelectorFromString(actionName)];
-		XCTAssertTrue(NSEqualRects(rectangles[0].bounds, NSMakeRect(10.0, 20.0, 30.0, 40.0)), @"%@ changed the first graphic", actionName);
-		XCTAssertTrue(NSEqualRects(rectangles[1].bounds, [expectation[1] rectValue]), @"%@ made %@", actionName, NSStringFromRect(rectangles[1].bounds));
+		XCTAssertTrue(NSEqualRects(boxes[0].bounds, NSMakeRect(10.0, 20.0, 30.0, 40.0)), @"%@ changed the first graphic", actionName);
+		XCTAssertTrue(NSEqualRects(boxes[1].bounds, [expectation[1] rectValue]), @"%@ made %@", actionName, NSStringFromRect(boxes[1].bounds));
 		XCTAssertEqualObjects(self.undoManager.undoActionName, expectation[0], @"for %@", actionName);
 	}];
 }
@@ -335,53 +335,53 @@
 
 - (void)testAlignWithGrid {
 	self.grid.spacing = 25.0;
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
-	NSArray<NSValue *> *expectedBounds = [rectangles valueForKeyPath:@"bounds"];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
+	NSArray<NSValue *> *expectedBounds = [boxes valueForKeyPath:@"bounds"];
 	NSMutableArray *alignedBounds = [NSMutableArray array];
 	for (NSValue *bounds in expectedBounds) {
 		[alignedBounds addObject:[NSValue valueWithRect:[self.grid alignedRect:bounds.rectValue]]];
 	}
 	[self performActionInUndoGroup:@selector(alignWithGrid:)];
-	XCTAssertEqualObjects([rectangles valueForKeyPath:@"bounds"], alignedBounds);
+	XCTAssertEqualObjects([boxes valueForKeyPath:@"bounds"], alignedBounds);
 	[self assertUndoActionName:@"Grid Selected Graphics"];
 }
 
 
 - (void)testBringToFrontAndSendToBack {
-	NSArray *rectangles = [self addThreeSelectedRectangles];
+	NSArray *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:2]];
 	[self performActionInUndoGroup:@selector(bringToFront:)];
-	XCTAssertEqualObjects(self.graphics, (@[rectangles[2], rectangles[0], rectangles[1]]));
+	XCTAssertEqualObjects(self.graphics, (@[boxes[2], boxes[0], boxes[1]]));
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:0]);
 	[self assertUndoActionName:@"Bring To Front"];
 
 	[self performActionInUndoGroup:@selector(sendToBack:)];
-	XCTAssertEqualObjects(self.graphics, (@[rectangles[0], rectangles[1], rectangles[2]]));
+	XCTAssertEqualObjects(self.graphics, (@[boxes[0], boxes[1], boxes[2]]));
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:2]);
 	[self assertUndoActionName:@"Send To Back"];
 }
 
 
 - (void)testMakeNaturalSize {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self performActionInUndoGroup:@selector(makeNaturalSize:)];
-	for (SKTGraphic *rectangle in rectangles) {
-		XCTAssertEqual(NSWidth(rectangle.bounds), NSHeight(rectangle.bounds));
+	for (SKTGraphic *box in boxes) {
+		XCTAssertEqual(NSWidth(box.bounds), NSHeight(box.bounds));
 	}
 	[self assertUndoActionName:@"Make Natural Size"];
 }
 
 
 - (void)testChangeColorColorsTheSelectedGraphics {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	SKTGraphicViewTestsColorSender *colorSender = [[SKTGraphicViewTestsColorSender alloc] init];
 	colorSender.color = NSColor.greenColor;
 	[self inUndoGroup:^{
 		[self.view changeColor:(NSColorPanel *)colorSender];
 	}];
-	[self assertColor:rectangles[1].fillColor isOpaqueGreen:YES];
-	[self assertColor:rectangles[0].fillColor isOpaqueGreen:NO];
+	[self assertColor:boxes[1].fillColor isOpaqueGreen:YES];
+	[self assertColor:boxes[0].fillColor isOpaqueGreen:NO];
 }
 
 
@@ -398,7 +398,7 @@
 
 
 - (void)testArrowKeysNudgeTheSelectionAndHideItsHandlesMomentarily {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:0]];
 	[self inUndoGroup:^{
 		[self.view moveRight:nil];
@@ -409,8 +409,8 @@
 		[self.view moveLeft:nil];
 		[self.view moveUp:nil];
 	}];
-	XCTAssertTrue(NSEqualPoints(rectangles[0].bounds.origin, NSMakePoint(8.0, 21.0)), @"%@", NSStringFromRect(rectangles[0].bounds));
-	XCTAssertTrue(NSEqualRects(rectangles[1].bounds, NSMakeRect(100.0, 110.0, 50.0, 60.0)));
+	XCTAssertTrue(NSEqualPoints(boxes[0].bounds.origin, NSMakePoint(8.0, 21.0)), @"%@", NSStringFromRect(boxes[0].bounds));
+	XCTAssertTrue(NSEqualRects(boxes[1].bounds, NSMakeRect(100.0, 110.0, 50.0, 60.0)));
 	[self assertUndoActionName:@"Nudge"];
 	XCTAssertEqualObjects([self.view valueForKey:@"hidingHandles"], @YES);
 	NSPredicate *handlesShown = [NSPredicate predicateWithFormat:@"hidingHandles == NO"];
@@ -419,7 +419,7 @@
 
 
 - (void)testArrowKeysDoNothingWithoutASelection {
-	[self addGraphics:@[[self rectangleWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)]]];
+	[self addGraphics:@[[self boxWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)]]];
 	[self inUndoGroup:^{
 		[self.view moveRight:nil];
 	}];
@@ -432,29 +432,29 @@
 
 
 - (void)testUndoingADeletionSelectsTheRestoredGraphics {
-	NSArray *rectangles = [self addThreeSelectedRectangles];
+	NSArray *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	[self performActionInUndoGroup:@selector(delete:)];
 	[self.view deselectAll:nil];
 	[NSApp sendAction:@selector(undo:) to:self.view from:nil];
-	XCTAssertEqualObjects(self.graphics, rectangles);
+	XCTAssertEqualObjects(self.graphics, boxes);
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:1]);
 }
 
 
 - (void)testUndoingAndRedoingAChangeSelectsTheChangedGraphic {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:2]];
 	[self inUndoGroup:^{
 		[self.view moveRight:nil];
 	}];
 	[self.view deselectAll:nil];
 	[NSApp sendAction:@selector(undo:) to:self.view from:nil];
-	XCTAssertTrue(NSEqualRects(rectangles[2].bounds, NSMakeRect(200.0, 210.0, 70.0, 80.0)));
+	XCTAssertTrue(NSEqualRects(boxes[2].bounds, NSMakeRect(200.0, 210.0, 70.0, 80.0)));
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:2]);
 	[self.view deselectAll:nil];
 	[NSApp sendAction:@selector(redo:) to:self.view from:nil];
-	XCTAssertTrue(NSEqualRects(rectangles[2].bounds, NSMakeRect(201.0, 210.0, 70.0, 80.0)));
+	XCTAssertTrue(NSEqualRects(boxes[2].bounds, NSMakeRect(201.0, 210.0, 70.0, 80.0)));
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:2]);
 }
 
@@ -469,7 +469,7 @@
 
 
 - (void)testMenuItemsThatNeedASelection {
-	[self addGraphics:@[[self rectangleWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)], [self rectangleWithBounds:NSMakeRect(100.0, 110.0, 50.0, 60.0)]]];
+	[self addGraphics:@[[self boxWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)], [self boxWithBounds:NSMakeRect(100.0, 110.0, 50.0, 60.0)]]];
 	SEL oneOrMore[] = {@selector(delete:), @selector(cut:), @selector(copy:), @selector(bringToFront:), @selector(sendToBack:), @selector(alignWithGrid:), @selector(makeNaturalSize:)};
 	SEL twoOrMore[] = {@selector(alignLeftEdges:), @selector(alignRightEdges:), @selector(alignTopEdges:), @selector(alignBottomEdges:), @selector(alignHorizontalCenters:), @selector(alignVerticalCenters:), @selector(makeSameWidth:), @selector(makeSameHeight:)};
 	self.grid.spacing = 10.0;
@@ -486,7 +486,7 @@
 
 
 - (void)testAlignWithGridIsDisabledWhenTheGridCantAlign {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	self.grid.spacing = 0.0;
 	XCTAssertFalse([self validateItemWithAction:@selector(alignWithGrid:)]);
 	self.grid.spacing = 10.0;
@@ -514,7 +514,7 @@
 
 
 - (void)testUndoMenuItemIsValidatedByTheWindow {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@""];
 	XCTAssertFalse([self.view validateMenuItem:item]);
 	[self performActionInUndoGroup:@selector(delete:)];
@@ -527,7 +527,7 @@
 
 
 - (void)testCopyPutsGraphicsPDFAndTIFFOnThePasteboard {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	[self.view copySelectedGraphicsToPasteboard:self.pasteboard];
 	XCTAssertTrue([self.pasteboard.types containsObject:@"Apple Sketch 2 pasteboard type"]);
@@ -540,7 +540,7 @@
 
 
 - (void)testRepeatedPastesCascade {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	[self.view copySelectedGraphicsToPasteboard:self.pasteboard];
 	[self inUndoGroup:^{
@@ -559,7 +559,7 @@
 
 
 - (void)testPastingGraphicsFromAnotherPasteboardDoesntCascade {
-	NSData *pasteboardData = [SKTGraphic pasteboardDataWithGraphics:@[[self rectangleWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)]]];
+	NSData *pasteboardData = [SKTGraphic pasteboardDataWithGraphics:@[[self boxWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)]]];
 	[self.pasteboard clearContents];
 	[self.pasteboard setData:pasteboardData forType:@"Apple Sketch 2 pasteboard type"];
 	[self inUndoGroup:^{
@@ -637,7 +637,7 @@
 
 
 - (void)testDroppingAColorOnAGraphicColorsIt {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self.pasteboard clearContents];
 	[self.pasteboard writeObjects:@[[NSColor.greenColor colorWithAlphaComponent:0.5]]];
 	XCTAssertEqual([self.view draggingEntered:[self draggingInfoAtPoint:NSMakePoint(300.0, 300.0)]], NSDragOperationNone);
@@ -649,8 +649,8 @@
 		XCTAssertTrue([self.view performDragOperation:draggingInfo]);
 		[self.view concludeDragOperation:draggingInfo];
 	}];
-	[self assertColor:rectangles[1].fillColor isOpaqueGreen:YES];
-	[self assertColor:rectangles[0].fillColor isOpaqueGreen:NO];
+	[self assertColor:boxes[1].fillColor isOpaqueGreen:YES];
+	[self assertColor:boxes[0].fillColor isOpaqueGreen:NO];
 }
 
 
@@ -687,7 +687,7 @@
 
 
 - (void)testClickingAGraphicSelectsIt {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self.view deselectAll:nil];
 	[self dragThroughPoints:@[[NSValue valueWithPoint:NSMakePoint(125.0, 140.0)]]];
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:1]);
@@ -695,39 +695,39 @@
 
 
 - (void)testClickingNothingClearsTheSelection {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self dragThroughPoints:@[[NSValue valueWithPoint:NSMakePoint(350.0, 50.0)]]];
 	XCTAssertEqual(self.selectionIndexes.count, 0);
 }
 
 
 - (void)testDraggingASelectedGraphicMovesIt {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	self.scrollView.rulersVisible = YES;
 	[self inUndoGroup:^{
 		[self dragFromPoint:NSMakePoint(125.0, 140.0) toPoint:NSMakePoint(145.0, 170.0)];
 	}];
-	XCTAssertTrue(NSEqualRects(rectangles[1].bounds, NSMakeRect(120.0, 140.0, 50.0, 60.0)), @"%@", NSStringFromRect(rectangles[1].bounds));
-	XCTAssertTrue(NSEqualRects(rectangles[0].bounds, NSMakeRect(10.0, 20.0, 30.0, 40.0)));
+	XCTAssertTrue(NSEqualRects(boxes[1].bounds, NSMakeRect(120.0, 140.0, 50.0, 60.0)), @"%@", NSStringFromRect(boxes[1].bounds));
+	XCTAssertTrue(NSEqualRects(boxes[0].bounds, NSMakeRect(10.0, 20.0, 30.0, 40.0)));
 	[self assertUndoActionName:@"Move"];
 	XCTAssertEqualObjects([self.view valueForKey:@"hidingHandles"], @NO);
 }
 
 
 - (void)testDraggingAHandleResizes {
-	NSArray<SKTGraphic *> *rectangles = [self addThreeSelectedRectangles];
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
 	[self selectIndexes:[NSIndexSet indexSetWithIndex:1]];
 	[self inUndoGroup:^{
 		[self dragFromPoint:NSMakePoint(150.0, 170.0) toPoint:NSMakePoint(180.0, 190.0)];
 	}];
-	XCTAssertTrue(NSEqualRects(rectangles[1].bounds, NSMakeRect(100.0, 110.0, 80.0, 80.0)), @"%@", NSStringFromRect(rectangles[1].bounds));
+	XCTAssertTrue(NSEqualRects(boxes[1].bounds, NSMakeRect(100.0, 110.0, 80.0, 80.0)), @"%@", NSStringFromRect(boxes[1].bounds));
 	[self assertUndoActionName:@"Resize"];
 }
 
 
 - (void)testMarqueeSelection {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self.view deselectAll:nil];
 	[self dragFromPoint:NSMakePoint(90.0, 100.0) toPoint:NSMakePoint(380.0, 380.0)];
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]);
@@ -736,7 +736,7 @@
 
 
 - (void)testCreatingAGraphicWithATool {
-	[self addThreeSelectedRectangles];
+	[self addThreeSelectedBoxes];
 	[self selectToolWithImageName:@"Circle"];
 	[self dragFromPoint:NSMakePoint(300.0, 20.0) toPoint:NSMakePoint(340.0, 50.0)];
 	XCTAssertEqual(self.graphics.count, 4);
