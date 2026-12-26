@@ -46,6 +46,7 @@
  */
 
 #import "SKTImage+Scripting.h"
+#import "Scripting.h"
 
 
 // The string constant declared in the header. Only the unit tests use it.
@@ -64,19 +65,25 @@ NSString *const SKTImageFileURLKey = @"fileURL";
 
 - (void)setFileURL:(nullable NSURL *)fileURL {
 
-	// Scripting sets this to create an image from a file. Sketch.sdef declares the property's type as file, which Cocoa Scripting passes as an NSURL. No file means no image, and so does a URL that isn't a file URL. Resolve any references to parent directories before loading.
+	// Scripting sets this to create an image from a file, or to give an existing image a new file. Sketch.sdef declares the property's type as file, which Cocoa Scripting passes as an NSURL. Resolve any references to parent directories before loading.
 	NSImage *contents = nil;
 	if ([fileURL isKindOfClass:[NSURL class]] && fileURL.fileURL) {
 		contents = [[NSImage alloc] initWithContentsOfURL:fileURL.URLByStandardizingPath];
 	}
-	self.contents = contents;
 
-	// Make the graphic the size of the image, leaving it where it is, the way -initWithPosition:contents: does. Otherwise an image made by a script would be invisible.
-	if (contents) {
-		NSRect bounds = self.bounds;
-		bounds.size = contents.size;
-		self.bounds = bounds;
+	// No file, a URL that isn't a file URL, or a file that isn't a readable image fails the script command and leaves the image as it was, instead of silently erasing it.
+	if (!contents) {
+		NSString *format = NSLocalizedStringFromTable(@"Sketch can't read an image from \"%@\".", @"Scripting", @"A scripting error message. The argument is a file path or URL.");
+		NSString *location = [fileURL isKindOfClass:[NSURL class]] ? (fileURL.fileURL ? fileURL.path : fileURL.absoluteString) : NSLocalizedStringFromTable(@"no file", @"Scripting", @"Stands in for a file path in a scripting error message when there is no file.");
+		SKTSetCurrentScriptCommandError(errAEEventFailed, [NSString stringWithFormat:format, location]);
+		return;
 	}
+
+	// Make the graphic the size of the image, leaving it where it is, the way -initWithPosition:contents: does. Otherwise an image made by a script would be invisible. Both changes are observed for undo.
+	self.contents = contents;
+	NSRect bounds = self.bounds;
+	bounds.size = contents.size;
+	self.bounds = bounds;
 
 }
 

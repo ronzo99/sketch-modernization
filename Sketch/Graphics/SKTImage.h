@@ -50,6 +50,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 // The keys described down below.
+extern NSString *const SKTImageContentsKey;
 extern NSString *const SKTImageIsFlippedHorizontallyKey;
 extern NSString *const SKTImageIsFlippedVerticallyKey;
 
@@ -61,11 +62,13 @@ extern NSString *const SKTImageIsFlippedVerticallyKey;
 
 /* This class is KVC and KVO compliant for these keys:
 
+"contents" (an NSImage; read-only) - The image that's presented. Undo and scripting change it through KVC.
+
 "flippedHorizontally" and "flippedVertically" (boolean NSNumbers; read-only) - Whether or not the image is flipped relative to its natural orientation.
 
 "fileURL" (a file NSURL locating an image file; write-only) - Described in SKTImage+Scripting.h.
 
-In Sketch "flippedHorizontally" and "flippedVertically" are two more of the properties that SKTDocument observes so it can register undo actions when they change. Also, "fileURL" is scriptable.
+In Sketch "contents", "flippedHorizontally" and "flippedVertically" are three more of the properties that SKTDocument observes so it can register undo actions when they change. Also, "fileURL" is scriptable.
 
 */
 

@@ -302,7 +302,7 @@
 	XCTAssertEqualObjects([[SKTLine alloc] init].keysForValuesToObserveForUndo, lineKeys);
 
 	NSMutableSet<NSString *> *imageKeys = [graphicKeys mutableCopy];
-	[imageKeys addObjectsFromArray:@[SKTImageIsFlippedHorizontallyKey, SKTImageIsFlippedVerticallyKey]];
+	[imageKeys addObjectsFromArray:@[SKTImageContentsKey, SKTImageIsFlippedHorizontallyKey, SKTImageIsFlippedVerticallyKey]];
 	XCTAssertEqualObjects([[SKTImage alloc] init].keysForValuesToObserveForUndo, imageKeys);
 }
 
@@ -583,19 +583,22 @@
 	[placedImage setValue:fileURL forKey:SKTImageFileURLKey];
 	XCTAssertTrue(NSEqualRects(placedImage.bounds, NSMakeRect(10.0, 20.0, 30.0, 20.0)), @"%@", NSStringFromRect(placedImage.bounds));
 
-	// A file that isn't there leaves the image without contents.
-	[image setValue:[directoryURL URLByAppendingPathComponent:@"Missing.png"] forKey:SKTImageFileURLKey];
-	XCTAssertNil([image valueForKey:@"contents"]);
+	// A file that isn't there, isn't an image, or isn't a file at all leaves the image as it was, instead of silently erasing it.
+	NSURL *textFileURL = [directoryURL URLByAppendingPathComponent:@"Text.txt"];
+	XCTAssertTrue([@"Not an image" writeToURL:textFileURL atomically:YES encoding:NSUTF8StringEncoding error:NULL]);
+	NSImage *contents = [image valueForKey:SKTImageContentsKey];
+	NSRect bounds = image.bounds;
+	for (id badURL in @[[directoryURL URLByAppendingPathComponent:@"Missing.png"], textFileURL, [NSURL URLWithString:@"https://example.com/Image.png"], NSNull.null]) {
+		XCTAssertNoThrow([image setValue:(badURL==NSNull.null ? nil : badURL) forKey:SKTImageFileURLKey]);
+		XCTAssertEqual([image valueForKey:SKTImageContentsKey], contents, @"%@", badURL);
+		XCTAssertTrue(NSEqualRects(image.bounds, bounds), @"%@", badURL);
+	}
+}
 
-	// So does a URL that isn't a file URL.
-	[image setValue:fileURL forKey:SKTImageFileURLKey];
-	[image setValue:[NSURL URLWithString:@"https://example.com/Image.png"] forKey:SKTImageFileURLKey];
-	XCTAssertNil([image valueForKey:@"contents"]);
 
-	// So does no file at all.
-	[image setValue:fileURL forKey:SKTImageFileURLKey];
-	XCTAssertNoThrow([image setValue:nil forKey:SKTImageFileURLKey]);
-	XCTAssertNil([image valueForKey:@"contents"]);
+// Giving an image new contents redraws it, even if the size doesn't change.
+- (void)testImageContentsAffectDrawing {
+	XCTAssertTrue([[SKTImage keyPathsForValuesAffectingValueForKey:SKTGraphicDrawingContentsKey] containsObject:SKTImageContentsKey]);
 }
 
 

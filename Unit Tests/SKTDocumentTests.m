@@ -4,6 +4,7 @@
 #import "SKTGraphic+Scripting.h"
 #import "SKTError.h"
 #import "SKTImage.h"
+#import "SKTImage+Scripting.h"
 #import "SKTLine.h"
 #import "SKTOval.h"
 #import "SKTText.h"
@@ -62,6 +63,18 @@
 	NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(4.0, 2.0)];
 	[image addRepresentation:[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:4 pixelsHigh:2 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0]];
 	return image;
+}
+
+
+// A 30 by 20 PNG file that's deleted after the test.
+- (NSURL *)imageFile {
+	NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:30 pixelsHigh:20 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+	NSURL *fileURL = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingPathExtension:@"png"]];
+	XCTAssertTrue([[bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToURL:fileURL atomically:YES]);
+	[self addTeardownBlock:^{
+		[NSFileManager.defaultManager removeItemAtURL:fileURL error:NULL];
+	}];
+	return fileURL;
 }
 
 
@@ -180,6 +193,23 @@
 	[document.undoManager undo];
 	XCTAssertEqualObjects(document.graphics, @[]);
 	XCTAssertTrue(NSEqualRects(box.bounds, NSMakeRect(0.0, 0.0, 10.0, 10.0)));
+}
+
+
+// A script can give an existing image a new file, and that's undoable like any other change.
+- (void)testChangingAnImagesFileIsUndoable {
+	SKTDocument *document = self.document;
+	NSImage *originalContents = self.image;
+	SKTImage *image = [[SKTImage alloc] initWithPosition:NSMakePoint(2.0, 1.0) contents:originalContents];
+	[self addGraphics:@[image] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		[image setValue:self.imageFile forKey:SKTImageFileURLKey];
+	}];
+	XCTAssertNotEqual([image valueForKey:SKTImageContentsKey], originalContents);
+	XCTAssertTrue(NSEqualSizes(image.bounds.size, NSMakeSize(30.0, 20.0)));
+	[document.undoManager undo];
+	XCTAssertEqual([image valueForKey:SKTImageContentsKey], originalContents);
+	XCTAssertTrue(NSEqualRects(image.bounds, NSMakeRect(0.0, 0.0, 4.0, 2.0)), @"%@", NSStringFromRect(image.bounds));
 }
 
 

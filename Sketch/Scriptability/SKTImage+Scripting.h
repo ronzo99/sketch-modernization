@@ -56,7 +56,7 @@ extern NSString *const SKTImageFileURLKey;
 
 /* This category makes the class KVC and KVO compliant for this key, which Sketch.sdef uses:
 
-"fileURL" (a file NSURL locating an image file; write-only) - the scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript.
+"fileURL" (a file NSURL locating an image file; write-only) - the scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript. Setting it on an existing image gives it new contents, undoably. A file that can't be read as an image fails the current script command and leaves the image alone.
 
 The class inherits SKTGraphic(Scripting)'s overrides of -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
 

@@ -440,7 +440,7 @@
 
 		<class name="image" code="d2im" inherits="graphic" description="A placed image.">
 			<cocoa class="SKTImage"/>
-			<property name="imagefile" code="imgf" type="file" access="w" description="The file containing the image. This is only used when creating a new placed image using the make command.">
+			<property name="imagefile" code="imgf" type="file" access="w" description="The file containing the image. Set it when making a new placed image with the make command, or to replace the image of an existing one.">
 				<cocoa key="fileURL"/>
 			</property>
 		</class>

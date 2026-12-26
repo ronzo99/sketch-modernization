@@ -52,8 +52,8 @@
 NSString *const SKTImageIsFlippedHorizontallyKey = @"flippedHorizontally";
 NSString *const SKTImageIsFlippedVerticallyKey = @"flippedVertically";
 
-// Another key, which is just used in persistent property dictionaries.
-static NSString *const SKTImageContentsKey = @"contents";
+// The key of the image that's presented. It's also the key of the archived image in persistent property dictionaries.
+NSString *const SKTImageContentsKey = @"contents";
 
 
 @interface SKTImage ()
@@ -168,8 +168,9 @@ static NSString *const SKTImageContentsKey = @"contents";
 
 + (NSSet<NSString *> *)keyPathsForValuesAffectingDrawingContents {
 
-	// Flipping affects drawing but not the drawing bounds. So of course do the properties managed by the superclass.
+	// The image and flipping affect drawing but not the drawing bounds. So of course do the properties managed by the superclass.
 	NSMutableSet<NSString *> *keys = [[super keyPathsForValuesAffectingDrawingContents] mutableCopy];
+	[keys addObject:SKTImageContentsKey];
 	[keys addObject:SKTImageIsFlippedHorizontallyKey];
 	[keys addObject:SKTImageIsFlippedVerticallyKey];
 	return keys;
@@ -263,8 +264,9 @@ static NSString *const SKTImageContentsKey = @"contents";
 
 - (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
-	// This class defines a few properties for which changes are undoable, in addition to the ones inherited from SKTGraphic.
+	// This class defines a few properties for which changes are undoable, in addition to the ones inherited from SKTGraphic. A script can give an image new contents.
 	NSMutableSet<NSString *> *keys = [super.keysForValuesToObserveForUndo mutableCopy];
+	[keys addObject:SKTImageContentsKey];
 	[keys addObject:SKTImageIsFlippedHorizontallyKey];
 	[keys addObject:SKTImageIsFlippedVerticallyKey];
 	return keys;
@@ -279,6 +281,7 @@ static NSString *const SKTImageContentsKey = @"contents";
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
 		presentablePropertyNamesByKey = @{
+			SKTImageContentsKey: NSLocalizedStringFromTable(@"Image", @"UndoStrings", @"Action name part for SKTImageContentsKey."),
 			SKTImageIsFlippedHorizontallyKey: NSLocalizedStringFromTable(@"Horizontal Flipping", @"UndoStrings", @"Action name part for SKTImageIsFlippedHorizontallyKey."),
 			SKTImageIsFlippedVerticallyKey: NSLocalizedStringFromTable(@"Vertical Flipping", @"UndoStrings",@"Action name part for SKTImageIsFlippedVerticallyKey."),
 		};
