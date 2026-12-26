@@ -169,13 +169,13 @@
 			<element type="window" access="r">
 				<cocoa key="orderedWindows"/>
 			</element>
-			<responds-to name="open">
+			<responds-to command="open">
 				<cocoa method="handleOpenScriptCommand:"/>
 			</responds-to>
-			<responds-to name="print">
+			<responds-to command="print">
 				<cocoa method="handlePrintScriptCommand:"/>
 			</responds-to>
-			<responds-to name="quit">
+			<responds-to command="quit">
 				<cocoa method="handleQuitScriptCommand:"/>
 			</responds-to>
 		</class>
@@ -218,13 +218,13 @@
 
 			<property name="document" code="docu" type="document" access="r" description="The document whose contents are displayed in the window."/>
 
-			<responds-to name="close">
+			<responds-to command="close">
 				<cocoa method="handleCloseScriptCommand:"/>
 			</responds-to>
-			<responds-to name="print">
+			<responds-to command="print">
 				<cocoa method="handlePrintScriptCommand:"/>
 			</responds-to>
-			<responds-to name="save">
+			<responds-to command="save">
 				<cocoa method="handleSaveScriptCommand:"/>
 			</responds-to>
 		</class>
@@ -390,13 +390,13 @@
 			<element type="text area">
 				<cocoa insert-at-beginning="yes"/>
 			</element>
-			<responds-to name="close">
+			<responds-to command="close">
 				<cocoa method="handleCloseScriptCommand:"/>
 			</responds-to>
-			<responds-to name="print">
+			<responds-to command="print">
 				<cocoa method="handlePrintScriptCommand:"/>
 			</responds-to>
-			<responds-to name="save">
+			<responds-to command="save">
 				<cocoa method="handleSaveScriptCommand:"/>
 			</responds-to>
 		</class>
@@ -408,19 +408,19 @@
 			<property name="width" code="widt" type="real"/>
 			<property name="height" code="heig" type="real"/>
 			<property name="fill color" code="fclr">
+				<cocoa key="scriptingFillColor"/>
 				<type type="RGB color"/>
 				<type type="missing value"/>
-				<cocoa key="scriptingFillColor"/>
 			</property>
 			<property name="stroke color" code="sclr">
+				<cocoa key="scriptingStrokeColor"/>
 				<type type="RGB color"/>
 				<type type="missing value"/>
-				<cocoa key="scriptingStrokeColor"/>
 			</property>
 			<property name="stroke thickness" code="slwd">
+				<cocoa key="scriptingStrokeWidth"/>
 				<type type="real"/>
 				<type type="missing value"/>
-				<cocoa key="scriptingStrokeWidth"/>
 			</property>
 		</class>
 
