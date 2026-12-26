@@ -228,6 +228,36 @@ static NSString *const SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 }
 
 
+- (NSAlert *)unimplementedFeatureAlertForMenuItem:(NSMenuItem *)menuItem {
+
+	// Name a submenu item together with its parent, so "ASCII" reads as "Paste As ASCII".
+	NSString *commandName = menuItem.title;
+	NSMenuItem *parentItem = menuItem.parentItem;
+	if (parentItem && parentItem.menu != NSApp.mainMenu) {
+		commandName = [NSString stringWithFormat:NSLocalizedStringFromTable(@"%@ %@", @"SKTAppDelegate", @"The name of a submenu item's command: the parent menu item's title, then the submenu item's title."), parentItem.title, menuItem.title];
+	}
+	NSAlert *alert = [[NSAlert alloc] init];
+	alert.messageText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"\u201C%@\u201D isn\u2019t implemented.", @"SKTAppDelegate", @"The message of the alert for a menu item whose command isn't implemented."), commandName];
+	alert.informativeText = NSLocalizedStringFromTable(@"Apple\u2019s original Sketch sample code had this menu item but never implemented it. This version keeps the menus as they were.", @"SKTAppDelegate", @"The informative text of the alert for a menu item whose command isn't implemented.");
+	return alert;
+
+}
+
+
+- (IBAction)showUnimplementedFeatureAlert:(id)sender {
+	if (![sender isKindOfClass:[NSMenuItem class]]) {
+		return;
+	}
+	NSAlert *alert = [self unimplementedFeatureAlertForMenuItem:sender];
+	NSWindow *window = NSApp.mainWindow;
+	if (window) {
+		[alert beginSheetModalForWindow:window completionHandler:nil];
+	} else {
+		[alert runModal];
+	}
+}
+
+
 // Conformance to the NSMenuItemValidation protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 

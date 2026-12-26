@@ -126,4 +126,46 @@
 }
 
 
+#pragma mark *** Unimplemented Menu Items ***
+
+
+- (void)testUnimplementedMenuItemsShowTheUnimplementedFeatureAlert {
+	NSMutableArray<NSString *> *titles = [NSMutableArray array];
+	NSMutableArray<NSMenu *> *menus = [NSMutableArray arrayWithObject:NSApp.mainMenu];
+	while (menus.count > 0) {
+		NSMenu *menu = menus.lastObject;
+		[menus removeLastObject];
+		for (NSMenuItem *menuItem in menu.itemArray) {
+			if (menuItem.submenu) {
+				[menus addObject:menuItem.submenu];
+			}
+			if (menuItem.action==@selector(showUnimplementedFeatureAlert:)) {
+				XCTAssertTrue([menuItem.target isKindOfClass:[SKTAppDelegate class]], @"%@", menuItem.title);
+				[titles addObject:menuItem.title];
+			}
+		}
+	}
+	NSArray<NSString *> *expectedTitles = @[@"ASCII", @"Group", @"Lock", @"Rich Text", @"Ungroup", @"Unlock"];
+	XCTAssertEqualObjects([titles sortedArrayUsingSelector:@selector(compare:)], expectedTitles);
+}
+
+
+- (void)testUnimplementedFeatureAlertNamesTheCommand {
+	NSMenuItem *groupItem = [[NSMenuItem alloc] initWithTitle:@"Group" action:@selector(showUnimplementedFeatureAlert:) keyEquivalent:@""];
+	NSAlert *alert = [self.appDelegate unimplementedFeatureAlertForMenuItem:groupItem];
+	XCTAssertEqualObjects(alert.messageText, @"\u201CGroup\u201D isn\u2019t implemented.");
+	XCTAssertTrue([alert.informativeText containsString:@"never implemented"]);
+
+	// A submenu item is named together with its parent.
+	NSMenuItem *pasteAsItem = [[NSMenuItem alloc] initWithTitle:@"Paste As" action:NULL keyEquivalent:@""];
+	NSMenu *editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
+	[editMenu addItem:pasteAsItem];
+	NSMenu *pasteAsMenu = [[NSMenu alloc] initWithTitle:@"Paste As"];
+	NSMenuItem *asciiItem = [pasteAsMenu addItemWithTitle:@"ASCII" action:@selector(showUnimplementedFeatureAlert:) keyEquivalent:@""];
+	pasteAsItem.submenu = pasteAsMenu;
+	alert = [self.appDelegate unimplementedFeatureAlertForMenuItem:asciiItem];
+	XCTAssertEqualObjects(alert.messageText, @"\u201CPaste As ASCII\u201D isn\u2019t implemented.");
+}
+
+
 @end

@@ -22,7 +22,7 @@
                                     <action selector="orderFrontStandardAboutPanel:" target="-2" id="328"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Preferences..." id="316">
+                            <menuItem title="Settings..." keyEquivalent="," id="316">
                                 <connections>
                                     <action selector="showPreferencesPanel:" target="204" id="349"/>
                                 </connections>
@@ -166,8 +166,16 @@
                             <menuItem title="Paste As" id="92">
                                 <menu key="submenu" title="Paste As" id="100">
                                     <items>
-                                        <menuItem title="ASCII" id="94"/>
-                                        <menuItem title="Rich Text" id="96"/>
+                                        <menuItem title="ASCII" id="94">
+                                            <connections>
+                                                <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-01"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Rich Text" id="96">
+                                            <connections>
+                                                <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-02"/>
+                                            </connections>
+                                        </menuItem>
                                     </items>
                                 </menu>
                             </menuItem>
@@ -464,13 +472,29 @@
                             <menuItem isSeparatorItem="YES" id="153">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Group" keyEquivalent="g" id="148"/>
-                            <menuItem title="Ungroup" keyEquivalent="G" id="154"/>
+                            <menuItem title="Group" keyEquivalent="g" id="148">
+                                <connections>
+                                    <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-03"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Ungroup" keyEquivalent="G" id="154">
+                                <connections>
+                                    <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-04"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="156">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Lock" keyEquivalent="l" id="155"/>
-                            <menuItem title="Unlock" keyEquivalent="L" id="157"/>
+                            <menuItem title="Lock" keyEquivalent="l" id="155">
+                                <connections>
+                                    <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-05"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Unlock" keyEquivalent="L" id="157">
+                                <connections>
+                                    <action selector="showUnimplementedFeatureAlert:" target="204" id="SKT-un-06"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>

@@ -60,6 +60,12 @@ NS_ASSUME_NONNULL_BEGIN
 // The "Selection Tool" action in Sketch's Tools menu.
 - (IBAction)chooseSelectionTool:(nullable id)sender;
 
+// The action of the main menu items that Apple's original sample had but never implemented: Group, Ungroup, Lock, Unlock, and Paste As ASCII or Rich Text. It tells the user that the sender's command isn't implemented.
+- (IBAction)showUnimplementedFeatureAlert:(nullable id)sender;
+
+// The alert that -showUnimplementedFeatureAlert: shows for a menu item.
+- (NSAlert *)unimplementedFeatureAlertForMenuItem:(NSMenuItem *)menuItem;
+
 @end
 
 NS_ASSUME_NONNULL_END

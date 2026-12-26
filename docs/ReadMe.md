@@ -92,11 +92,17 @@ Scripting received the most attention:
 
 ### Step 8: Review and test-first fixes
 
-The `Unit Tests` target was added early. It grew alongside the code and now has nearly 200 XCTest cases that run inside the app. Near the end, an LLM reviewed the whole path from the scripting definition through its implementation, and also looked at printing, saving and opening, and data races. The review found ten problems. Each was fixed test-first: write a test that fails, confirm that it fails against the old code, fix the code, and run the whole suite. Each fix was committed as its own change. Examples include printing on a background thread, upside-down images in TIFFs, unbounded TIFF sizes, files that weren't images being accepted by paste and drag and drop, and script changes to text that couldn't be undone correctly.
+The `Unit Tests` target was added early. It grew alongside the code and now has 200 XCTest cases that run inside the app. Near the end, an LLM reviewed the whole path from the scripting definition through its implementation, and also looked at printing, saving and opening, and data races. The review found ten problems. Each was fixed test-first: write a test that fails, confirm that it fails against the old code, fix the code, and run the whole suite. Each fix was committed as its own change. Examples include printing on a background thread, upside-down images in TIFFs, unbounded TIFF sizes, files that weren't images being accepted by paste and drag and drop, and script changes to text that couldn't be undone correctly.
 
 ### Step 9: A new app icon
 
 The old app icon, `Draw2App.icns`, was a flat image. Current macOS puts icons like that inside a gray squircle (a rounded square). To break out of squircle jail, the app now has a new icon made in Icon Composer: `Resources/Sketch.icon`. It has a blue gradient background and separate layers for a drawing, a grid, a compass and a pencil, so macOS can draw it with the system's current icon style. The asset catalog compiler adds the icon to the app, so `CFBundleIconFile` was removed from `SKTInfo.plist`. The document icon, `Draw2File.icns`, didn't change.
+
+### Step 10: Small updates and menu items that were never implemented
+
+The app menu's Preferences item is now Settings, with the standard Command-comma shortcut, as on macOS 13 and later. The Info.plist lost the obsolete `CFBundleSignature` creator code, its development region became `en`, and its version numbers now come from the build settings. Modules are turned on, so the frameworks link automatically.
+
+Apple's original sample has some menu items that it never implemented: Group, Ungroup, Lock and Unlock in the Format menu, and Paste As ASCII or Rich Text in the Edit menu. Grouping and locking are listed as future work in the sample's to-do list, `Notes/ToDo-Legacy.txt`. This project doesn't implement them either, because of goal 4. They were always dimmed before. Now they are enabled, and choosing one shows an alert that says the command isn't implemented.
 
 ### How LLMs were used
 

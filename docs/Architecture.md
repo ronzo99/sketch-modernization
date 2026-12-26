@@ -10,14 +10,14 @@ Sketch is an Objective-C AppKit app built on the document architecture. It follo
 - **Model controller:** `SKTDocument` owns the array of graphics, reads and writes files, registers undo, and exports and prints.
 - **View controller:** `SKTWindowController` sets up the bindings between the document, the selection and the views of one window.
 - **Views:** `SKTGraphicView` draws the graphics and handles the mouse, the keyboard, copy and paste, and drag and drop. `SKTZoomingScrollView` zooms it. `SKTRenderingView` draws graphics for export and printing.
-- **Panels:** the tool palette, the graphics inspector, the grid panel and the preferences panel. `SKTAppDelegate` owns all four.
+- **Panels:** the tool palette, the graphics inspector, the grid panel and the settings panel (`Preferences.xib`). `SKTAppDelegate` owns all four.
 - **Scripting:** `Sketch.sdef` and the `<Class>+Scripting` categories make the document and its graphics scriptable with AppleScript. See [Scriptability.md](Scriptability.md).
 
 ## Source layout
 
 | Folder | Contents |
 |---|---|
-| `Sketch/App Delegate/` | `SKTAppDelegate`: the panels, the autosave preferences, and the Tools menu. |
+| `Sketch/App Delegate/` | `SKTAppDelegate`: the panels, the autosave settings, the Tools menu, and the alert for menu items that were never implemented. |
 | `Sketch/Controllers/` | `SKTWindowController` (one per document window) and `SKTToolPaletteController` (the shared tool palette). |
 | `Sketch/Graphics/` | `SKTGraphic` and its subclasses `SKTBox`, `SKTOval`, `SKTLine`, `SKTText` and `SKTImage`. |
 | `Sketch/Models/` | `SKTDocument`, `SKTGrid`, and `SKTError` (the error domain and codes). |
@@ -154,11 +154,12 @@ Copy uses the same PDF and TIFF code, so the pasteboard gets the same images as 
 
 `SKTGrid` holds the color, spacing and on/off settings of one window's grid. It can constrain a point, align a rectangle, and draw itself. When the user changes a setting, it shows itself briefly with a timer, even if it is hidden. Its `"any"` key changes whenever any of its settings change, and the graphic view observes that key to redraw.
 
-## Panels and preferences
+## Panels and settings
 
 - `SKTToolPaletteController` is a shared `NSWindowController` with five buttons. It records the selected tool's graphic class and posts `SKTSelectedToolDidChangeNotification` when it changes.
-- The inspector, grid panel and preferences panel are plain `NSWindowController` objects that load their xibs. All of their logic is in bindings.
+- The inspector, grid panel and settings panel are plain `NSWindowController` objects that load their xibs. All of their logic is in bindings.
 - `SKTAppDelegate` creates the panel controllers when they are first needed. It registers the autosave defaults and binds the document controller's autosaving delay to `NSUserDefaultsController`.
+- Some main menu items were never implemented in Apple's sample: Group, Ungroup, Lock and Unlock in the Format menu, and Paste As ASCII or Rich Text in the Edit menu. Their action, `-[SKTAppDelegate showUnimplementedFeatureAlert:]`, shows an alert that says so.
 
 ## Scripting
 
