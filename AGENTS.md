@@ -52,4 +52,4 @@ AppleScript support is defined only by `Sketch.sdef` (`OSAScriptingDefinition` i
 
 ## Git
 
-Commit directly to `main`. The remote is `origin` (GitHub). This repo's `user.email` is set to the GitHub noreply address, because GitHub rejects pushes that expose the private email.
+Commit directly to `main`. The remote is `origin` (GitHub). This repo's `user.email` is set to the GitHub noreply address, because GitHub rejects pushes that expose the private email. Its `user.name` is set locally to the GitHub username `ronzo99`, which overrides the global git config, so that no real name appears in commits. Keep personal names out of commits, files and identifiers such as bundle IDs.
