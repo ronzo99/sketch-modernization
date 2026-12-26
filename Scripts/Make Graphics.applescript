@@ -27,6 +27,17 @@ tell application "Sketch"
 			# can't set fill color on a line
 		end tell
 		
+		set aTextArea to make new text area ¬
+			with properties {x position:20, y position:340, width:600, height:100} ¬
+			with data "Hello, Sketch!"
+		
+		tell aTextArea
+			set text contents to "Hello, Sketch!"
+			set font to "Helvetica-Bold"
+			set size to 40
+		end tell
+		
+		set aList to graphic objects
 		
 	end tell
 end tell
