@@ -110,4 +110,52 @@
 }
 
 
+// Graphics at lower indexes are in front.
+- (NSArray<SKTGraphic *> *)overlappingRedOverBlueSquares {
+	return @[[self rectangleWithBounds:NSMakeRect(0.0, 0.0, 20.0, 20.0) color:[NSColor redColor]], [self rectangleWithBounds:NSMakeRect(10.0, 10.0, 20.0, 20.0) color:[NSColor blueColor]]];
+}
+
+
+- (void)testTIFFDrawsTheFirstGraphicInFront {
+	NSArray<SKTGraphic *> *graphics = [self overlappingRedOverBlueSquares];
+	NSRect canvasBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
+	NSBitmapImageRep *bitmap = [self bitmapFromTIFFData:[SKTRenderingView tiffDataWithGraphics:graphics error:NULL]];
+	[self assertColor:[self colorInBitmap:bitmap atCanvasPoint:NSMakePoint(15.0, 15.0) canvasBounds:canvasBounds] isCloseToRed:1.0 green:0.0 blue:0.0];
+	[self assertColor:[self colorInBitmap:bitmap atCanvasPoint:NSMakePoint(25.0, 25.0) canvasBounds:canvasBounds] isCloseToRed:0.0 green:0.0 blue:1.0];
+}
+
+
+- (void)testPDFCoversTheDrawingBounds {
+	NSArray<SKTGraphic *> *graphics = [self redAndBlueSquares];
+	NSData *pdfData = [SKTRenderingView pdfDataWithGraphics:graphics];
+	NSPDFImageRep *pdf = [NSPDFImageRep imageRepWithData:pdfData];
+	XCTAssertNotNil(pdf);
+	XCTAssertTrue(NSEqualSizes(pdf.bounds.size, [SKTGraphic drawingBoundsOfGraphics:graphics].size));
+}
+
+
+// Printing draws the view itself: a white page with the first graphic in front.
+- (void)testViewDrawsAWhitePageWithTheFirstGraphicInFront {
+	SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:NSMakeRect(0.0, 0.0, 40.0, 40.0) graphics:[self overlappingRedOverBlueSquares] printJobTitle:@"Title"];
+	// Render into a bitmap with a known color space, because one from -bitmapImageRepForCachingDisplayInRect: holds the display's colors but doesn't always say so.
+	NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:40 pixelsHigh:40 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
+	[view displayRectIgnoringOpacity:view.bounds inContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap]];
+	NSRect canvasBounds = view.bounds;
+	NSColor *(^colorAt)(CGFloat, CGFloat) = ^(CGFloat x, CGFloat y) {
+		return [self colorInBitmap:bitmap atCanvasPoint:NSMakePoint(x, y) canvasBounds:canvasBounds];
+	};
+	[self assertColor:colorAt(15.0, 15.0) isCloseToRed:1.0 green:0.0 blue:0.0];
+	[self assertColor:colorAt(25.0, 25.0) isCloseToRed:0.0 green:0.0 blue:1.0];
+	[self assertColor:colorAt(35.0, 5.0) isCloseToRed:1.0 green:1.0 blue:1.0];
+}
+
+
+- (void)testViewOverrides {
+	SKTRenderingView *view = [[SKTRenderingView alloc] initWithFrame:NSMakeRect(0.0, 0.0, 40.0, 40.0) graphics:@[] printJobTitle:@"My Sketch"];
+	XCTAssertEqualObjects(view.printJobTitle, @"My Sketch");
+	XCTAssertTrue(view.flipped);
+	XCTAssertTrue(view.opaque);
+}
+
+
 @end

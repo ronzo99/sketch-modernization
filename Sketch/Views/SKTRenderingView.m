@@ -54,10 +54,24 @@
 static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
 
+@interface SKTRenderingView ()
+
+// The graphics that were specified at initialization time.
+@property (nonatomic, readonly, copy) NSArray<SKTGraphic *> *graphics;
+
+// An override of the NSView property, which returns the title that was specified at initialization time.
+@property (readonly, copy) NSString *printJobTitle;
+
+@end
+
+
 @implementation SKTRenderingView
 
+// NSView declares printJobTitle, so it isn't synthesized automatically.
+@synthesize printJobTitle = _printJobTitle;
 
-+ (NSData *)pdfDataWithGraphics:(NSArray *)graphics {
+
++ (NSData *)pdfDataWithGraphics:(NSArray<SKTGraphic *> *)graphics {
 
 	// Create a view that will be used just for making PDF.
 	NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
@@ -68,7 +82,7 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 }
 
 
-+ (NSData *)tiffDataWithGraphics:(NSArray *)graphics error:(NSError **)outError {
++ (NSData *)tiffDataWithGraphics:(NSArray<SKTGraphic *> *)graphics error:(NSError **)outError {
 
 	// How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...)
 	NSData *tiffData = nil;
@@ -79,33 +93,31 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 		NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
 		NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
 		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
-		[bitmap setSize:bounds.size];
+		bitmap.size = bounds.size;
 
 		// Prepare to draw in the bitmap.
 		[NSGraphicsContext saveGraphicsState];
 		NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
-		[NSGraphicsContext setCurrentContext:currentContext];
+		NSGraphicsContext.currentContext = currentContext;
 
 		// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place. Sketch's coordinate system is flipped, so flip it.
 		NSAffineTransform *transform = [NSAffineTransform transform];
-		[transform translateXBy:0.0f yBy:bounds.size.height];
-		[transform scaleXBy:1.0f yBy:-1.0f];
-		[transform translateXBy:(0.0f - bounds.origin.x) yBy:(0.0f - bounds.origin.y)];
+		[transform translateXBy:0.0 yBy:NSHeight(bounds)];
+		[transform scaleXBy:1.0 yBy:-1.0];
+		[transform translateXBy:-NSMinX(bounds) yBy:-NSMinY(bounds)];
 		[transform concat];
 	
-		// Draw the graphics back to front.
-		NSUInteger graphicIndex = [graphics count];
-		while (graphicIndex-->0) {
-			SKTGraphic *graphic = [graphics objectAtIndex:graphicIndex];
+		// Draw the graphics back to front. In Sketch the frontmost graphics have the lowest indexes.
+		for (SKTGraphic *graphic in graphics.reverseObjectEnumerator) {
 			[currentContext saveGraphicsState];
-			[NSBezierPath clipRect:[graphic drawingBounds]];
+			[NSBezierPath clipRect:graphic.drawingBounds];
 			[graphic drawContentsInView:nil isBeingCreateOrEdited:NO];
 			[currentContext restoreGraphicsState];
 		}
 	
 		// We're done drawing.
 		[NSGraphicsContext restoreGraphicsState];
-		tiffData = [bitmap TIFFRepresentation];
+		tiffData = bitmap.TIFFRepresentation;
 	
 	} else if (outError) {
 	
@@ -118,7 +130,7 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 }
 
 
-- (id)initWithFrame:(NSRect)frame graphics:(NSArray *)graphics printJobTitle:(NSString *)printJobTitle {
+- (instancetype)initWithFrame:(NSRect)frame graphics:(NSArray<SKTGraphic *> *)graphics printJobTitle:(NSString *)printJobTitle {
 
 	// Do the regular Cocoa thing.
 	self = [super initWithFrame:frame];
@@ -135,15 +147,13 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 - (void)drawRect:(NSRect)rect {
 
 	// Draw the background background.
-	[[NSColor whiteColor] set];
+	[NSColor.whiteColor set];
 	NSRectFill(rect);
     
 	// Draw every graphic that intersects the rectangle to be drawn. In Sketch the frontmost graphics have the lowest indexes.
-	NSGraphicsContext *currentContext = [NSGraphicsContext currentContext];
-	NSInteger graphicCount = [_graphics count];
-	for (NSInteger index = graphicCount - 1; index>=0; index--) {
-		SKTGraphic *graphic = [_graphics objectAtIndex:index];
-		NSRect graphicDrawingBounds = [graphic drawingBounds];
+	NSGraphicsContext *currentContext = NSGraphicsContext.currentContext;
+	for (SKTGraphic *graphic in self.graphics.reverseObjectEnumerator) {
+		NSRect graphicDrawingBounds = graphic.drawingBounds;
 		if (NSIntersectsRect(rect, graphicDrawingBounds)) {
 
 			// Draw the graphic.
@@ -172,15 +182,6 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 
 	// Our override of -drawRect: always draws a background.
 	return YES;
-
-}
-
-
-// An override of the NSView method.
-- (NSString *)printJobTitle {
-    
-	// Do the regular Cocoa thing.
-	return _printJobTitle;
 
 }
 
