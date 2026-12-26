@@ -1,0 +1,102 @@
+# Sketch Modernization
+
+Update the Sketch demo project to Xcode 27 to run on macOS 27 or later.
+
+## The Journey
+
+This project started with Apple's classic **Sketch** sample code (version 1.8, 2012). Sketch is a small vector drawing app written in Objective-C with AppKit. It shows the document architecture, KVO and Cocoa bindings, undo, copy and paste, drag and drop, printing, and AppleScript support. The goal was to make it build without warnings with Xcode 27 and run on macOS 27, while staying close to the original design. Most of the work was done with large language model (LLM) coding assistants working inside Xcode. A person set the direction, reviewed every change, and decided what to commit.
+
+### Where it started
+
+The original sample was a good example of Cocoa programming at the time, but more than a decade of macOS releases had passed it by:
+
+- Manual memory management (retain, release and autorelease), with ivars in the headers.
+- Interface files in Interface Builder 2 and 3 `.nib` folders, with fixed frames and 10.3 to 10.5 deployment targets.
+- AppleScript support in both a `.sdef` and the older `.scriptSuite` and `.scriptTerminology` files.
+- A prefix header, a flat source folder, and mixed space-and-tab indentation.
+- Many APIs that are now deprecated: old event masks and pasteboard type names, `NSArchiver`, `-[NSImage lockFocus]`, `NSMatrix`, `-[NSDocument fileName]`, informal delegate protocols, and more.
+- No unit tests.
+
+### Step 1: A clean build
+
+The first goal was a build with no warnings. Deprecated AppKit and Foundation calls were replaced with their modern equivalents. Examples: file URLs instead of file name pasteboard types, Uniform Type Identifiers (`UTType`) instead of `NSWorkspace` type checks, keyed archiving, current color space conversion, and the formal `NSMenuItemValidation`, `NSColorChanging` and `NSTextStorageDelegate` protocols. The build has stayed warning-free since then. Deprecations are fixed by moving to the modern API, never by silencing the compiler.
+
+One finding from this step is worth knowing: clang hides deprecation warnings inside every `-validateMenuItem:` body. The SDK still declares that method in a deprecated `NSObject` category. So old constants such as `NSOnState` built without any warning and had to be found by reading the code.
+
+### Step 2: Project layout
+
+The project was reorganized so that its folders match its structure:
+
+- Sources moved into `Sketch/`, grouped into `App Delegate`, `Controllers`, `Graphics`, `Models`, `Scriptability` and `Views`.
+- Icons, images, xibs and strings moved into `Resources/`. `SKTMain.m` and `SKTInfo.plist` moved into `Supporting Files/`.
+- The groups became folder references, so a file placed in a folder joins the target automatically.
+- The prefix header was removed. Each file now imports what it needs.
+- A `.gitignore`, the `LICENSE` file, and the `AGENTS.md` guide for coding agents were added.
+- Indentation became one tab per level. That change was whitespace only.
+
+### Step 3: Modern Objective-C
+
+The code was brought up to current Objective-C, one area at a time:
+
+- **ARC.** Manual memory management was removed. Back-references and timers became weak, and KVO contexts became self-pointing `static void *` values.
+- **Properties.** Header ivars became `@property` declarations, with private state in class extensions.
+- **Type information.** Generics, nullability annotations, `instancetype`, `NS_ENUM` and `NS_ERROR_ENUM` were added, along with `NSErrorDomain` and `NSBindingName` constants.
+- **Blocks and GCD.** Undo registration, timers and deferred updates use blocks and `dispatch_async` instead of target-selector pairs and `performSelector:afterDelay:`.
+- **Style.** The code uses literals, subscripting and for-in loops, and dot syntax for class getters such as `NSColor.whiteColor`.
+
+Each class was modernized in its own change, together with tests for it. This work also found real bugs. The 10% zoom factor was 0.1000000015 because of a float literal. The Make Same Height undo action was named "Make Same Width". The Grid Options panel didn't reopen where it was. And scripts saw pure red as `{64614, 0, 1765}` because colors were converted to generic RGB instead of sRGB.
+
+### Step 4: Interface files
+
+The six legacy `.nib` folders were converted to `.xib` files and given Auto Layout constraints. The exceptions are the views that code sizes itself: the drawing view, and the scrollers and zoom pop-up of the zooming scroll view. The old number formatters became locale-aware decimal formatters. The tool palette's `NSMatrix` was replaced with five buttons in an `NSStackView`, each with a title that VoiceOver reads.
+
+### Step 5: Safe file and pasteboard data
+
+Documents and the pasteboard carry data from outside the app, so reading them was made safe:
+
+- Colors, images, text and print info are archived with secure coding. They are read back only as the class the caller expects. Damaged data is skipped instead of crashing the app.
+- The legacy `NSArchiver` read path was removed, because it can't limit which classes it creates.
+- When reading graphics, a class name in the data is used only if it names a concrete Sketch graphic class.
+- Reading rejects property lists that aren't dictionaries, document types the app doesn't declare, files from a newer version of Sketch, and bounds that aren't finite numbers.
+
+### Step 6: Drawing, export and printing
+
+TIFF export no longer uses `-[NSImage lockFocus]`, which made output that depended on the Mac's display. It now draws into a fixed sRGB bitmap at two pixels per point, through a flipped graphics context, so images and text are drawn the right way up. Exports that would be too large to draw fail with an error instead of exhausting memory. Printing no longer runs on a separate thread, because it drew the live document while the user could still edit it.
+
+### Step 7: AppleScript
+
+Scripting received the most attention:
+
+- **Definition.** `Sketch.sdef` is now the only scripting definition. It is valid against the current `sdef.dtd`, and a build phase checks it on every build.
+- **Code layout.** The scripting code moved into `<Class>+Scripting` categories in `Sketch/Scriptability/`.
+- **Errors.** Unknown keys and bad values now fail the script command with a clear error instead of raising an exception.
+- **Names.** The `rectangle` and `circle` classes were renamed `box` and `oval`, to match what they draw. They keep their four-character codes, so compiled scripts still work.
+- **Unique IDs.** Each graphic has a stable unique ID, so the result of `make new oval` doesn't depend on drawing order.
+- **Text areas.** A script can make a text area with its text, font, size and colors in one command.
+- **Image files.** An image's file can be changed by a script, and the change can be undone.
+- **Order.** New graphics are placed next to others of their kind.
+- **Sample script.** `Scripts/Make Graphics.applescript` shows how to drive the app from a script.
+
+### Step 8: Review and test-first fixes
+
+The `Unit Tests` target was added early. It grew alongside the code and now has nearly 200 XCTest cases that run inside the app. Near the end, an LLM reviewed the whole path from the scripting definition through its implementation, and also looked at printing, saving and opening, and data races. The review found ten problems. Each was fixed test-first: write a test that fails, confirm that it fails against the old code, fix the code, and run the whole suite. Each fix was committed as its own change. Examples include printing on a background thread, upside-down images in TIFFs, unbounded TIFF sizes, files that weren't images being accepted by paste and drag and drop, and script changes to text that couldn't be undone correctly.
+
+### How LLMs were used
+
+Two assistants did the work:
+
+- **GitHub Copilot** helped early on with project settings and the inspector panel layout.
+- **Claude Code**, running inside Xcode through the Xcode Coding Assistant, did most of the modernization. Through Xcode's tools it could build the project, list Xcode's issues, run unit tests, search Apple's current documentation, and try small pieces of code. So each change was checked against the real compiler and test results, not only by reading it.
+
+A few practices worked well:
+
+- **A written project guide.** `AGENTS.md` records the conventions: tabs, dot syntax for class getters, ASCII source text, no warning suppression, and how undo and scripting work. Every session starts from the same rules and design notes, and the guide is updated whenever the design changes.
+- **Small, focused commits.** Each commit does one thing and explains why in its message, so the history reads as a record of decisions.
+- **Tests as the source of truth.** A bug counts as fixed only when a test that failed now passes, and the full suite and the warning list are checked before each commit.
+- **A person in charge.** The assistants proposed and made changes. A person decided the scope, reviewed the results, corrected the style, and chose what to commit.
+
+The LLMs were most useful for broad, careful work that would be tedious by hand: replacing deprecated APIs across the whole project, converting to ARC and properties, and reviewing the code for bugs. They also caught problems that the original sample had carried for years.
+
+## License
+
+This is a modified version of Apple's "Sketch" sample code (Copyright (C) 2012 Apple Inc.), redistributed under Apple's sample code license. See [LICENSE](../LICENSE) for the full terms. This project is not affiliated with or endorsed by Apple.
