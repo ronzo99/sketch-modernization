@@ -52,6 +52,11 @@
 @implementation NSColor(SKTScripting)
 
 
+// The largest value of a 16-bit RGBColor component.
+static const CGFloat SKTRGBColorComponentMaximum = 65535.0;
+
+
+// Sketch's colors are sRGB, so the components that scripts get and set are sRGB components too. That way a script sees the same values as the color panel's RGB sliders, and pure red is {65535, 0, 0}.
 + (NSColor *)scriptingRGBColorWithDescriptor:(NSAppleEventDescriptor *)inDescriptor {
 
 	// We're expected to handle everything that can be coerced to RGB colors, not just RGB colors.
@@ -60,10 +65,11 @@
 	if (rgbColorDescriptor) {
 
 		// RGBColors contain 16-bit red, green, and blue components. Don't trust structures found in Apple event descriptors though.
-		NSData *descriptorData = [rgbColorDescriptor data];
-		if ([descriptorData length]==sizeof(RGBColor)) {
-			const RGBColor *qdColor = (const RGBColor *)[descriptorData bytes];
-			color = [NSColor colorWithCalibratedRed:((CGFloat)qdColor->red / 65535.0f) green:((CGFloat)qdColor->green / 65535.0f) blue:((CGFloat)qdColor->blue / 65535.0f) alpha:1.0];
+		NSData *descriptorData = rgbColorDescriptor.data;
+		if (descriptorData.length==sizeof(RGBColor)) {
+			RGBColor rgbColor;
+			[descriptorData getBytes:&rgbColor length:sizeof(rgbColor)];
+			color = [NSColor colorWithSRGBRed:(rgbColor.red / SKTRGBColorComponentMaximum) green:(rgbColor.green / SKTRGBColorComponentMaximum) blue:(rgbColor.blue / SKTRGBColorComponentMaximum) alpha:1.0];
 		}
 
 	}
@@ -74,13 +80,15 @@
 
 - (NSAppleEventDescriptor *)scriptingRGBColorDescriptor {
 
-	// RGBColors contain 16-bit red, green, and blue components.
-	NSColor *colorAsCalibratedRGB = [self colorUsingColorSpace:[NSColorSpace genericRGBColorSpace]];
-	RGBColor qdColor;
-	qdColor.red = (unsigned short)([colorAsCalibratedRGB redComponent] * 65535.0f);
-	qdColor.green = (unsigned short)([colorAsCalibratedRGB greenComponent] * 65535.0f);
-	qdColor.blue = (unsigned short)([colorAsCalibratedRGB blueComponent] * 65535.0f);
-	return [NSAppleEventDescriptor descriptorWithDescriptorType:typeRGBColor bytes:&qdColor length:sizeof(RGBColor)];
+	// RGBColors contain 16-bit red, green, and blue components. Round them, so that converting a descriptor to a color and back gives the same components. A color that can't be converted to sRGB, like a pattern, becomes black.
+	NSColor *sRGBColor = [self colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+	RGBColor rgbColor = {0, 0, 0};
+	if (sRGBColor) {
+		rgbColor.red = (unsigned short)lround(fmin(fmax(sRGBColor.redComponent, 0.0), 1.0) * SKTRGBColorComponentMaximum);
+		rgbColor.green = (unsigned short)lround(fmin(fmax(sRGBColor.greenComponent, 0.0), 1.0) * SKTRGBColorComponentMaximum);
+		rgbColor.blue = (unsigned short)lround(fmin(fmax(sRGBColor.blueComponent, 0.0), 1.0) * SKTRGBColorComponentMaximum);
+	}
+	return [NSAppleEventDescriptor descriptorWithDescriptorType:typeRGBColor bytes:&rgbColor length:sizeof(rgbColor)];
 
 }
 

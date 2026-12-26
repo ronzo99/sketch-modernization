@@ -47,26 +47,19 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface SKTAppDelegate : NSObject<NSMenuItemValidation> {
-	@private
-	NSWindowController *_preferencesPanelController;
-	NSWindowController *_graphicsInspectorController;
-	NSWindowController *_gridInspectorController;
+NS_ASSUME_NONNULL_BEGIN
 
-	// Values that come from the user defaults, via the key-value bindings that we set up in -applicationWillFinishLaunching:. It might be a little more natural to put this functionality in a subclass of NSDocumentController, but it doesn't make a big difference. At the time these were added Sketch had no subclass of SKTDocumentController. Now that it has one it's not worthwhile to move this stuff.
-	BOOL _autosaves;
-	NSTimeInterval _autosavingDelay;
-
-}
+@interface SKTAppDelegate : NSObject <NSApplicationDelegate, NSMenuItemValidation>
 
 // Actions that show or hide various panels. In Sketch each is the target of a main menu item.
-- (IBAction)showPreferencesPanel:(id)sender;
-- (IBAction)showOrHideGraphicsInspector:(id)sender;
-- (IBAction)showOrHideGridInspector:(id)sender;
-- (IBAction)showOrHideToolPalette:(id)sender;
+- (IBAction)showPreferencesPanel:(nullable id)sender;
+- (IBAction)showOrHideGraphicsInspector:(nullable id)sender;
+- (IBAction)showOrHideGridInspector:(nullable id)sender;
+- (IBAction)showOrHideToolPalette:(nullable id)sender;
 
 // The "Selection Tool" action in Sketch's Tools menu.
-- (IBAction)chooseSelectionTool:(id)sender;
+- (IBAction)chooseSelectionTool:(nullable id)sender;
 
 @end
 
+NS_ASSUME_NONNULL_END
