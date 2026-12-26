@@ -852,4 +852,54 @@
 }
 
 
+#pragma mark *** Accessibility ***
+
+
+- (void)testTheViewIsALabeledLayoutArea {
+	XCTAssertTrue(self.view.isAccessibilityElement);
+	XCTAssertEqualObjects(self.view.accessibilityRole, NSAccessibilityLayoutAreaRole);
+	XCTAssertEqualObjects(self.view.accessibilityLabel, @"Drawing");
+}
+
+
+- (void)testEachGraphicIsALabeledAccessibilityChild {
+	SKTText *text = [[SKTText alloc] init];
+	text.bounds = NSMakeRect(20.0, 20.0, 200.0, 100.0);
+	[text setValue:[[NSAttributedString alloc] initWithString:@"Hello"] forKey:SKTTextUndoContentsKey];
+	SKTGraphic *box = [self boxWithBounds:NSMakeRect(10.0, 20.0, 30.0, 40.0)];
+	[self addGraphics:@[box, text]];
+
+	NSArray *children = self.view.accessibilityChildren;
+	XCTAssertEqual(children.count, 2);
+	XCTAssertEqualObjects([children[0] accessibilityRole], NSAccessibilityLayoutItemRole);
+	XCTAssertEqualObjects([children[0] accessibilityLabel], @"Box");
+	XCTAssertNil([children[0] accessibilityValue]);
+	XCTAssertEqualObjects([children[1] accessibilityLabel], @"Text");
+	XCTAssertEqualObjects([children[1] accessibilityValue], @"Hello");
+	XCTAssertEqual([children[0] accessibilityParent], self.view);
+	XCTAssertTrue(NSEqualRects([children[0] accessibilityFrame], NSAccessibilityFrameInView(self.view, box.bounds)));
+
+	// The same graphic keeps the same element.
+	XCTAssertEqual(self.view.accessibilityChildren[0], children[0]);
+}
+
+
+- (void)testAccessibilitySelectionMatchesTheViewSelection {
+	NSArray<SKTGraphic *> *boxes = [self addThreeSelectedBoxes];
+	NSArray *children = self.view.accessibilityChildren;
+	XCTAssertEqualObjects(self.view.accessibilitySelectedChildren, children);
+
+	[children[1] setAccessibilitySelected:NO];
+	NSMutableIndexSet *expectedIndexes = [NSMutableIndexSet indexSetWithIndex:0];
+	[expectedIndexes addIndex:2];
+	XCTAssertEqualObjects(self.graphicsController.selectionIndexes, expectedIndexes);
+	XCTAssertFalse([children[1] isAccessibilitySelected]);
+	XCTAssertTrue([children[2] isAccessibilitySelected]);
+	XCTAssertEqualObjects(self.view.accessibilitySelectedChildren, (@[children[0], children[2]]));
+
+	[children[1] setAccessibilitySelected:YES];
+	XCTAssertEqual(self.graphicsController.selectionIndexes.count, boxes.count);
+}
+
+
 @end

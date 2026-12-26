@@ -53,6 +53,7 @@
 	XCTAssertEqualObjects(popUpButton.itemTitles, (@[@"10%", @"25%", @"50%", @"75%", @"100%", @"125%", @"150%", @"200%", @"400%", @"800%", @"1600%"]));
 	XCTAssertEqualObjects([popUpButton.itemArray valueForKey:@"representedObject"], (@[@0.1, @0.25, @0.5, @0.75, @1.0, @1.25, @1.5, @2.0, @4.0, @8.0, @16.0]));
 	XCTAssertEqualObjects(popUpButton.titleOfSelectedItem, @"100%");
+	XCTAssertEqualObjects(popUpButton.accessibilityLabel, @"Zoom");
 	[scrollView unbind:SKTZoomingScrollViewFactor];
 }
 

@@ -39,6 +39,7 @@
                         <rect key="frame" x="65" y="221" width="52" height="39"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                        <accessibility description="Fill Color"/>
                         <connections>
                             <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingFill" id="102"/>
                             <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.fillColor" id="84"/>
@@ -62,6 +63,7 @@
                         <rect key="frame" x="234" y="221" width="52" height="39"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <color key="color" red="1" green="1" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                        <accessibility description="Line Color"/>
                         <connections>
                             <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="104"/>
                             <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeColor" id="86"/>
@@ -81,6 +83,7 @@
                                     <sliderCell key="cell" continuous="YES" alignment="left" maxValue="18" tickMarkPosition="below" sliderType="linear" id="128">
                                         <font key="font" metaFont="system"/>
                                     </sliderCell>
+                                    <accessibility description="Line Width"/>
                                     <connections>
                                         <binding destination="78" name="enabled" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="105"/>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="90"/>
@@ -99,6 +102,7 @@
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                    <accessibility description="Line Width"/>
                                     <connections>
                                         <binding destination="78" name="editable" keyPath="mainWindow.windowController.graphicsController.selection.drawingStroke" id="106"/>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.strokeWidth" id="92"/>
@@ -127,6 +131,7 @@
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                    <accessibility description="Width"/>
                                     <connections>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.width" id="112">
                                             <dictionary key="options">
@@ -166,6 +171,7 @@
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                    <accessibility description="X"/>
                                     <connections>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.xPosition" id="111">
                                             <dictionary key="options">
@@ -196,6 +202,7 @@
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                    <accessibility description="Y"/>
                                     <connections>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.yPosition" id="113">
                                             <dictionary key="options">
@@ -226,6 +233,7 @@
                                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                    <accessibility description="Height"/>
                                     <connections>
                                         <binding destination="78" name="value" keyPath="mainWindow.windowController.graphicsController.selection.height" id="114">
                                             <dictionary key="options">

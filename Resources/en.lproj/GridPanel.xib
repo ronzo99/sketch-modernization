@@ -31,6 +31,7 @@
                                 <colorWell translatesAutoresizingMaskIntoConstraints="NO" id="13">
                                     <rect key="frame" x="59" y="24" width="53" height="30"/>
                                     <color key="color" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                    <accessibility description="Grid Color"/>
                                     <connections>
                                         <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.canSetColor" id="63"/>
                                         <binding destination="32" name="value" keyPath="mainWindow.windowController.grid.color" id="64"/>
@@ -73,6 +74,7 @@
                                     <sliderCell key="cell" continuous="YES" alignment="left" maxValue="72" doubleValue="9" tickMarkPosition="below" numberOfTickMarks="17" sliderType="linear" id="73">
                                         <font key="font" metaFont="system"/>
                                     </sliderCell>
+                                    <accessibility description="Grid Spacing"/>
                                     <connections>
                                         <binding destination="32" name="enabled" keyPath="mainWindow.windowController.grid.canSetSpacing" id="66"/>
                                         <binding destination="32" name="value" keyPath="mainWindow.windowController.grid.spacing" id="65"/>

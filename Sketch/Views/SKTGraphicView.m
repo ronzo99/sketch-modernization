@@ -50,6 +50,7 @@
 #import "SKTGrid.h"
 #import "SKTImage.h"
 #import "SKTRenderingView.h"
+#import "SKTText.h"
 #import "SKTToolPaletteController.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
@@ -82,7 +83,22 @@ static const NSEventMask SKTGraphicViewMouseTrackingEventMask = NSEventMaskLeftM
 @end
 
 
+// The accessibility element that presents one graphic of a graphic view to VoiceOver and other assistive apps. A graphic view keeps one per graphic, so the element stays the same object for as long as its graphic is in the view.
+@interface SKTGraphicAccessibilityElement : NSAccessibilityElement
+
+- (instancetype)initWithGraphic:(SKTGraphic *)graphic view:(SKTGraphicView *)view;
+
+// Both are weak. The view owns the element, and the document owns the graphic.
+@property (nonatomic, readonly, weak, nullable) SKTGraphic *graphic;
+@property (nonatomic, readonly, weak, nullable) SKTGraphicView *view;
+
+@end
+
+
 @interface SKTGraphicView ()
+
+// The accessibility elements of the graphics, created when assistive apps ask for them.
+@property (nonatomic, nullable) NSMapTable<SKTGraphic *, SKTGraphicAccessibilityElement *> *accessibilityElementsByGraphic;
 
 // Information that is recorded when the "graphics" and "selectionIndexes" bindings are established. Notice that we don't keep around copies of the actual graphics array and selection indexes. Those would just be unnecessary (as far as we know, so far, without having ever done any relevant performance measurement) caches of values that really live in the bound-to objects.
 @property (nonatomic, nullable) NSObject *graphicsContainer;
@@ -372,6 +388,15 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 				[self stopEditing];
 			}
 
+			// Tell assistive apps that the removed graphics' elements are gone.
+			for (SKTGraphic *graphic in oldGraphics) {
+				SKTGraphicAccessibilityElement *element = [self.accessibilityElementsByGraphic objectForKey:graphic];
+				if (element) {
+					[self.accessibilityElementsByGraphic removeObjectForKey:graphic];
+					NSAccessibilityPostNotification(element, NSAccessibilityUIElementDestroyedNotification);
+				}
+			}
+
 		}
 
 		// Have graphics been added to the bound-to container?
@@ -402,6 +427,9 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 			}
 
 		}
+
+		// The view's accessibility children are the graphics, so they've changed.
+		NSAccessibilityPostNotification(self, NSAccessibilityLayoutChangedNotification);
 
 	} else if (context==SKTGraphicViewIndividualGraphicObservationContext) {
 
@@ -447,6 +475,9 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 		} else {
 			self.needsDisplay = YES;
 		}
+
+		// The selected graphics are the view's selected accessibility children.
+		NSAccessibilityPostNotification(self, NSAccessibilitySelectedChildrenChangedNotification);
 
 	} else if (context==SKTGraphicViewAnyGridPropertyObservationContext) {
 
@@ -1577,6 +1608,153 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 	NSScrollView *enclosingScrollView = self.enclosingScrollView;
 	enclosingScrollView.rulersVisible = !enclosingScrollView.rulersVisible;
 
+}
+
+
+#pragma mark *** Accessibility ***
+
+
+// The view is a layout area whose children are its graphics, so VoiceOver users can find, read and select them.
+- (BOOL)isAccessibilityElement {
+	return YES;
+}
+
+
+- (NSAccessibilityRole)accessibilityRole {
+	return NSAccessibilityLayoutAreaRole;
+}
+
+
+- (NSString *)accessibilityLabel {
+	return NSLocalizedStringFromTable(@"Drawing", @"Accessibility", @"Accessibility label for the drawing area of a document window.");
+}
+
+
+- (SKTGraphicAccessibilityElement *)accessibilityElementForGraphic:(SKTGraphic *)graphic {
+
+	// Make the elements lazily, and keep them so assistive apps see the same element for a graphic each time they ask. The keys are weak, so an entry also goes away when its graphic does.
+	if (!self.accessibilityElementsByGraphic) {
+		self.accessibilityElementsByGraphic = [NSMapTable weakToStrongObjectsMapTable];
+	}
+	SKTGraphicAccessibilityElement *element = [self.accessibilityElementsByGraphic objectForKey:graphic];
+	if (!element) {
+		element = [[SKTGraphicAccessibilityElement alloc] initWithGraphic:graphic view:self];
+		[self.accessibilityElementsByGraphic setObject:element forKey:graphic];
+	}
+	return element;
+
+}
+
+
+- (NSArray *)accessibilityChildren {
+
+	// The graphics, frontmost first, followed by any subviews, such as the text view of a text graphic being edited.
+	NSMutableArray *children = [NSMutableArray array];
+	for (SKTGraphic *graphic in self.graphics) {
+		[children addObject:[self accessibilityElementForGraphic:graphic]];
+	}
+	NSArray *subviewChildren = [super accessibilityChildren];
+	if (subviewChildren) {
+		[children addObjectsFromArray:subviewChildren];
+	}
+	return children;
+
+}
+
+
+- (NSArray *)accessibilitySelectedChildren {
+	NSMutableArray *selectedChildren = [NSMutableArray array];
+	for (SKTGraphic *graphic in self.selectedGraphics) {
+		[selectedChildren addObject:[self accessibilityElementForGraphic:graphic]];
+	}
+	return selectedChildren;
+}
+
+
+@end
+
+
+@implementation SKTGraphicAccessibilityElement
+
+
+- (instancetype)initWithGraphic:(SKTGraphic *)graphic view:(SKTGraphicView *)view {
+	self = [super init];
+	if (self) {
+		_graphic = graphic;
+		_view = view;
+	}
+	return self;
+}
+
+
+- (BOOL)isAccessibilityElement {
+	return YES;
+}
+
+
+- (NSAccessibilityRole)accessibilityRole {
+	return NSAccessibilityLayoutItemRole;
+}
+
+
+- (id)accessibilityParent {
+	return self.view;
+}
+
+
+// The kind of graphic, such as "Box" or "Text".
+- (NSString *)accessibilityLabel {
+	SKTGraphic *graphic = self.graphic;
+	return graphic ? [NSBundle.mainBundle localizedStringForKey:NSStringFromClass([graphic class]) value:@"" table:@"GraphicClassNames"] : nil;
+}
+
+
+// A text graphic's value is its text, which VoiceOver reads after the label.
+- (id)accessibilityValue {
+	SKTGraphic *graphic = self.graphic;
+	if ([graphic isKindOfClass:[SKTText class]]) {
+		NSAttributedString *contents = [graphic valueForKey:SKTTextUndoContentsKey];
+		return contents.string;
+	}
+	return nil;
+}
+
+
+// The graphic's bounds in screen coordinates. A horizontal or vertical line has empty bounds, so use the area it draws in instead.
+- (NSRect)accessibilityFrame {
+	SKTGraphic *graphic = self.graphic;
+	SKTGraphicView *view = self.view;
+	if (!graphic || !view) {
+		return NSZeroRect;
+	}
+	NSRect bounds = graphic.bounds;
+	if (NSIsEmptyRect(bounds)) {
+		bounds = graphic.drawingBounds;
+	}
+	return NSAccessibilityFrameInView(view, bounds);
+}
+
+
+- (BOOL)isAccessibilitySelected {
+	SKTGraphic *graphic = self.graphic;
+	return graphic && [self.view.selectedGraphics containsObject:graphic];
+}
+
+
+// Selecting an element adds its graphic to the view's selection, the way Shift-clicking it would.
+- (void)setAccessibilitySelected:(BOOL)selected {
+	SKTGraphicView *view = self.view;
+	NSUInteger graphicIndex = self.graphic ? [view.graphics indexOfObjectIdenticalTo:self.graphic] : NSNotFound;
+	if (graphicIndex==NSNotFound) {
+		return;
+	}
+	NSMutableIndexSet *selectionIndexes = [view.selectionIndexes mutableCopy];
+	if (selected) {
+		[selectionIndexes addIndex:graphicIndex];
+	} else {
+		[selectionIndexes removeIndex:graphicIndex];
+	}
+	[view changeSelectionIndexes:selectionIndexes];
 }
 
 

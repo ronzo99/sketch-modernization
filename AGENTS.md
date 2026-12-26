@@ -37,6 +37,10 @@ MVC built on AppKit's document architecture, wired together with KVO and Cocoa b
 - **View:** `SKTGraphicView` handles drawing, mouse tracking, selection, copy and paste, and drag and drop.
 - **Panels:** each panel has a xib in `Resources/en.lproj`. The tool palette uses the `NSWindowController` subclass `SKTToolPaletteController`. The inspector, grid and settings panels use a plain `NSWindowController` that loads their nib. The settings panel is titled Settings, as on current macOS, but its xib and code keep the original name `Preferences` (`Preferences.xib`, `-showPreferencesPanel:`). `SKTAppDelegate` owns all four and binds autosave preferences to `NSUserDefaultsController`. The main menu's Group, Ungroup, Lock, Unlock and Paste As (ASCII, Rich Text) items were never implemented in Apple's sample. They are kept as they were, and their action `-showUnimplementedFeatureAlert:` in `SKTAppDelegate` tells the user so.
 
+### Accessibility
+
+Apple's original sample had no accessibility support, so this is a modernization feature. `SKTGraphicView` is an accessibility layout area whose children are one `SKTGraphicAccessibilityElement` per graphic (named from `GraphicClassNames`, selectable, with the graphic's bounds as its frame), followed by its subviews. It posts layout, selected-children and element-destroyed notifications from its KVO observer. Controls without their own title carry an accessibility label in their xib (`<accessibility description="..."/>`), and controls made in code set `accessibilityLabel`. Give any new control or graphic class a label the same way.
+
 ### Undo is observation-driven
 
 Graphics do **not** register their own undo. `SKTDocument` KVO-observes every key returned by each graphic's `-keysForValuesToObserveForUndo` and registers undo actions from the old values. It names each action with `+presentablePropertyNameForKey:`. To make a new property undoable, add it to both methods in the graphic class, or the document raises an exception. Insertions and removals are undone through the document's indexed accessors. `SKTGraphicView` only sets action names and registers selection changes.

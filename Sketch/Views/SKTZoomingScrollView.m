@@ -94,6 +94,7 @@ NSLocalizedStringFromTable(@"1600%", @"SKTZoomingScrollView", @"A level of zoomi
 		factorPopUpButtonCell.arrowPosition = NSPopUpArrowAtBottom;
 		factorPopUpButtonCell.bezelStyle = NSBezelStyleSmallSquare;
 		factorPopUpButton.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+		factorPopUpButton.accessibilityLabel = NSLocalizedStringFromTable(@"Zoom", @"SKTZoomingScrollView", @"Accessibility label for the pop-up button of zoom levels.");
 
 		// Populate it and size it to fit the just-added menu item cells.
 		for (NSInteger index = 0; index<SKTZoomingScrollViewPopUpButtonItemCount; index++) {

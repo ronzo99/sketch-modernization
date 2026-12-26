@@ -43,6 +43,7 @@
                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                         </textFieldCell>
+                        <accessibility description="Autosave interval in seconds"/>
                         <connections>
                             <binding destination="11" name="enabled" keyPath="values.autosaves" id="47"/>
                             <binding destination="11" name="value" keyPath="values.autosavingDelay" id="45"/>

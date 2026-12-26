@@ -5,7 +5,7 @@ Goals:
 1. Update the Sketch demo project from Apple to Xcode 27 to run on macOS 27 or later. 
 2. An effort was made to preserve the look-and-feel of the original app. 
 3. No liquid glass was harmed in the development of this application.
-4. Try valiantly to not introduce new features.
+4. Try valiantly to not introduce new features. The exception is accessibility, which the original sample didn't have (see step 12).
 
 For how the app is put together, see [Architecture.md](Architecture.md). 
 
@@ -92,7 +92,7 @@ Scripting received the most attention:
 
 ### Step 8: Review and test-first fixes
 
-The `Unit Tests` target was added early. It grew alongside the code and now has 200 XCTest cases that run inside the app. Near the end, an LLM reviewed the whole path from the scripting definition through its implementation, and also looked at printing, saving and opening, and data races. The review found ten problems. Each was fixed test-first: write a test that fails, confirm that it fails against the old code, fix the code, and run the whole suite. Each fix was committed as its own change. Examples include printing on a background thread, upside-down images in TIFFs, unbounded TIFF sizes, files that weren't images being accepted by paste and drag and drop, and script changes to text that couldn't be undone correctly.
+The `Unit Tests` target was added early. It grew alongside the code and now has 203 XCTest cases that run inside the app. Near the end, an LLM reviewed the whole path from the scripting definition through its implementation, and also looked at printing, saving and opening, and data races. The review found ten problems. Each was fixed test-first: write a test that fails, confirm that it fails against the old code, fix the code, and run the whole suite. Each fix was committed as its own change. Examples include printing on a background thread, upside-down images in TIFFs, unbounded TIFF sizes, files that weren't images being accepted by paste and drag and drop, and script changes to text that couldn't be undone correctly.
 
 ### Step 9: A new app icon
 
@@ -107,6 +107,18 @@ Apple's original sample has some menu items that it never implemented: Group, Un
 ### Step 11: Localization
 
 The interface files moved from `English.lproj` to `en.lproj`, which uses the language code that current macOS expects. The three strings tables, `InfoPlist`, `SKTError` and `GraphicClassNames`, became String Catalogs (`.xcstrings`), with their original comments. The build still turns each catalog into a `.strings` table in `en.lproj`, so the code didn't change. The project.s development language changed from the deprecated `English` to `en`, and `CFBundleDevelopmentRegion` now comes from it. The app is still English only.
+
+### Step 12: Accessibility
+
+Apple's original sample contained no accessibility code at all: no labels, no roles, and nothing that told VoiceOver about the drawing. Only the standard AppKit controls with titles could be read. So accessibility is a modernization feature. It's the one deliberate exception to goal 4, because current Mac apps are expected to work with VoiceOver.
+
+An audit against the VoiceOver criteria of Apple's accessibility nutrition labels found these problems, and all of them were fixed:
+
+- **Unlabeled controls.** The color wells, sliders and number fields in the inspector, the grid panel and the settings panel had no labels, so VoiceOver read them only as "color well" or "edit text". Each now has a label in its xib, such as Fill Color, Line Width, Width or Grid Spacing.
+- **The zoom pop-up.** The pop-up button that the zooming scroll view creates in code is now labeled Zoom.
+- **The drawing.** The drawing view was one unnamed view with no children, so VoiceOver users couldn't find the graphics. It is now a layout area named Drawing. Each graphic is a layout item inside it, named by its kind (Box, Oval, Line, Text or Image), with its frame on the screen and whether it is selected. A text area also reports its text. VoiceOver users can select and deselect graphics, and the view tells VoiceOver when graphics are added or removed and when the selection changes.
+
+The tool palette buttons already had titles that VoiceOver reads (see step 4). Tests check the drawing view's elements, their selection, and the zoom pop-up's label.
 
 ### How LLMs were used
 

@@ -97,6 +97,7 @@ It handles:
 - **Menu actions:** alignment, ordering, Make Same Width and Height, Make Natural Size, Delete, Select All, and rulers. Each sets its undo action name.
 - **Copy and paste:** it writes Sketch's own graphics data, a PDF and a TIFF, and it pastes Sketch data, one image file, or image data.
 - **Drag and drop:** a color dropped on a graphic colors it, and one image file or image data dropped anywhere makes an image graphic.
+- **Accessibility:** the view is a layout area named Drawing. Its accessibility children are one `SKTGraphicAccessibilityElement` per graphic, followed by any subviews, such as the text view of a text area being edited. Each element is a layout item named by its kind from `GraphicClassNames.xcstrings`, with the graphic's bounds as its frame and, for a text area, its text as its value. Setting an element's selected state changes the view's selection. The view keeps the elements in a map table with weak keys, so a graphic keeps the same element while it's in the view, and it posts the layout, selected children and element destroyed notifications when the graphics or the selection change. The original sample had no accessibility support. It was added as part of the modernization.
 
 The view never changes the graphics array directly. It inserts and removes graphics through the document's KVC mutation methods, by way of the `graphics` binding.
 
@@ -157,7 +158,7 @@ Copy uses the same PDF and TIFF code, so the pasteboard gets the same images as 
 ## Panels and settings
 
 - `SKTToolPaletteController` is a shared `NSWindowController` with five buttons. It records the selected tool's graphic class and posts `SKTSelectedToolDidChangeNotification` when it changes.
-- The inspector, grid panel and settings panel are plain `NSWindowController` objects that load their xibs. All of their logic is in bindings.
+- The inspector, grid panel and settings panel are plain `NSWindowController` objects that load their xibs. All of their logic is in bindings. Every control without a title of its own, such as a color well, slider or number field, has an accessibility label in its xib, so VoiceOver can name it.
 - `SKTAppDelegate` creates the panel controllers when they are first needed. It registers the autosave defaults and binds the document controller's autosaving delay to `NSUserDefaultsController`.
 - Some main menu items were never implemented in Apple's sample: Group, Ungroup, Lock and Unlock in the Format menu, and Paste As ASCII or Rich Text in the Edit menu. Their action, `-[SKTAppDelegate showUnimplementedFeatureAlert:]`, shows an alert that says so.
 
@@ -171,7 +172,7 @@ Sketch runs on the main thread. There is no background drawing, reading or print
 
 ## Tests
 
-The `Unit Tests` target holds the XCTest cases, run inside the app with the `Sketch` scheme. There is one test class for each main class. The tests cover the graphics, the document's undo, file reading and writing, archiving with bad data, rendering and TIFF pixels, the graphic view's actions and mouse handling, the panels, and scripting. Bugs are fixed test-first: a new test must fail against the old code before the fix.
+The `Unit Tests` target holds the XCTest cases, run inside the app with the `Sketch` scheme. There is one test class for each main class. The tests cover the graphics, the document's undo, file reading and writing, archiving with bad data, rendering and TIFF pixels, the graphic view's actions, mouse handling and accessibility, the panels, and scripting. Bugs are fixed test-first: a new test must fail against the old code before the fix.
 
 ## How to extend Sketch
 
@@ -181,7 +182,7 @@ The `Unit Tests` target holds the XCTest cases, run inside the app with the `Ske
 2. Override `-bezierPathForDrawing`, or `-drawContentsInView:isBeingCreateOrEdited:` for anything other than a simple shape.
 3. Add its own properties to `-properties`, `-initWithProperties:`, the drawing key path methods, and the undo keys.
 4. Add a tool button and tag in `ToolPalette.xib` and `SKTToolPaletteController`.
-5. Name it in `GraphicClassNames.xcstrings`.
+5. Name it in `GraphicClassNames.xcstrings`. Undo action names and VoiceOver both use this name.
 6. Make it scriptable, as described in [Scriptability.md](Scriptability.md#how-to-extend-scripting).
 
 **Add an undoable property:** make it KVO-compliant, add it to `keysForValuesToObserveForUndo` and `+presentablePropertyNameForKey:`, and to the drawing key path methods if it changes how the graphic looks.
