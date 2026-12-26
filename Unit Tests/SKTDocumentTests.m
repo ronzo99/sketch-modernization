@@ -398,12 +398,28 @@
 	XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:oval], 3U);
 	XCTAssertEqual(oval.scriptingContainer, document);
 
-	// At the end of the subset means at the end of all of the graphics.
+	// At the end of the subset means right behind its last member, not behind every other graphic.
 	SKTLine *line = [[SKTLine alloc] init];
+	SKTGraphic *lastLine = [[document valueForKey:@"lines"] lastObject];
 	[self inUndoGroupOfDocument:document do:^{
 		[[document mutableArrayValueForKey:@"lines"] insertObject:line atIndex:1];
 	}];
-	XCTAssertEqual(document.graphics.lastObject, line);
+	XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:line], [document.graphics indexOfObjectIdenticalTo:lastLine] + 1);
+	XCTAssertNotEqual(document.graphics.lastObject, line);
+}
+
+
+// "make new box" inserts at the beginning of the boxes. When there aren't any boxes yet, the new one goes in front of all of the graphics, like a box drawn with the mouse, not behind them.
+- (void)testInsertingIntoAnEmptySubsetPutsTheGraphicInFront {
+	SKTDocument *document = self.document;
+	[self addGraphics:@[[[SKTOval alloc] init], [[SKTLine alloc] init]] toDocument:document];
+	for (NSString *key in @[@"boxes", @"textAreas", @"images"]) {
+		SKTGraphic *graphic = [key isEqualToString:@"boxes"] ? [[SKTBox alloc] init] : ([key isEqualToString:@"textAreas"] ? [[SKTText alloc] init] : [[SKTImage alloc] init]);
+		[self inUndoGroupOfDocument:document do:^{
+			[[document mutableArrayValueForKey:key] insertObject:graphic atIndex:0];
+		}];
+		XCTAssertEqual(document.graphics.firstObject, graphic, @"%@", key);
+	}
 }
 
 

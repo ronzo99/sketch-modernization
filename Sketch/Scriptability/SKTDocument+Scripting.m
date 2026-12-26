@@ -234,13 +234,15 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-// Insert a graphic into the subset of graphics of one class, at an index in that subset. MF:!!! This is not going to be ideal. If we are being asked to, say, "make a new box at after box 2", we will be after box 2, but we may be after some other stuff as well since we will be asked to insertInBoxes:atIndex:3...
+// Insert a graphic into the subset of graphics of one class, at an index in that subset. Before a member of the subset means right in front of it, and at the end of the subset means right behind its last member. Either way the graphic stays next to the others of its kind instead of jumping in front of or behind every other graphic. When the subset is empty, the graphic goes in front of all of the graphics, like one drawn with the mouse, because Sketch.sdef inserts new elements at the beginning.
 - (void)insertGraphic:(SKTGraphic *)graphic atIndex:(NSUInteger)index inGraphicsOfClass:(Class)graphicClass {
 	NSArray<SKTGraphic *> *graphicsOfClass = [self graphicsOfClass:graphicClass];
-	if (index==graphicsOfClass.count) {
-		[self insertGraphic:graphic atIndex:self.graphics.count];
-	} else {
+	if (index<graphicsOfClass.count) {
 		[self insertGraphic:graphic atIndex:[self indexInGraphicsOfGraphic:graphicsOfClass[index]]];
+	} else if (graphicsOfClass.count>0) {
+		[self insertGraphic:graphic atIndex:[self indexInGraphicsOfGraphic:graphicsOfClass.lastObject] + 1];
+	} else {
+		[self insertGraphic:graphic atIndex:0];
 	}
 }
 
