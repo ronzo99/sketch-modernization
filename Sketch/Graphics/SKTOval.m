@@ -1,6 +1,6 @@
 /*
-     File: SKTCircle.h
- Abstract: A graphic object to represent a circle.
+     File: SKTOval.m
+ Abstract: A graphic object to represent an oval.
   Version: 1.8
  
  Disclaimer: IMPORTANT:  This Apple software is supplied to you by Apple
@@ -45,11 +45,28 @@
  
  */
 
-#import "SKTGraphic.h"
+#import "SKTOval.h"
 
-NS_ASSUME_NONNULL_BEGIN
 
-@interface SKTCircle : SKTGraphic
+@implementation SKTOval
+
+
+- (NSBezierPath *)bezierPathForDrawing {
+    
+	// Simple.
+	NSBezierPath *path = [NSBezierPath bezierPathWithOvalInRect:self.bounds];
+	[path setLineWidth:self.strokeWidth];
+	return path;
+    
+}
+
+
+- (BOOL)isContentsUnderPoint:(NSPoint)point {
+    
+	// Just check to see if the point is in the path.
+	return [[self bezierPathForDrawing] containsPoint:point];
+
+}
+
+
 @end
-
-NS_ASSUME_NONNULL_END

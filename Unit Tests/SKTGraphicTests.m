@@ -1,10 +1,10 @@
 #import <XCTest/XCTest.h>
-#import "SKTCircle.h"
 #import "SKTError.h"
 #import "SKTGraphic.h"
 #import "SKTImage.h"
 #import "SKTImage+Scripting.h"
 #import "SKTLine.h"
+#import "SKTOval.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
 #import "SKTText+Scripting.h"
@@ -171,7 +171,7 @@
 
 - (void)testCopyCopiesPropertiesButNotTheScriptingContainer {
 	NSObject *container = [[NSObject alloc] init];
-	SKTCircle *original = [[SKTCircle alloc] init];
+	SKTOval *original = [[SKTOval alloc] init];
 	original.bounds = NSMakeRect(1.0, 2.0, 3.0, 4.0);
 	original.drawingFill = YES;
 	original.fillColor = NSColor.systemRedColor;
@@ -179,8 +179,8 @@
 	original.strokeColor = NSColor.systemBlueColor;
 	original.strokeWidth = 5.0;
 	original.scriptingContainer = container;
-	SKTCircle *copy = [original copy];
-	XCTAssertEqual([copy class], [SKTCircle class]);
+	SKTOval *copy = [original copy];
+	XCTAssertEqual([copy class], [SKTOval class]);
 	XCTAssertTrue(NSEqualRects(copy.bounds, original.bounds));
 	XCTAssertTrue(copy.drawingFill);
 	XCTAssertEqualObjects(copy.fillColor, NSColor.systemRedColor);
@@ -238,7 +238,7 @@
 
 // SKTDocument raises an exception if an undoable key has no presentable name.
 - (void)testEveryUndoKeyHasAPresentableName {
-	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTCircle alloc] init], [[SKTLine alloc] init], [[SKTText alloc] init], [[SKTImage alloc] init]];
+	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTOval alloc] init], [[SKTLine alloc] init], [[SKTText alloc] init], [[SKTImage alloc] init]];
 	for (SKTGraphic *graphic in graphics) {
 		XCTAssertGreaterThan(graphic.keysForValuesToObserveForUndo.count, 0U);
 		for (NSString *key in graphic.keysForValuesToObserveForUndo) {
@@ -288,11 +288,11 @@
 	SKTImage *image = [[SKTImage alloc] initWithPosition:NSZeroPoint contents:[self imageWithSize:NSMakeSize(4.0, 2.0)]];
 	[image flipVertically];
 
-	NSData *data = [SKTGraphic pasteboardDataWithGraphics:@[rectangle, [[SKTCircle alloc] init], line, [[SKTText alloc] init], image]];
+	NSData *data = [SKTGraphic pasteboardDataWithGraphics:@[rectangle, [[SKTOval alloc] init], line, [[SKTText alloc] init], image]];
 	NSError *error = nil;
 	NSArray<SKTGraphic *> *graphics = [SKTGraphic graphicsWithPasteboardData:data error:&error];
 	XCTAssertNil(error);
-	XCTAssertEqualObjects([graphics valueForKey:@"class"], (@[[SKTRectangle class], [SKTCircle class], [SKTLine class], [SKTText class], [SKTImage class]]));
+	XCTAssertEqualObjects([graphics valueForKey:@"class"], (@[[SKTRectangle class], [SKTOval class], [SKTLine class], [SKTText class], [SKTImage class]]));
 
 	SKTRectangle *readRectangle = (SKTRectangle *)graphics[0];
 	XCTAssertTrue(NSEqualRects(readRectangle.bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
@@ -317,10 +317,10 @@
 
 
 - (void)testGraphicsWithPropertiesSkipsBadEntries {
-	NSArray *propertiesArray = @[@"not a dictionary", @{@"className": @"NoSuchClass"}, @{@"className": @3}, @{@"className": @"SKTCircle", SKTGraphicBoundsKey: @7}];
+	NSArray *propertiesArray = @[@"not a dictionary", @{@"className": @"NoSuchClass"}, @{@"className": @3}, @{@"className": @"SKTOval", SKTGraphicBoundsKey: @7}];
 	NSArray<SKTGraphic *> *graphics = [SKTGraphic graphicsWithProperties:propertiesArray];
 	XCTAssertEqual(graphics.count, 1U);
-	XCTAssertEqual([graphics.firstObject class], [SKTCircle class]);
+	XCTAssertEqual([graphics.firstObject class], [SKTOval class]);
 	XCTAssertTrue(NSEqualRects(graphics.firstObject.bounds, NSZeroRect));
 }
 
@@ -341,7 +341,7 @@
 - (void)testBoundsOfGraphics {
 	SKTRectangle *first = [[SKTRectangle alloc] init];
 	first.bounds = NSMakeRect(0.0, 0.0, 10.0, 10.0);
-	SKTCircle *second = [[SKTCircle alloc] init];
+	SKTOval *second = [[SKTOval alloc] init];
 	second.bounds = NSMakeRect(20.0, 30.0, 10.0, 10.0);
 	XCTAssertTrue(NSEqualRects([SKTGraphic boundsOfGraphics:@[first, second]], NSMakeRect(0.0, 0.0, 30.0, 40.0)));
 	XCTAssertTrue(NSEqualRects([SKTGraphic boundsOfGraphics:@[]], NSZeroRect));
@@ -390,7 +390,7 @@
 
 
 - (void)testMakeNaturalSizeSquaresSimpleShapes {
-	SKTCircle *graphic = [[SKTCircle alloc] init];
+	SKTOval *graphic = [[SKTOval alloc] init];
 	graphic.bounds = NSMakeRect(0.0, 0.0, 20.0, 10.0);
 	XCTAssertTrue(graphic.canMakeNaturalSize);
 	[graphic makeNaturalSize];

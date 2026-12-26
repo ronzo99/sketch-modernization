@@ -740,10 +740,10 @@
 	[self selectToolWithImageName:@"Circle"];
 	[self dragFromPoint:NSMakePoint(300.0, 20.0) toPoint:NSMakePoint(340.0, 50.0)];
 	XCTAssertEqual(self.graphics.count, 4);
-	XCTAssertEqualObjects(self.graphics[0].className, @"SKTCircle");
+	XCTAssertEqualObjects(self.graphics[0].className, @"SKTOval");
 	XCTAssertTrue(NSEqualRects(self.graphics[0].bounds, NSMakeRect(300.0, 20.0, 40.0, 30.0)), @"%@", NSStringFromRect(self.graphics[0].bounds));
 	XCTAssertEqualObjects(self.selectionIndexes, [NSIndexSet indexSetWithIndex:0]);
-	[self assertUndoActionName:@"Create Circle"];
+	[self assertUndoActionName:@"Create Oval"];
 	XCTAssertFalse(self.undoManager.groupsByEvent);
 }
 

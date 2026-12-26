@@ -378,7 +378,7 @@
 			<element type="box">
 				<cocoa insert-at-beginning="yes" key="rectangles"/>
 			</element>
-			<element type="circle">
+			<element type="oval">
 				<cocoa insert-at-beginning="yes"/>
 			</element>
 			<element type="image">
@@ -428,8 +428,8 @@
 			<cocoa class="SKTRectangle"/>
 		</class>
 
-		<class name="circle" code="d2cr" inherits="graphic" description="an ellipsoidal graphic, actually.">
-			<cocoa class="SKTCircle"/>
+		<class name="oval" code="d2cr" inherits="graphic" description="An oval graphic.">
+			<cocoa class="SKTOval"/>
 		</class>
 
 		<class name="image" code="d2im" inherits="graphic" description="A placed image.">

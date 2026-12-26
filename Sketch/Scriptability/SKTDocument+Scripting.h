@@ -55,7 +55,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 "scriptingPath" (an NSString; read-only) - The path of the document's file, or nil if it has none. This is the value of the hidden "path" property, which old scripts still use.
 
-"rectangles", "circles", "lines", "textAreas" and "images" (NSArrays of SKTGraphics; read-write) - The subsets of "graphics" that are of one class. Inserting into or removing from one of them inserts into or removes from "graphics".
+"rectangles", "ovals", "lines", "textAreas" and "images" (NSArrays of SKTGraphics; read-write) - The subsets of "graphics" that are of one class. Inserting into or removing from one of them inserts into or removes from "graphics".
 
 The category also overrides -newScriptingObjectOfClass:forValueForKey:withContentsValue:properties:, -indicesOfObjectsByEvaluatingObjectSpecifier:, -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h), and implements -objectSpecifierForGraphic: from the NSObject(SKTGraphicScriptingContainer) informal protocol.
 
@@ -63,7 +63,7 @@ The category also overrides -newScriptingObjectOfClass:forValueForKey:withConten
 
 @property (nonatomic, readonly, nullable) NSString *scriptingPath;
 @property (nonatomic, readonly) NSArray<SKTGraphic *> *rectangles;
-@property (nonatomic, readonly) NSArray<SKTGraphic *> *circles;
+@property (nonatomic, readonly) NSArray<SKTGraphic *> *ovals;
 @property (nonatomic, readonly) NSArray<SKTGraphic *> *lines;
 @property (nonatomic, readonly) NSArray<SKTGraphic *> *textAreas;
 @property (nonatomic, readonly) NSArray<SKTGraphic *> *images;

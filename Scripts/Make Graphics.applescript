@@ -13,7 +13,7 @@ tell application "Sketch"
 			set fill color to {0, 65535, 0}
 		end tell
 		
-		set anOval to make new circle with properties {x position:140, y position:40, width:100, height:100}
+		set anOval to make new oval with properties {x position:140, y position:40, width:100, height:100}
 		tell anOval
 			set stroke thickness to 3
 			set stroke color to {65535, 65535, 0}

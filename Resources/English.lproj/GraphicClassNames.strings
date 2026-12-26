@@ -1,6 +1,6 @@
 /* The names of the kinds of graphics, as they appear in undo action names like "Create Rectangle". The keys are SKTGraphic subclass names. */
 
-"SKTCircle" = "Circle";
+"SKTOval" = "Oval";
 "SKTImage" = "Image";
 "SKTLine" = "Line";
 "SKTRectangle" = "Rectangle";

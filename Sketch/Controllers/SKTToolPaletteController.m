@@ -46,8 +46,8 @@
  */
 
 #import "SKTToolPaletteController.h"
-#import "SKTCircle.h"
 #import "SKTLine.h"
+#import "SKTOval.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
 
@@ -55,7 +55,7 @@
 typedef NS_ENUM(NSInteger, SKTToolTag) {
 	SKTArrowToolTag = 0,
 	SKTRectToolTag,
-	SKTCircleToolTag,
+	SKTOvalToolTag,
 	SKTLineToolTag,
 	SKTTextToolTag,
 };
@@ -119,8 +119,8 @@ NSNotificationName const SKTSelectedToolDidChangeNotification = @"SKTSelectedToo
 	switch (self.selectedToolTag) {
 		case SKTRectToolTag:
 			return [SKTRectangle class];
-		case SKTCircleToolTag:
-			return [SKTCircle class];
+		case SKTOvalToolTag:
+			return [SKTOval class];
 		case SKTLineToolTag:
 			return [SKTLine class];
 		case SKTTextToolTag:

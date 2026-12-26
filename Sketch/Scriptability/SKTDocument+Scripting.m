@@ -48,9 +48,9 @@
 #import "SKTDocument+Scripting.h"
 #import "SKTGraphic+Scripting.h"
 #import "Scripting.h"
-#import "SKTCircle.h"
 #import "SKTImage.h"
 #import "SKTLine.h"
+#import "SKTOval.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
 
@@ -60,7 +60,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 	static NSSet<NSString *> *graphicsKeys = nil;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		graphicsKeys = [NSSet setWithObjects:SKTDocumentGraphicsKey, @"rectangles", @"circles", @"lines", @"textAreas", @"images", nil];
+		graphicsKeys = [NSSet setWithObjects:SKTDocumentGraphicsKey, @"rectangles", @"ovals", @"lines", @"textAreas", @"images", nil];
 	});
 	return key && [graphicsKeys containsObject:key];
 }
@@ -96,7 +96,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 
 	// "make new graphic" makes no sense because it's an abstract class. Use a default concrete class instead.
 	if (objectClass==[SKTGraphic class]) {
-		objectClass = [SKTCircle class];
+		objectClass = [SKTOval class];
 	}
 	return [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:contentsValue properties:properties];
 
@@ -124,7 +124,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 }
 
 
-// These are methods that wouldn't be here if this class weren't scriptable for relationships like "circles," "rectangles," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect, KVO autonotification would be done.
+// These are methods that wouldn't be here if this class weren't scriptable for relationships like "ovals," "rectangles," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect, KVO autonotification would be done.
 
 
 - (void)insertGraphic:(SKTGraphic *)graphic atIndex:(NSUInteger)index {
@@ -189,14 +189,14 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 }
 
 
-- (NSArray<SKTGraphic *> *)circles {
-	return [self graphicsOfClass:[SKTCircle class]];
+- (NSArray<SKTGraphic *> *)ovals {
+	return [self graphicsOfClass:[SKTOval class]];
 }
-- (void)insertObject:(SKTGraphic *)graphic inCirclesAtIndex:(NSUInteger)index {
-	[self insertGraphic:graphic atIndex:index inGraphicsOfClass:[SKTCircle class]];
+- (void)insertObject:(SKTGraphic *)graphic inOvalsAtIndex:(NSUInteger)index {
+	[self insertGraphic:graphic atIndex:index inGraphicsOfClass:[SKTOval class]];
 }
-- (void)removeObjectFromCirclesAtIndex:(NSUInteger)index {
-	[self removeGraphicAtIndex:index inGraphicsOfClass:[SKTCircle class]];
+- (void)removeObjectFromOvalsAtIndex:(NSUInteger)index {
+	[self removeGraphicAtIndex:index inGraphicsOfClass:[SKTOval class]];
 }
 
 
@@ -244,7 +244,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 
 
 // The following "indicesOf..." methods are in support of scripting. They allow more flexible range and relative specifiers to be used with the different graphic keys of a SKTDocument.
-// The scripting engine does not know about the fact that the "rectangles" key is really just a subset of the "graphics" key, so script code like "rectangles from circle 1 to line 4" don't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
+// The scripting engine does not know about the fact that the "rectangles" key is really just a subset of the "graphics" key, so script code like "rectangles from oval 1 to line 4" don't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
 - (nullable NSArray<NSNumber *> *)indicesOfObjectsByEvaluatingRangeSpecifier:(NSRangeSpecifier *)rangeSpec {
 	NSString *key = rangeSpec.key;
 	NSScriptObjectSpecifier *startSpec = rangeSpec.startSpecifier;
@@ -354,7 +354,7 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 
 - (NSArray<NSNumber *> *)indicesOfObjectsByEvaluatingObjectSpecifier:(NSScriptObjectSpecifier *)specifier {
 
-	// We want to handle some range and relative specifiers ourselves in order to support such things as "graphics from circle 3 to circle 5" or "circles from graphic 1 to graphic 10" or "circle before rectangle 3". Returning nil from this method will cause the specifier to try to evaluate itself using its default evaluation strategy.
+	// We want to handle some range and relative specifiers ourselves in order to support such things as "graphics from oval 3 to oval 5" or "ovals from graphic 1 to graphic 10" or "oval before rectangle 3". Returning nil from this method will cause the specifier to try to evaluate itself using its default evaluation strategy.
 	NSArray<NSNumber *> *indices = nil;
 	if ([specifier isKindOfClass:[NSRangeSpecifier class]]) {
 		indices = [self indicesOfObjectsByEvaluatingRangeSpecifier:(NSRangeSpecifier *)specifier];

@@ -1,6 +1,6 @@
 #import <XCTest/XCTest.h>
-#import "SKTCircle.h"
 #import "SKTLine.h"
+#import "SKTOval.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
 #import "SKTToolPaletteController.h"
@@ -68,7 +68,7 @@
 
 
 - (void)testClickingEachToolButtonSelectsItsGraphicClass {
-	NSDictionary *classesByImageName = @{@"Rectangle": [SKTRectangle class], @"Circle": [SKTCircle class], @"Line": [SKTLine class], @"TextGraphic": [SKTText class]};
+	NSDictionary *classesByImageName = @{@"Rectangle": [SKTRectangle class], @"Circle": [SKTOval class], @"Line": [SKTLine class], @"TextGraphic": [SKTText class]};
 	for (NSString *imageName in classesByImageName) {
 		[[self toolButtonWithImageName:imageName] performClick:nil];
 		XCTAssertEqualObjects([_controller currentGraphicClass], [classesByImageName objectForKey:imageName], @"%@", imageName);

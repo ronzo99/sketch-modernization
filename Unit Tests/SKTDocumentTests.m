@@ -1,9 +1,9 @@
 #import <XCTest/XCTest.h>
-#import "SKTCircle.h"
 #import "SKTDocument.h"
 #import "SKTError.h"
 #import "SKTImage.h"
 #import "SKTLine.h"
+#import "SKTOval.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
 
@@ -93,14 +93,14 @@
 - (void)testRemovingIsUndoable {
 	SKTDocument *document = self.document;
 	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
-	SKTCircle *circle = [[SKTCircle alloc] init];
-	[self addGraphics:@[rectangle, circle] toDocument:document];
+	SKTOval *oval = [[SKTOval alloc] init];
+	[self addGraphics:@[rectangle, oval] toDocument:document];
 	[self inUndoGroupOfDocument:document do:^{
 		[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] removeObjectAtIndex:0];
 	}];
-	XCTAssertEqualObjects(document.graphics, @[circle]);
+	XCTAssertEqualObjects(document.graphics, @[oval]);
 	[document.undoManager undo];
-	XCTAssertEqualObjects(document.graphics, (@[rectangle, circle]));
+	XCTAssertEqualObjects(document.graphics, (@[rectangle, oval]));
 }
 
 
@@ -125,17 +125,17 @@
 - (void)testChangingTheSamePropertyOfSeveralGraphicsKeepsTheSpecificName {
 	SKTDocument *document = self.document;
 	SKTRectangle *rectangle = [[SKTRectangle alloc] init];
-	SKTCircle *circle = [[SKTCircle alloc] init];
-	[self addGraphics:@[rectangle, circle] toDocument:document];
+	SKTOval *oval = [[SKTOval alloc] init];
+	[self addGraphics:@[rectangle, oval] toDocument:document];
 	[self inUndoGroupOfDocument:document do:^{
 		rectangle.strokeWidth = 3.0;
-		circle.strokeWidth = 4.0;
+		oval.strokeWidth = 4.0;
 		rectangle.strokeWidth = 5.0;
 	}];
 	XCTAssertEqualObjects(document.undoManager.undoActionName, @"Change of Stroke Width");
 	[document.undoManager undo];
 	XCTAssertEqual(rectangle.strokeWidth, 1.0);
-	XCTAssertEqual(circle.strokeWidth, 1.0);
+	XCTAssertEqual(oval.strokeWidth, 1.0);
 }
 
 
@@ -224,7 +224,7 @@
 	SKTDocument *document = self.document;
 	[self addGraphics:@[[[SKTRectangle alloc] init]] toDocument:document];
 	NSData *data = [document dataOfType:@"com.apple.sketch2" error:NULL];
-	[self addGraphics:@[[[SKTCircle alloc] init]] toDocument:document];
+	[self addGraphics:@[[[SKTOval alloc] init]] toDocument:document];
 	XCTAssertTrue([document readFromData:data ofType:@"com.apple.sketch2" error:NULL]);
 	XCTAssertEqualObjects([document.graphics valueForKey:@"class"], @[[SKTRectangle class]]);
 }
@@ -289,10 +289,10 @@
 #pragma mark *** Scripting ***
 
 
-// graphics: rectangle, circle, line, circle, text, image
+// graphics: rectangle, oval, line, oval, text, image
 - (SKTDocument *)scriptingDocumentWithGraphics:(NSArray<SKTGraphic *> * __autoreleasing *)outGraphics {
 	SKTDocument *document = self.document;
-	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTCircle alloc] init], [[SKTLine alloc] init], [[SKTCircle alloc] init], [[SKTText alloc] init], [[SKTImage alloc] initWithPosition:NSZeroPoint contents:self.image]];
+	NSArray<SKTGraphic *> *graphics = @[[[SKTRectangle alloc] init], [[SKTOval alloc] init], [[SKTLine alloc] init], [[SKTOval alloc] init], [[SKTText alloc] init], [[SKTImage alloc] initWithPosition:NSZeroPoint contents:self.image]];
 	[self addGraphics:graphics toDocument:document];
 	*outGraphics = graphics;
 	return document;
@@ -303,7 +303,7 @@
 	NSArray<SKTGraphic *> *graphics = nil;
 	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
 	XCTAssertEqualObjects([document valueForKey:@"rectangles"], @[graphics[0]]);
-	XCTAssertEqualObjects([document valueForKey:@"circles"], (@[graphics[1], graphics[3]]));
+	XCTAssertEqualObjects([document valueForKey:@"ovals"], (@[graphics[1], graphics[3]]));
 	XCTAssertEqualObjects([document valueForKey:@"lines"], @[graphics[2]]);
 	XCTAssertEqualObjects([document valueForKey:@"textAreas"], @[graphics[4]]);
 	XCTAssertEqualObjects([document valueForKey:@"images"], @[graphics[5]]);
@@ -324,12 +324,12 @@
 - (void)testInsertingIntoASubsetPutsTheGraphicBeforeTheSubsetMemberAtThatIndex {
 	NSArray<SKTGraphic *> *graphics = nil;
 	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
-	SKTCircle *circle = [[SKTCircle alloc] init];
+	SKTOval *oval = [[SKTOval alloc] init];
 	[self inUndoGroupOfDocument:document do:^{
-		[[document mutableArrayValueForKey:@"circles"] insertObject:circle atIndex:1];
+		[[document mutableArrayValueForKey:@"ovals"] insertObject:oval atIndex:1];
 	}];
-	XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:circle], 3U);
-	XCTAssertEqual(circle.scriptingContainer, document);
+	XCTAssertEqual([document.graphics indexOfObjectIdenticalTo:oval], 3U);
+	XCTAssertEqual(oval.scriptingContainer, document);
 
 	// At the end of the subset means at the end of all of the graphics.
 	SKTLine *line = [[SKTLine alloc] init];
@@ -341,7 +341,7 @@
 
 
 - (void)testRemovingFromASubset {
-	for (NSString *key in @[@"rectangles", @"circles", @"lines", @"textAreas", @"images"]) {
+	for (NSString *key in @[@"rectangles", @"ovals", @"lines", @"textAreas", @"images"]) {
 		NSArray<SKTGraphic *> *graphics = nil;
 		SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
 		SKTGraphic *removed = [[document valueForKey:key] lastObject];
@@ -355,7 +355,7 @@
 
 
 - (void)testInsertingIntoEachSubset {
-	NSDictionary<NSString *, SKTGraphic *> *newGraphics = @{@"rectangles": [[SKTRectangle alloc] init], @"circles": [[SKTCircle alloc] init], @"lines": [[SKTLine alloc] init], @"textAreas": [[SKTText alloc] init], @"images": [[SKTImage alloc] init]};
+	NSDictionary<NSString *, SKTGraphic *> *newGraphics = @{@"rectangles": [[SKTRectangle alloc] init], @"ovals": [[SKTOval alloc] init], @"lines": [[SKTLine alloc] init], @"textAreas": [[SKTText alloc] init], @"images": [[SKTImage alloc] init]};
 	for (NSString *key in newGraphics) {
 		NSArray<SKTGraphic *> *graphics = nil;
 		SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
@@ -388,24 +388,24 @@
 }
 
 
-// "circles from graphic 2 to graphic 5", and backwards.
+// "ovals from graphic 2 to graphic 5", and backwards.
 - (void)testRangeSpecifiersAcrossSubsets {
 	NSArray<SKTGraphic *> *graphics = nil;
 	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
-	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" from:[self specifierForKey:@"graphics" index:1] to:[self specifierForKey:@"graphics" index:4]], (@[@0, @1]));
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"ovals" from:[self specifierForKey:@"graphics" index:1] to:[self specifierForKey:@"graphics" index:4]], (@[@0, @1]));
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" from:[self specifierForKey:@"lines" index:0] to:[self specifierForKey:@"rectangles" index:0]], (@[@0, @1, @2]));
-	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" from:nil to:[self specifierForKey:@"lines" index:0]], @[@0]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"ovals" from:nil to:[self specifierForKey:@"lines" index:0]], @[@0]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" from:[self specifierForKey:@"textAreas" index:0] to:nil], (@[@4, @5]));
-	XCTAssertNil([self indicesInDocument:document forKey:@"circles" from:nil to:nil]);
+	XCTAssertNil([self indicesInDocument:document forKey:@"ovals" from:nil to:nil]);
 }
 
 
-// "circle after rectangle 1", "circle before text area 1", "rectangle after line 1".
+// "oval after rectangle 1", "oval before text area 1", "rectangle after line 1".
 - (void)testRelativeSpecifiersAcrossSubsets {
 	NSArray<SKTGraphic *> *graphics = nil;
 	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
-	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" position:NSRelativeAfter base:[self specifierForKey:@"rectangles" index:0]], @[@0]);
-	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"circles" position:NSRelativeBefore base:[self specifierForKey:@"textAreas" index:0]], @[@1]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"ovals" position:NSRelativeAfter base:[self specifierForKey:@"rectangles" index:0]], @[@0]);
+	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"ovals" position:NSRelativeBefore base:[self specifierForKey:@"textAreas" index:0]], @[@1]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"lines" index:0]], @[@1]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"rectangles" position:NSRelativeAfter base:[self specifierForKey:@"lines" index:0]], @[]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"rectangles" index:0]], @[]);

@@ -1,6 +1,6 @@
 #import <XCTest/XCTest.h>
 #import "SKTAppDelegate.h"
-#import "SKTCircle.h"
+#import "SKTOval.h"
 #import "SKTToolPaletteController.h"
 
 
@@ -120,7 +120,7 @@
 - (void)testChooseSelectionTool {
 	SKTToolPaletteController *toolPaletteController = SKTToolPaletteController.sharedToolPaletteController;
 	[toolPaletteController setValue:@2 forKey:@"selectedToolTag"];
-	XCTAssertEqual(toolPaletteController.currentGraphicClass, [SKTCircle class]);
+	XCTAssertEqual(toolPaletteController.currentGraphicClass, [SKTOval class]);
 	[self.appDelegate chooseSelectionTool:nil];
 	XCTAssertNil(toolPaletteController.currentGraphicClass);
 }

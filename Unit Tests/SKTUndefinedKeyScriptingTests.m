@@ -1,10 +1,10 @@
 #import <XCTest/XCTest.h>
 #import <Cocoa/Cocoa.h>
 #import <objc/runtime.h>
-#import "SKTCircle.h"
 #import "SKTDocument.h"
 #import "SKTGraphic.h"
 #import "SKTImage.h"
+#import "SKTOval.h"
 #import "SKTText.h"
 
 
@@ -25,7 +25,7 @@ static id SKTStubbedCurrentCommandIMP(id self, SEL _cmd) {
 
 // One instance of each class whose scripting category overrides the undefined-key methods.
 - (NSArray *)scriptableObjects {
-	return @[[[SKTDocument alloc] init], [[SKTCircle alloc] init], [[SKTText alloc] init], [[SKTImage alloc] init]];
+	return @[[[SKTDocument alloc] init], [[SKTOval alloc] init], [[SKTText alloc] init], [[SKTImage alloc] init]];
 }
 
 
