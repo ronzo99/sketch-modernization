@@ -24,7 +24,7 @@ Sketch is an Objective-C AppKit app built on the document architecture. It follo
 | `Sketch/Views/` | `SKTGraphicView`, `SKTZoomingScrollView` and `SKTRenderingView`. |
 | `Sketch/Scriptability/` | `Sketch.sdef`, the `+Scripting` categories, `NSColor+Scripting`, and the shared helpers in `Scripting.h`. |
 | `Supporting Files/` | `SKTMain.m` and `SKTInfo.plist`. |
-| `Resources/` | Icons, `Assets.xcassets` with the tool images and crosshairs cursor, and `English.lproj` with the `.xib` files and `.strings` tables. |
+| `Resources/` | The Icon Composer app icon `Sketch.icon`, the document icon `Draw2File.icns`, `Assets.xcassets` with the tool images and crosshairs cursor, and `English.lproj` with the `.xib` files and `.strings` tables. |
 | `Unit Tests/` | XCTest cases, run inside the app. |
 | `Scripts/` | `Make Graphics.applescript`, a sample script. |
 
