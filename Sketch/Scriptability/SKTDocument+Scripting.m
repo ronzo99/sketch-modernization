@@ -126,7 +126,15 @@ static NSString *SKTDocumentScriptingKeyForGraphic(SKTGraphic *graphic) {
 		SKTText *text = [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:nil properties:otherProperties];
 		if (text) {
 			if (contentsValue) {
-				[text setValue:[text coerceValue:contentsValue forKey:SKTTextScriptingContentsKey] forKey:SKTTextScriptingContentsKey];
+
+				// Data that can't be text fails the command, and no text area is made.
+				id contents = [text coerceValue:contentsValue forKey:SKTTextScriptingContentsKey];
+				if (!SKTTextIsScriptingContents(contents)) {
+					SKTSetCurrentScriptCommandError(errAECoercionFail, NSLocalizedStringFromTable(@"A text area's contents must be text.", @"Scripting", @"A scripting error message."));
+					return nil;
+				}
+				[text setValue:contents forKey:SKTTextScriptingContentsKey];
+
 			}
 			for (NSString *fontKey in fontKeys) {
 				id value = properties[fontKey];

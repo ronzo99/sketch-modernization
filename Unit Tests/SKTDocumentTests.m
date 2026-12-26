@@ -453,6 +453,15 @@
 }
 
 
+// "make new text area with data ..." fails cleanly if the data can't be text.
+- (void)testMakingATextAreaWithDataThatIsntTextFails {
+	SKTText *text = [[SKTText alloc] init];
+	NSArray *data = @[@1, @2];
+	XCTAssertNoThrow(text = [self.document newScriptingObjectOfClass:[SKTText class] forValueForKey:@"textAreas" withContentsValue:data properties:@{}]);
+	XCTAssertNil(text);
+}
+
+
 - (void)testRemovingFromASubset {
 	for (NSString *key in @[@"boxes", @"ovals", @"lines", @"textAreas", @"images"]) {
 		NSArray<SKTGraphic *> *graphics = nil;

@@ -602,4 +602,13 @@
 }
 
 
+// Cocoa Scripting can pass nil for contents it couldn't coerce. That leaves the contents alone instead of raising.
+- (void)testSettingScriptingContentsToNilDoesNothing {
+	SKTText *text = [[SKTText alloc] init];
+	[text setValue:@"Hello" forKey:SKTTextScriptingContentsKey];
+	XCTAssertNoThrow([text setValue:nil forKey:SKTTextScriptingContentsKey]);
+	XCTAssertEqualObjects([[text valueForKey:@"contents"] string], @"Hello");
+}
+
+
 @end

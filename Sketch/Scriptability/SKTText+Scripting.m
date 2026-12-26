@@ -63,6 +63,12 @@ NSString *const SKTTextScriptingFontSizeKey = @"scriptingFontSize";
 @end
 
 
+// Whether a value can be a text area's contents: a plain or attributed string.
+BOOL SKTTextIsScriptingContents(id _Nullable value) {
+	return [value isKindOfClass:[NSString class]] || [value isKindOfClass:[NSAttributedString class]];
+}
+
+
 @implementation SKTText (Scripting)
 
 
@@ -108,19 +114,25 @@ NSString *const SKTTextScriptingFontSizeKey = @"scriptingFontSize";
 
 - (id)coerceValueForScriptingContents:(id)contents {
 
-	// Make sure that NSStrings aren't coerced to NSAttributedStrings by Cocoa's coercion machinery. -setScriptingContents: will do something special with them.
+	// Make sure that NSStrings aren't coerced to NSAttributedStrings by Cocoa's coercion machinery. -setScriptingContents: will do something special with them. The coercion handler returns a value it can't coerce unchanged, so check what it returns, and return nil for anything that isn't text.
 	id coercedContents;
 	if ([contents isKindOfClass:[NSString class]]) {
 		coercedContents = contents;
 	} else {
 		coercedContents = [NSScriptCoercionHandler.sharedCoercionHandler coerceValue:contents toClass:[NSTextStorage class]];
 	}
-	return coercedContents;
+	return SKTTextIsScriptingContents(coercedContents) ? coercedContents : nil;
 
 }
 
 
 - (void)setScriptingContents:(id)newContents {
+
+	// Cocoa Scripting passes nil, or a value of another class, when it couldn't coerce what the script gave it. Fail the script command and leave the contents alone.
+	if (!SKTTextIsScriptingContents(newContents)) {
+		SKTSetCurrentScriptCommandError(errAECoercionFail, NSLocalizedStringFromTable(@"A text area's contents must be text.", @"Scripting", @"A scripting error message."));
+		return;
+	}
 
 	// If an attributed string is passed then then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
 	// By the way, if this method actually changed the value of _contents we would have to move any layout managers attached to the old value of _contents to the new value, so as not to break editing if it's being done at this moment.
