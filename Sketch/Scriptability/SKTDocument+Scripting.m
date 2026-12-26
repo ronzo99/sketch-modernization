@@ -66,6 +66,23 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 }
 
 
+// Return the key of the typed subset of graphics that a graphic belongs to, like "ovals" for an SKTOval, or "graphics" for any other kind of graphic.
+static NSString *SKTDocumentScriptingKeyForGraphic(SKTGraphic *graphic) {
+	if ([graphic isKindOfClass:[SKTRectangle class]]) {
+		return @"rectangles";
+	} else if ([graphic isKindOfClass:[SKTOval class]]) {
+		return @"ovals";
+	} else if ([graphic isKindOfClass:[SKTLine class]]) {
+		return @"lines";
+	} else if ([graphic isKindOfClass:[SKTText class]]) {
+		return @"textAreas";
+	} else if ([graphic isKindOfClass:[SKTImage class]]) {
+		return @"images";
+	}
+	return SKTDocumentGraphicsKey;
+}
+
+
 // The KVC-compliant mutation methods for "graphics", which SKTDocument.m implements.
 @interface SKTDocument ()
 
@@ -112,15 +129,49 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 // Conformance to the NSObject(SKTGraphicScriptingContainer) informal protocol.
 - (NSScriptObjectSpecifier *)objectSpecifierForGraphic:(SKTGraphic *)graphic {
 
-	// Graphics don't have unique IDs or names, so just return an index specifier.
+	// Return a unique ID specifier for the graphic's own class, like 'oval id "..." of document "..."'. Unlike an index specifier, it still specifies the same graphic after graphics are added, removed or reordered, so it's what "make" returns.
 	NSScriptObjectSpecifier *graphicObjectSpecifier = nil;
-	NSUInteger graphicIndex = [self.graphics indexOfObjectIdenticalTo:graphic];
-	if (graphicIndex!=NSNotFound) {
+	if ([self.graphics indexOfObjectIdenticalTo:graphic]!=NSNotFound) {
 		NSScriptObjectSpecifier *objectSpecifier = self.objectSpecifier;
-		graphicObjectSpecifier = [[NSIndexSpecifier alloc] initWithContainerClassDescription:objectSpecifier.keyClassDescription containerSpecifier:objectSpecifier key:SKTDocumentGraphicsKey index:graphicIndex];
+		graphicObjectSpecifier = [[NSUniqueIDSpecifier alloc] initWithContainerClassDescription:objectSpecifier.keyClassDescription containerSpecifier:objectSpecifier key:SKTDocumentScriptingKeyForGraphic(graphic) uniqueID:graphic.uniqueID];
 	}
 	return graphicObjectSpecifier;
 
+}
+
+
+
+// Return the graphic with a unique ID in an array of graphics, or nil. Scripters can pass an ID of any type, so check it.
+static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graphics, id uniqueID) {
+	if ([uniqueID isKindOfClass:[NSString class]]) {
+		for (SKTGraphic *graphic in graphics) {
+			if ([graphic.uniqueID isEqualToString:uniqueID]) {
+				return graphic;
+			}
+		}
+	}
+	return nil;
+}
+
+
+// The scripting KVC methods that NSUniqueIDSpecifier uses to find a graphic by ID, like 'graphic id "..."' or 'box id "..."', without searching with a whose specifier.
+- (nullable SKTGraphic *)valueInGraphicsWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.graphics, uniqueID);
+}
+- (nullable SKTGraphic *)valueInRectanglesWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.rectangles, uniqueID);
+}
+- (nullable SKTGraphic *)valueInOvalsWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.ovals, uniqueID);
+}
+- (nullable SKTGraphic *)valueInLinesWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.lines, uniqueID);
+}
+- (nullable SKTGraphic *)valueInTextAreasWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.textAreas, uniqueID);
+}
+- (nullable SKTGraphic *)valueInImagesWithUniqueID:(id)uniqueID {
+	return SKTGraphicWithUniqueID(self.images, uniqueID);
 }
 
 

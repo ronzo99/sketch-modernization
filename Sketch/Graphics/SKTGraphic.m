@@ -89,6 +89,7 @@ NSString *const SKTGraphicBoundsKey = @"bounds";
 NSString *const SKTGraphicDrawingBoundsKey = @"drawingBounds";
 NSString *const SKTGraphicDrawingContentsKey = @"drawingContents";
 NSString *const SKTGraphicKeysForValuesToObserveForUndoKey = @"keysForValuesToObserveForUndo";
+NSString *const SKTGraphicUniqueIDKey = @"uniqueID";
 
 // Another constant that's declared in the header.
 const NSInteger SKTGraphicNoHandle = 0;
@@ -130,6 +131,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 		_drawingStroke = YES;
 		_strokeColor = NSColor.blackColor;
 		_strokeWidth = 1.0;
+		_uniqueID = NSUUID.UUID.UUIDString;
 
 	}
 	return self;
@@ -140,7 +142,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 // Conformance to the NSCopying protocol. SKTGraphics are copyable for the sake of scriptability.
 - (id)copyWithZone:(NSZone *)zone {
 
-	// Pretty simple, but there's plenty of opportunity for mistakes. We use [self class] instead of SKTGraphic so that overrides of this method can invoke super. We copy instead of retaining the fill and stroke color even though it probably doesn't make a difference because that's the correct thing to do for attributes (to-one relationships, that's another story). We don't copy the scripting container because the copy doesn't have any scripting container until it's added to one.
+	// Pretty simple, but there's plenty of opportunity for mistakes. We use [self class] instead of SKTGraphic so that overrides of this method can invoke super. We copy instead of retaining the fill and stroke color even though it probably doesn't make a difference because that's the correct thing to do for attributes (to-one relationships, that's another story). We don't copy the scripting container because the copy doesn't have any scripting container until it's added to one. We don't copy the unique ID either, because the copy is a different graphic; -init gave it a new one.
 	SKTGraphic *copy = [[[self class] alloc] init];
 	copy->_bounds = _bounds;
 	copy->_drawingFill = _drawingFill;
@@ -274,8 +276,8 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 	}
 	if (propertiesArray) {
 
-		// Convert the array of graphic property dictionaries into an array of graphics.
-		graphics = [self graphicsWithProperties:propertiesArray];
+		// Convert the array of graphic property dictionaries into an array of graphics. Pasted graphics are new graphics, so they don't keep any unique IDs that are in the data.
+		graphics = [self graphicsWithProperties:propertiesArray keepingUniqueIDs:NO];
 
 	} else if (outError) {
 
@@ -289,9 +291,15 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 
 + (NSArray<SKTGraphic *> *)graphicsWithProperties:(NSArray *)propertiesArray {
+	return [self graphicsWithProperties:propertiesArray keepingUniqueIDs:YES];
+}
+
+
++ (NSArray<SKTGraphic *> *)graphicsWithProperties:(NSArray *)propertiesArray keepingUniqueIDs:(BOOL)keepingUniqueIDs {
 
 	// Convert the array of graphic property dictionaries into an array of graphics. Again, don't assume that property list objects are the right type.
 	NSMutableArray<SKTGraphic *> *graphics = [[NSMutableArray alloc] initWithCapacity:propertiesArray.count];
+	NSMutableSet<NSString *> *uniqueIDs = [[NSMutableSet alloc] initWithCapacity:propertiesArray.count];
 	for (NSDictionary<NSString *, id> *properties in propertiesArray) {
 		if ([properties isKindOfClass:[NSDictionary class]]) {
 
@@ -304,7 +312,14 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 					// Create a new graphic. If it doesn't work then just do nothing. We could return an NSError, but doing things this way 1) means that a user might be able to rescue graphics from a partially corrupted document, and 2) is easier.
 					SKTGraphic *graphic = [[class alloc] initWithProperties:properties];
 					if (graphic) {
+
+						// The data is untrusted, so two graphics may claim the same unique ID. Give a new ID to any graphic whose ID isn't unique, and to every graphic if the caller doesn't want the IDs kept.
+						if (!keepingUniqueIDs || [uniqueIDs containsObject:graphic->_uniqueID]) {
+							graphic->_uniqueID = NSUUID.UUID.UUIDString;
+						}
+						[uniqueIDs addObject:graphic->_uniqueID];
 						[graphics addObject:graphic];
+
 					}
 
 				}
@@ -320,8 +335,12 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 + (NSData *)pasteboardDataWithGraphics:(NSArray<SKTGraphic *> *)graphics {
 
-	// Convert the contents of the document to a property list and then flatten the property list.
-	return [NSPropertyListSerialization dataWithPropertyList:[self propertiesWithGraphics:graphics] format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	// Convert the contents of the document to a property list and then flatten the property list. Leave out the unique IDs, because +graphicsWithPasteboardData:error: doesn't use them.
+	NSArray<NSMutableDictionary<NSString *, id> *> *propertiesArray = [self propertiesWithGraphics:graphics];
+	for (NSMutableDictionary<NSString *, id> *properties in propertiesArray) {
+		[properties removeObjectForKey:SKTGraphicUniqueIDKey];
+	}
+	return [NSPropertyListSerialization dataWithPropertyList:propertiesArray format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
 
 }
 
@@ -383,6 +402,16 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 		if ([strokeWidthNumber isKindOfClass:numberClass]) {
 			_strokeWidth = strokeWidthNumber.doubleValue;
 		}
+		NSString *uniqueIDString = properties[SKTGraphicUniqueIDKey];
+		if ([uniqueIDString isKindOfClass:stringClass]) {
+
+			// Keep the ID only if it's a valid UUID string, and store it in NSUUID's canonical form so it compares equal to what a scripter got from us before.
+			NSUUID *uniqueID = [[NSUUID alloc] initWithUUIDString:uniqueIDString];
+			if (uniqueID) {
+				_uniqueID = uniqueID.UUIDString;
+			}
+
+		}
 
 	}
 	return self;
@@ -400,6 +429,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 	properties[SKTGraphicIsDrawingStrokeKey] = @(self.drawingStroke);
 	properties[SKTGraphicStrokeColorKey] = SKTArchivedDataForObject(self.strokeColor);
 	properties[SKTGraphicStrokeWidthKey] = @(self.strokeWidth);
+	properties[SKTGraphicUniqueIDKey] = self.uniqueID;
 	return properties;
 
 }

@@ -57,6 +57,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 "rectangles", "ovals", "lines", "textAreas" and "images" (NSArrays of SKTGraphics; read-write) - The subsets of "graphics" that are of one class. Inserting into or removing from one of them inserts into or removes from "graphics".
 
+For each of "graphics", "rectangles", "ovals", "lines", "textAreas" and "images" the category also implements a -valueIn<Key>WithUniqueID: method, which finds a graphic by its uniqueID for NSUniqueIDSpecifier.
+
 The category also overrides -newScriptingObjectOfClass:forValueForKey:withContentsValue:properties:, -indicesOfObjectsByEvaluatingObjectSpecifier:, -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h), and implements -objectSpecifierForGraphic: from the NSObject(SKTGraphicScriptingContainer) informal protocol.
 
 */

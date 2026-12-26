@@ -65,6 +65,7 @@ extern NSString *const SKTGraphicBoundsKey;
 extern NSString *const SKTGraphicDrawingBoundsKey;
 extern NSString *const SKTGraphicDrawingContentsKey;
 extern NSString *const SKTGraphicKeysForValuesToObserveForUndoKey;
+extern NSString *const SKTGraphicUniqueIDKey;
 
 // The value that is returned by -handleUnderPoint: to indicate that no selection handle is under the point.
 extern const NSInteger SKTGraphicNoHandle;
@@ -89,6 +90,9 @@ id _Nullable SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data)
 @property (nonatomic, readonly) BOOL canSetDrawingStroke;
 @property (nonatomic, readonly) BOOL canMakeNaturalSize;
 @property (nonatomic, readonly) NSSet<NSString *> *keysForValuesToObserveForUndo;
+
+// A string that identifies the graphic and never changes, described below.
+@property (nonatomic, readonly, copy) NSString *uniqueID;
 
 // The object that contains the graphic, from the point of view of scriptability. It's weak because the container owns the graphic. This is here only for use by the override of scripting's -objectSpecifier method in SKTGraphic+Scripting.m. It's declared here instead of in that category because a category can't add storage. In Sketch this is an SKTDocument.
 @property (nonatomic, weak, nullable) NSObject *scriptingContainer;
@@ -119,6 +123,8 @@ id _Nullable SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data)
 
 "keysForValuesToObserveForUndo" (an NSSet of NSStrings; read-only) - See the comment for -keysForValuesToObserveForUndo below.
 
+"uniqueID" (an NSString; read-only) - An NSUUID string that identifies the graphic. Unlike the graphic's index, it doesn't change when graphics are added, removed or reordered. A new graphic gets a new one, and so does a copy or a pasted graphic. Documents save it, so it's the same after the document is reopened. Scripting uses it as the "id" property, and object specifiers for graphics use it.
+
 The scripting-only keys are described in SKTGraphic+Scripting.h.
 
 In Sketch various properties of the controls of the grid inspector are bound to the properties of the selection of the graphics controller belonging to the window controller of the main window. Each SKTGraphicView observes the "drawingBounds" and "drawingContents" properties of every graphic that it's displaying so it knows when they need redrawing. Each SKTDocument observes many properties of every of one of its graphics so it can register undo actions when they change; for each graphic the exact set of such properties is determined by the current value of the "keysForValuesToObserveForUndo" property. Also, many of these properties are scriptable.
@@ -142,10 +148,10 @@ In Sketch various properties of the controls of the grid inspector are bound to 
 
 /* You can override these class methods in your subclass of SKTGraphic, but it would be a waste of time, because no one invokes these on any class other than SKTGraphic itself. Really these could just be functions if we didn't have such a syntactic sweet tooth. */
 
-// Return an array of graphics created from flattened data of the sort returned by +pasteboardDataWithGraphics: or, if that's not possible, return nil and set *outError to an NSError that can be presented to the user to explain what went wrong.
+// Return an array of graphics created from flattened data of the sort returned by +pasteboardDataWithGraphics: (each with a new unique ID, because pasted graphics are new graphics) or, if that's not possible, return nil and set *outError to an NSError that can be presented to the user to explain what went wrong.
 + (nullable NSArray<SKTGraphic *> *)graphicsWithPasteboardData:(NSData *)data error:(NSError **)outError;
 
-// Given an array of property list dictionaries whose validity has not been determined, return an array of graphics.
+// Given an array of property list dictionaries whose validity has not been determined, return an array of graphics. Each graphic keeps the unique ID from its dictionary, unless the ID is missing, invalid, or already used by an earlier graphic in the array.
 + (NSArray<SKTGraphic *> *)graphicsWithProperties:(NSArray *)propertiesArray;
 
 // Return the array of graphics as flattened data that is appropriate for passing to +graphicsWithPasteboardData:error:.

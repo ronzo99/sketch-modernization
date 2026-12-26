@@ -57,6 +57,48 @@
 	XCTAssertEqualObjects(graphic.strokeColor, NSColor.blackColor);
 	XCTAssertEqual(graphic.strokeWidth, 1.0);
 	XCTAssertNil(graphic.scriptingContainer);
+	XCTAssertNotNil([[NSUUID alloc] initWithUUIDString:graphic.uniqueID]);
+}
+
+
+- (void)testEachGraphicHasItsOwnUniqueID {
+	SKTOval *graphic = [[SKTOval alloc] init];
+	XCTAssertNotEqualObjects(graphic.uniqueID, [[SKTOval alloc] init].uniqueID);
+	SKTOval *copy = [graphic copy];
+	XCTAssertNotEqualObjects(graphic.uniqueID, copy.uniqueID);
+}
+
+
+// Documents save the unique ID, and reading keeps it only if it's a UUID that no earlier graphic has.
+- (void)testPropertiesKeepTheUniqueID {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	NSArray *propertiesArray = [SKTGraphic propertiesWithGraphics:@[graphic]];
+	XCTAssertEqualObjects(propertiesArray.firstObject[SKTGraphicUniqueIDKey], graphic.uniqueID);
+	XCTAssertEqualObjects([SKTGraphic graphicsWithProperties:propertiesArray].firstObject.uniqueID, graphic.uniqueID);
+
+	NSString *lowercaseID = graphic.uniqueID.lowercaseString;
+	propertiesArray = @[@{@"className": @"SKTOval", SKTGraphicUniqueIDKey: lowercaseID}, @{@"className": @"SKTOval", SKTGraphicUniqueIDKey: graphic.uniqueID}, @{@"className": @"SKTOval", SKTGraphicUniqueIDKey: @"not a UUID"}, @{@"className": @"SKTOval", SKTGraphicUniqueIDKey: @7}];
+	NSArray<SKTGraphic *> *graphics = [SKTGraphic graphicsWithProperties:propertiesArray];
+	XCTAssertEqual(graphics.count, 4U);
+	XCTAssertEqualObjects(graphics[0].uniqueID, graphic.uniqueID);
+	NSSet<NSString *> *uniqueIDs = [NSSet setWithArray:[graphics valueForKey:SKTGraphicUniqueIDKey]];
+	XCTAssertEqual(uniqueIDs.count, 4U);
+	for (NSString *uniqueID in uniqueIDs) {
+		XCTAssertNotNil([[NSUUID alloc] initWithUUIDString:uniqueID]);
+	}
+}
+
+
+- (void)testPastedGraphicsGetNewUniqueIDs {
+	SKTRectangle *graphic = [[SKTRectangle alloc] init];
+	NSData *data = [SKTGraphic pasteboardDataWithGraphics:@[graphic]];
+	NSArray<SKTGraphic *> *pasted = [SKTGraphic graphicsWithPasteboardData:data error:NULL];
+	XCTAssertEqual(pasted.count, 1U);
+	XCTAssertNotEqualObjects(pasted.firstObject.uniqueID, graphic.uniqueID);
+
+	// Even when the data has IDs, which Sketch doesn't put on the pasteboard.
+	data = [NSPropertyListSerialization dataWithPropertyList:[SKTGraphic propertiesWithGraphics:@[graphic]] format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL];
+	XCTAssertNotEqualObjects([SKTGraphic graphicsWithPasteboardData:data error:NULL].firstObject.uniqueID, graphic.uniqueID);
 }
 
 

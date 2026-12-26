@@ -403,6 +403,9 @@
 
 		<class name="graphic" code="grph" description="An object in a Sketch document. There are subclasses for each kind of graphic.">
 			<cocoa class="SKTGraphic"/>
+			<property name="id" code="ID  " type="text" access="r" description="The unique identifier of the graphic. It doesn't change when other graphics are added, removed or reordered.">
+				<cocoa key="uniqueID"/>
+			</property>
 			<property name="x position" code="xpos" type="real"/>
 			<property name="y position" code="ypos" type="real"/>
 			<property name="width" code="widt" type="real"/>

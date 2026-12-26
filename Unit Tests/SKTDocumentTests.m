@@ -1,5 +1,6 @@
 #import <XCTest/XCTest.h>
 #import "SKTDocument.h"
+#import "SKTGraphic+Scripting.h"
 #import "SKTError.h"
 #import "SKTImage.h"
 #import "SKTLine.h"
@@ -216,6 +217,7 @@
 	XCTAssertEqualObjects([readDocument.graphics valueForKey:@"class"], (@[[SKTRectangle class], [SKTLine class]]));
 	XCTAssertTrue(NSEqualRects(readDocument.graphics[0].bounds, NSMakeRect(1.0, 2.0, 3.0, 4.0)));
 	XCTAssertEqual(readDocument.graphics[0].scriptingContainer, readDocument);
+	XCTAssertEqualObjects([readDocument.graphics valueForKey:SKTGraphicUniqueIDKey], (@[rectangle.uniqueID, line.uniqueID]));
 	XCTAssertFalse(readDocument.undoManager.canUndo);
 }
 
@@ -409,6 +411,48 @@
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"lines" index:0]], @[@1]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"rectangles" position:NSRelativeAfter base:[self specifierForKey:@"lines" index:0]], @[]);
 	XCTAssertEqualObjects([self indicesInDocument:document forKey:@"graphics" position:NSRelativeBefore base:[self specifierForKey:@"rectangles" index:0]], @[]);
+}
+
+
+- (nullable id)objectInDocument:(SKTDocument *)document forKey:(NSString *)key uniqueID:(id)uniqueID {
+	NSScriptClassDescription *documentDescription = [NSScriptClassDescription classDescriptionForClass:[SKTDocument class]];
+	NSUniqueIDSpecifier *specifier = [[NSUniqueIDSpecifier alloc] initWithContainerClassDescription:documentDescription containerSpecifier:nil key:key uniqueID:uniqueID];
+	return [specifier objectsByEvaluatingWithContainers:document];
+}
+
+
+// "graphic id ...", "oval id ...", and an ID of the wrong kind of graphic.
+- (void)testUniqueIDSpecifiersFindGraphics {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	NSArray<NSString *> *keys = @[@"rectangles", @"ovals", @"lines", @"ovals", @"textAreas", @"images"];
+	for (NSUInteger index = 0; index<graphics.count; index++) {
+		XCTAssertEqual([self objectInDocument:document forKey:SKTDocumentGraphicsKey uniqueID:graphics[index].uniqueID], graphics[index]);
+		XCTAssertEqual([self objectInDocument:document forKey:keys[index] uniqueID:graphics[index].uniqueID], graphics[index], @"%@", keys[index]);
+	}
+	XCTAssertNil([self objectInDocument:document forKey:@"rectangles" uniqueID:graphics[1].uniqueID]);
+	XCTAssertNil([self objectInDocument:document forKey:SKTDocumentGraphicsKey uniqueID:NSUUID.UUID.UUIDString]);
+	XCTAssertNil([self objectInDocument:document forKey:SKTDocumentGraphicsKey uniqueID:@3]);
+}
+
+
+// The specifier that "make" returns must keep specifying the same graphic after other graphics are inserted in front of it.
+- (void)testObjectSpecifierForGraphicUsesTheUniqueID {
+	NSArray<SKTGraphic *> *graphics = nil;
+	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
+	NSArray<NSString *> *keys = @[@"rectangles", @"ovals", @"lines", @"ovals", @"textAreas", @"images"];
+	for (NSUInteger index = 0; index<graphics.count; index++) {
+		NSUniqueIDSpecifier *specifier = (NSUniqueIDSpecifier *)[document objectSpecifierForGraphic:graphics[index]];
+		XCTAssertTrue([specifier isKindOfClass:[NSUniqueIDSpecifier class]]);
+		XCTAssertEqualObjects(specifier.key, keys[index]);
+		XCTAssertEqualObjects(specifier.uniqueID, graphics[index].uniqueID);
+	}
+	NSUniqueIDSpecifier *specifier = (NSUniqueIDSpecifier *)[document objectSpecifierForGraphic:graphics[3]];
+	[self inUndoGroupOfDocument:document do:^{
+		[[document mutableArrayValueForKey:SKTDocumentGraphicsKey] insertObject:[[SKTOval alloc] init] atIndex:0];
+	}];
+	XCTAssertEqual([self objectInDocument:document forKey:specifier.key uniqueID:specifier.uniqueID], graphics[3]);
+	XCTAssertNil([document objectSpecifierForGraphic:[[SKTOval alloc] init]]);
 }
 
 
