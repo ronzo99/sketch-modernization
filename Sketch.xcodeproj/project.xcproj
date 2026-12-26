@@ -39,6 +39,7 @@
         { "path": "<PRODUCTS>/Unit Tests.xctest", "id": "F1C7597630DF22DF00FB97BD", "type": "wrapper.cfbundle", "index": false },
       ],
     },
+    { "kind": "folder", "path": "docs" },
     { "kind": "folder", "path": "Scripts" },
   ],
   "targets": [

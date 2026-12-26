@@ -191,4 +191,4 @@ The scripting tests are in `Unit Tests/`, mainly `SKTDocumentTests`, `SKTGraphic
 2. Add an element for it to the document, with `insert-at-beginning="yes"`.
 3. In `SKTDocument+Scripting`, add the typed subset's getter, insert and remove methods, and `-valueIn<Key>WithUniqueID:`. Add the class to `SKTDocumentScriptingKeyForGraphic()` and to the keys that the specifier evaluation handles.
 
-**Keep compiled scripts working:** never change an existing four-character code. Rename a term if you need to, but keep its code.
+**Keep compiled scripts working:** by not changing an existing four-character code. Rename a term if you need to, but keep its code.

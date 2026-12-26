@@ -1,12 +1,23 @@
 # Sketch Modernization
 
-Update the Sketch demo project to Xcode 27 to run on macOS 27 or later.
+Goals: 
 
-For how the app is put together, see [Architecture.md](Architecture.md). For its AppleScript support, see [Scriptability.md](Scriptability.md).
+1. Update the Sketch demo project from Apple to Xcode 27 to run on macOS 27 or later. 
+2. An effort was made to preserve the look-and-feel of the original app. 
+3. No liquid glass was harmed in the development of this application.
+4. Try valiantly to not introduce new features.
+
+For how the app is put together, see [Architecture.md](Architecture.md). 
+
+For its AppleScript support, see [Scriptability.md](Scriptability.md).
 
 ## The Journey
 
-This project started with Apple's classic **Sketch** sample code (version 1.8, 2012). Sketch is a small vector drawing app written in Objective-C with AppKit. It shows the document architecture, KVO and Cocoa bindings, undo, copy and paste, drag and drop, printing, and AppleScript support. The goal was to make it build without warnings with Xcode 27 and run on macOS 27, while staying close to the original design. Most of the work was done with large language model (LLM) coding assistants working inside Xcode. A person set the direction, reviewed every change, and decided what to commit.
+This project started with Apple's classic *Sketch* sample code (version 1.8, 2012). Sketch is a small vector drawing app written in Objective-C with AppKit. It shows the document architecture, KVO and Cocoa bindings, undo, copy and paste, drag and drop, printing, and AppleScript support. The goal was to make it build without warnings with Xcode 27 and run on macOS 27, while staying close to the original design. 
+
+Most of the conversion was done with the help of large language model (LLM) coding assistants working inside Xcode. An unpaid indie developer with extensive knowledge of macOS and AppleScript set the direction, lightly reviewed (almost) every change, and decided what to commit. 
+
+*Caution:* Human developers can make mistakes and so can LLMs - they just make them much faster.
 
 ### Where it started
 
@@ -102,3 +113,11 @@ The LLMs were most useful for broad, careful work that would be tedious by hand:
 ## License
 
 This is a modified version of Apple's "Sketch" sample code (Copyright (C) 2012 Apple Inc.), redistributed under Apple's sample code license. See [LICENSE](../LICENSE) for the full terms. This project is not affiliated with or endorsed by Apple.
+
+## Historical Note
+
+In 1996, *Sketch* was a sample application written by Ron Reuter for ["Coding Your Object Model for Advanced Scriptability"](https://vintageapple.org/develop/pdf/develop-28_9612_December_1996.pdf#page=6) in Apple's *develop* magazine, Issue 28 (December 1996). Its source code was distributed on the develop CD that came with the magazine. Reuter's *Sketch* was a classic Mac application written in C and built to be scriptable from the ground up. It implemented the AppleEvent object model directly, with the pre-Cocoa Scripting technology of that time: object accessors installed with the Object Support Library, tokens resolved through `AEResolve`, and event dispatchers and Apple event handlers, for a subset of the QuickDraw Graphics suite.
+
+Apple's *Sketch* sample code, version 1.0, appeared two years later on 7 January, 1999. It was rewritten for Leopard in 2007. The last known release was updated for OS X 10.8 on 4 Aug 2012. This project modernizes that 10.8 version. It was written for AppKit and gets its AppleScript support from Cocoa Scripting, which resolves object specifiers through key-value coding and the application's scripting definition. Apple's description and source code for version 1.8 are on the [Sketch page](https://developer.apple.com/library/archive/samplecode/Sketch/Introduction/Intro.html) of Apple's developer documentation archive.
+
+There is also a modern design tool named [Sketch](https://www.sketch.com) which has nothing to do with this project or its code.
