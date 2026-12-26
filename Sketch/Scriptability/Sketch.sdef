@@ -369,7 +369,7 @@
 
 			<!-- This is just here for compatibility with old scripts. New scripts should use the more user-friendly file property. -->
 			<property name="path" code="ppth" type="text" access="r" description="Its location on disk, if it has one, as a POSIX path string." hidden="yes">
-				<cocoa key="fileName"/>
+				<cocoa key="scriptingPath"/>
 			</property>
 
 			<element type="graphic">
@@ -434,8 +434,8 @@
 
 		<class name="image" code="d2im" inherits="graphic" description="A placed image.">
 			<cocoa class="SKTImage"/>
-			<property name="imagefile" code="imgf" type="text" access="w" description="The path to the file containing the image. This is just for use when creating a new placed image using the make command.">
-				<cocoa key="filePath"/>
+			<property name="imagefile" code="imgf" type="file" access="w" description="The file containing the image. This is just for use when creating a new placed image using the make command.">
+				<cocoa key="fileURL"/>
 			</property>
 		</class>
 

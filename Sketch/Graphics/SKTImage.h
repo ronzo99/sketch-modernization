@@ -52,7 +52,7 @@ NS_ASSUME_NONNULL_BEGIN
 // The keys described down below.
 extern NSString *const SKTImageIsFlippedHorizontallyKey;
 extern NSString *const SKTImageIsFlippedVerticallyKey;
-extern NSString *const SKTImageFilePathKey;
+extern NSString *const SKTImageFileURLKey;
 
 @interface SKTImage : SKTGraphic
 
@@ -64,9 +64,9 @@ extern NSString *const SKTImageFilePathKey;
 
 "flippedHorizontally" and "flippedVertically" (boolean NSNumbers; read-only) - Whether or not the image is flipped relative to its natural orientation.
 
-"filePath" (an NSString containing a path to an image file; write-only) - the scriptable property that can specified as an alias in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript.
+"fileURL" (a file NSURL locating an image file; write-only) - the scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript.
 
-In Sketch "flippedHorizontally" and "flippedVertically" are two more of the properties that SKTDocument observes so it can register undo actions when they change. Also, "imageFilePath" is scriptable.
+In Sketch "flippedHorizontally" and "flippedVertically" are two more of the properties that SKTDocument observes so it can register undo actions when they change. Also, "fileURL" is scriptable.
 
 */
 

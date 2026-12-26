@@ -573,6 +573,12 @@ static BOOL SKTDocumentIsGraphicsKey(NSString *key) {
 }
 
 
+// The value of the hidden "path" scripting property, which old scripts still use. -[NSDocument fileName] would return the same thing, but it's been deprecated since Mac OS 10.4.
+- (nullable NSString *)scriptingPath {
+	return self.fileURL.path;
+}
+
+
 // Conformance to the NSObject(SKTGraphicScriptingContainer) informal protocol.
 - (NSScriptObjectSpecifier *)objectSpecifierForGraphic:(SKTGraphic *)graphic {
 

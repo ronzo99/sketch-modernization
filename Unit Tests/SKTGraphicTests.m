@@ -123,7 +123,7 @@
 	XCTAssertEqualObjects(SKTTextUndoContentsKey, @"undoContents");
 	XCTAssertEqualObjects(SKTImageIsFlippedHorizontallyKey, @"flippedHorizontally");
 	XCTAssertEqualObjects(SKTImageIsFlippedVerticallyKey, @"flippedVertically");
-	XCTAssertEqualObjects(SKTImageFilePathKey, @"filePath");
+	XCTAssertEqualObjects(SKTImageFileURLKey, @"fileURL");
 }
 
 
@@ -515,37 +515,39 @@
 }
 
 
-- (void)testSettingTheFilePathLoadsTheImage {
+- (void)testSettingTheFileURLLoadsTheImage {
 	NSURL *directoryURL = [self temporaryDirectoryURL];
 	NSURL *fileURL = [directoryURL URLByAppendingPathComponent:@"Image.png"];
 	NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:30 pixelsHigh:20 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
 	XCTAssertTrue([[bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToURL:fileURL atomically:YES]);
 
 	SKTImage *image = [[SKTImage alloc] init];
-	[image setValue:fileURL.path forKey:SKTImageFilePathKey];
+	[image setValue:fileURL forKey:SKTImageFileURLKey];
 	XCTAssertTrue(NSEqualSizes([[image valueForKey:@"contents"] size], NSMakeSize(30.0, 20.0)));
 
-	// Paths from scripts aren't necessarily tidy.
+	// URLs from scripts aren't necessarily tidy.
 	SKTImage *otherImage = [[SKTImage alloc] init];
-	[otherImage setValue:[[directoryURL.path stringByAppendingPathComponent:@"Missing/.."] stringByAppendingPathComponent:@"Image.png"] forKey:SKTImageFilePathKey];
+	[otherImage setValue:[[directoryURL URLByAppendingPathComponent:@"Missing/.."] URLByAppendingPathComponent:@"Image.png"] forKey:SKTImageFileURLKey];
 	XCTAssertTrue(NSEqualSizes([[otherImage valueForKey:@"contents"] size], NSMakeSize(30.0, 20.0)));
 
 	// Scripting sizes the image to match its contents, leaving it where it is.
 	SKTImage *placedImage = [[SKTImage alloc] init];
 	placedImage.bounds = NSMakeRect(10.0, 20.0, 0.0, 0.0);
-	[placedImage setValue:fileURL.path forKey:SKTImageFilePathKey];
+	[placedImage setValue:fileURL forKey:SKTImageFileURLKey];
 	XCTAssertTrue(NSEqualRects(placedImage.bounds, NSMakeRect(10.0, 20.0, 30.0, 20.0)), @"%@", NSStringFromRect(placedImage.bounds));
 
 	// A file that isn't there leaves the image without contents.
-	[image setValue:[directoryURL URLByAppendingPathComponent:@"Missing.png"].path forKey:SKTImageFilePathKey];
+	[image setValue:[directoryURL URLByAppendingPathComponent:@"Missing.png"] forKey:SKTImageFileURLKey];
 	XCTAssertNil([image valueForKey:@"contents"]);
 
-	// So does no path at all.
-	[image setValue:fileURL.path forKey:SKTImageFilePathKey];
-	XCTAssertNoThrow([image setValue:nil forKey:SKTImageFilePathKey]);
+	// So does a URL that isn't a file URL.
+	[image setValue:fileURL forKey:SKTImageFileURLKey];
+	[image setValue:[NSURL URLWithString:@"https://example.com/Image.png"] forKey:SKTImageFileURLKey];
 	XCTAssertNil([image valueForKey:@"contents"]);
-	[image setValue:fileURL.path forKey:SKTImageFilePathKey];
-	XCTAssertNoThrow([image setValue:@"" forKey:SKTImageFilePathKey]);
+
+	// So does no file at all.
+	[image setValue:fileURL forKey:SKTImageFileURLKey];
+	XCTAssertNoThrow([image setValue:nil forKey:SKTImageFileURLKey]);
 	XCTAssertNil([image valueForKey:@"contents"]);
 }
 

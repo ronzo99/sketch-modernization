@@ -51,7 +51,7 @@
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
 NSString *const SKTImageIsFlippedHorizontallyKey = @"flippedHorizontally";
 NSString *const SKTImageIsFlippedVerticallyKey = @"flippedVertically";
-NSString *const SKTImageFilePathKey = @"filePath";
+NSString *const SKTImageFileURLKey = @"fileURL";
 
 // Another key, which is just used in persistent property dictionaries.
 static NSString *const SKTImageContentsKey = @"contents";
@@ -87,13 +87,12 @@ static NSString *const SKTImageContentsKey = @"contents";
 #pragma mark *** Private KVC-Compliance for Public Properties ***
 
 
-- (void)setFilePath:(NSString *)filePath {
+- (void)setFileURL:(nullable NSURL *)fileURL {
 
-	// Scripting sets this to create an image from a file. No path means no image. Paths from scripts aren't necessarily tidy, so expand any tilde and resolve any references to parent directories before loading.
+	// Scripting sets this to create an image from a file. Sketch.sdef declares the property's type as file, which Cocoa Scripting passes as an NSURL. No file means no image, and so does a URL that isn't a file URL. Resolve any references to parent directories before loading.
 	NSImage *contents = nil;
-	if (filePath.length>0) {
-		NSURL *fileURL = [NSURL fileURLWithPath:filePath.stringByExpandingTildeInPath].URLByStandardizingPath;
-		contents = [[NSImage alloc] initWithContentsOfURL:fileURL];
+	if ([fileURL isKindOfClass:[NSURL class]] && fileURL.fileURL) {
+		contents = [[NSImage alloc] initWithContentsOfURL:fileURL.URLByStandardizingPath];
 	}
 	self.contents = contents;
 

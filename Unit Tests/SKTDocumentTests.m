@@ -310,6 +310,17 @@
 }
 
 
+- (void)testScriptingPathIsTheFileURLPath {
+	SKTDocument *document = self.document;
+	NSScriptClassDescription *documentDescription = [NSScriptClassDescription classDescriptionForClass:[SKTDocument class]];
+	NSString *pathKey = [documentDescription keyWithAppleEventCode:'ppth'];
+	XCTAssertEqualObjects(pathKey, @"scriptingPath");
+	XCTAssertNil([document valueForKey:pathKey]);
+	document.fileURL = [NSURL fileURLWithPath:@"/tmp/Test.sketch2"];
+	XCTAssertEqualObjects([document valueForKey:pathKey], @"/tmp/Test.sketch2");
+}
+
+
 - (void)testInsertingIntoASubsetPutsTheGraphicBeforeTheSubsetMemberAtThatIndex {
 	NSArray<SKTGraphic *> *graphics = nil;
 	SKTDocument *document = [self scriptingDocumentWithGraphics:&graphics];
