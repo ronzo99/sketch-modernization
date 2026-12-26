@@ -287,6 +287,19 @@
 }
 
 
+// Sketch only declares the Sketch 2 document type, so any other type fails cleanly instead of asserting.
+- (void)testReadingATypeSketchDoesntDeclareFails {
+	SKTDocument *document = self.document;
+	NSData *data = [document dataOfType:@"com.apple.sketch2" error:NULL];
+	NSError *error = nil;
+	BOOL read = YES;
+	XCTAssertNoThrow(read = [document readFromData:data ofType:@"com.apple.sketch1" error:&error]);
+	XCTAssertFalse(read);
+	XCTAssertEqualObjects(error.domain, SKTErrorDomain);
+	XCTAssertEqual(error.code, SKTUnknownFileReadError);
+}
+
+
 #pragma mark *** Printing ***
 
 

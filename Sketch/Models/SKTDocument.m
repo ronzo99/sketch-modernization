@@ -61,11 +61,9 @@ NSString *const SKTDocumentGraphicsKey = @"graphics";
 static void *SKTDocumentUndoKeysObservationContext = &SKTDocumentUndoKeysObservationContext;
 static void *SKTDocumentUndoObservationContext = &SKTDocumentUndoObservationContext;
 
-// These identifiers match the document types declared in the application's Info.plist. The old names remain supported when opening documents created before UTI-based file types were introduced.
+// This identifier matches the document type declared in the application's Info.plist. The old name remains supported when opening documents created before UTI-based file types were introduced.
 static NSString *const SKTDocumentOldTypeName = @"Apple Sketch document";
 static NSString *const SKTDocumentNewTypeName = @"com.apple.sketch2";
-static NSString *const SKTDocumentOldVersion1TypeName = @"Apple Sketch 1 document";
-static NSString *const SKTDocumentNewVersion1TypeName = @"com.apple.sketch1";
 
 // More keys, and a version number, which are just used in Sketch's property-list-based file format.
 static NSString *const SKTDocumentVersionKey = @"version";
@@ -220,61 +218,42 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
 - (BOOL)readFromData:(NSData *)data ofType:(NSString *)typeName error:(NSError **)outError {
 
-	// This application's Info.plist only declares two document types, which go by the names SKTDocumentNewTypeName and SKTDocumentNewVersion1TypeName (or the legacy names SKTDocumentOldTypeName and SKTDocumentOldVersion1TypeName), for which it can play the "editor" role, and none for which it can play the "viewer" role, so the type better match one of those. Notice that we don't compare uniform type identifiers (UTIs) with -isEqualToString:. We use Uniform Type Identifiers conformance checks for modern file types while retaining legacy names for older documents.
-	BOOL readSuccessfully;
-	NSArray<SKTGraphic *> *graphics = nil;
-	NSPrintInfo *printInfo = nil;
-	if (SKTTypeNameConformsToType(typeName, SKTDocumentNewTypeName) || [typeName isEqualToString:SKTDocumentOldTypeName]) {
-
-		// The file uses Sketch 2's new format. Read in the property list. Files come from outside this process, so don't trust it to be a dictionary.
-		NSDictionary<NSString *, id> *properties = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
-		if (![properties isKindOfClass:[NSDictionary class]]) {
-			properties = nil;
-		}
-		if (properties) {
-
-			// Get the graphics. Strictly speaking the property list of an empty document should have an empty graphics array, not no graphics array, but we cope easily with either. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
-			NSArray *graphicPropertiesArray = properties[SKTDocumentGraphicsKey];
-			graphics = [graphicPropertiesArray isKindOfClass:[NSArray class]] ? [SKTGraphic graphicsWithProperties:graphicPropertiesArray] : @[];
-
-			// Get the page setup. There's no point in considering the opening of the document to have failed if we can't get print info. A more finished app might present a panel warning the user that something's fishy though.
-			NSData *printInfoData = properties[SKTDocumentPrintInfoKey];
-			printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectOfClassFromData([NSPrintInfo class], printInfoData) : nil;
-			if (!printInfo) {
-				printInfo = [[NSPrintInfo alloc] init];
-			}
-
-		} else if (outError) {
-
-			// If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error returned by +[NSPropertyListSerialization propertyListWithData:options:format:error:] would be pretty technical, and not the sort of thing that we should show to a user.
+	// This application's Info.plist only declares one document type, SKTDocumentNewTypeName, for which it can play the "editor" role, and none for which it can play the "viewer" role. SKTDocumentOldTypeName is the name the same type had before UTIs. Notice that we don't compare uniform type identifiers (UTIs) with -isEqualToString:. We use Uniform Type Identifiers conformance checks for modern file types while retaining the legacy name for older documents. Fail cleanly for any other type.
+	if (!SKTTypeNameConformsToType(typeName, SKTDocumentNewTypeName) && ![typeName isEqualToString:SKTDocumentOldTypeName]) {
+		if (outError) {
 			*outError = SKTErrorWithCode(SKTUnknownFileReadError);
-
 		}
-		readSuccessfully = properties!=nil;
-
-	} else {
-		NSParameterAssert(SKTTypeNameConformsToType(typeName, SKTDocumentNewVersion1TypeName) || [typeName isEqualToString:SKTDocumentOldVersion1TypeName]);
-
-		// The file uses Sketch's old format. Sketch is still a work in progress.
-		graphics = @[];
-		printInfo = [[NSPrintInfo alloc] init];
-		readSuccessfully = YES;
-
+		return NO;
 	}
 
-	// Did the reading work? In this method we ought to either do nothing and return an error or overwrite every property of the document. Don't leave the document in a half-baked state.
-	if (readSuccessfully) {
+	// Read in the property list. Files come from outside this process, so don't trust it to be a dictionary. If property list parsing fails we have no choice but to admit that we don't know what went wrong. The error returned by +[NSPropertyListSerialization propertyListWithData:options:format:error:] would be pretty technical, and not the sort of thing that we should show to a user.
+	NSDictionary<NSString *, id> *properties = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:NULL error:NULL];
+	if (![properties isKindOfClass:[NSDictionary class]]) {
+		if (outError) {
+			*outError = SKTErrorWithCode(SKTUnknownFileReadError);
+		}
+		return NO;
+	}
 
-		// Update the document's list of graphics by going through KVC-compliant mutation methods. KVO notifications will be automatically sent to observers (which does matter, because this might be happening at some time other than document opening; reverting, for instance). Update its page setup the regular way. Don't let undo actions get registered while doing any of this.
-		NSUndoManager *undoManager = self.undoManager;
-		[undoManager disableUndoRegistration];
-		[self removeGraphicsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.graphics.count)]];
-		[self insertGraphics:graphics atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, graphics.count)]];
-		self.printInfo = printInfo;
-		[undoManager enableUndoRegistration];
+	// Get the graphics. Strictly speaking the property list of an empty document should have an empty graphics array, not no graphics array, but we cope easily with either. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources.
+	NSArray *graphicPropertiesArray = properties[SKTDocumentGraphicsKey];
+	NSArray<SKTGraphic *> *graphics = [graphicPropertiesArray isKindOfClass:[NSArray class]] ? [SKTGraphic graphicsWithProperties:graphicPropertiesArray] : @[];
 
-	} // else it was the responsibility of something in the previous paragraph to set *outError.
-	return readSuccessfully;
+	// Get the page setup. There's no point in considering the opening of the document to have failed if we can't get print info. A more finished app might present a panel warning the user that something's fishy though.
+	NSData *printInfoData = properties[SKTDocumentPrintInfoKey];
+	NSPrintInfo *printInfo = [printInfoData isKindOfClass:[NSData class]] ? SKTUnarchivedObjectOfClassFromData([NSPrintInfo class], printInfoData) : nil;
+	if (!printInfo) {
+		printInfo = [[NSPrintInfo alloc] init];
+	}
+
+	// The reading worked. In this method we ought to either do nothing and return an error or overwrite every property of the document, so the document is never left in a half-baked state. Update the document's list of graphics by going through KVC-compliant mutation methods. KVO notifications will be automatically sent to observers (which does matter, because this might be happening at some time other than document opening; reverting, for instance). Update its page setup the regular way. Don't let undo actions get registered while doing any of this.
+	NSUndoManager *undoManager = self.undoManager;
+	[undoManager disableUndoRegistration];
+	[self removeGraphicsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.graphics.count)]];
+	[self insertGraphics:graphics atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, graphics.count)]];
+	self.printInfo = printInfo;
+	[undoManager enableUndoRegistration];
+	return YES;
 
 }
 
