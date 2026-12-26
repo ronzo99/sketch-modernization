@@ -450,8 +450,11 @@
 	XCTAssertTrue(line.drawingStroke);
 	SKTText *text = [[SKTText alloc] init];
 	XCTAssertTrue(text.canSetDrawingFill);
-	XCTAssertFalse(text.canSetDrawingStroke);
+	XCTAssertTrue(text.canSetDrawingStroke);
+	XCTAssertFalse(text.drawingFill);
 	XCTAssertFalse(text.drawingStroke);
+	text.drawingStroke = YES;
+	XCTAssertTrue(text.drawingStroke);
 	SKTImage *image = [[SKTImage alloc] init];
 	XCTAssertFalse(image.canSetDrawingFill);
 	XCTAssertFalse(image.canSetDrawingStroke);

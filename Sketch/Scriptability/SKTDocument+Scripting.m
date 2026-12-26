@@ -47,6 +47,7 @@
 
 #import "SKTDocument+Scripting.h"
 #import "SKTGraphic+Scripting.h"
+#import "SKTText+Scripting.h"
 #import "Scripting.h"
 #import "SKTBox.h"
 #import "SKTImage.h"
@@ -114,6 +115,27 @@ static NSString *SKTDocumentScriptingKeyForGraphic(SKTGraphic *graphic) {
 	// "make new graphic" makes no sense because it's an abstract class. Use a default concrete class instead.
 	if (objectClass==[SKTGraphic class]) {
 		objectClass = [SKTOval class];
+	}
+
+	// The default implementation would make a text area from "with data" by coercing the data to an SKTText, which fails. The data is the text area's contents (the sdef's "text contents"), so make the text area with its properties first, so its width is set before the text is laid out, and then set the contents.
+	// "font" and "size" style the contents, and styling empty contents does nothing, so set them last.
+	if ([objectClass isSubclassOfClass:[SKTText class]]) {
+		NSArray<NSString *> *fontKeys = @[SKTTextScriptingFontNameKey, SKTTextScriptingFontSizeKey];
+		NSMutableDictionary<NSString *, id> *otherProperties = [properties mutableCopy];
+		[otherProperties removeObjectsForKeys:fontKeys];
+		SKTText *text = [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:nil properties:otherProperties];
+		if (text) {
+			if (contentsValue) {
+				[text setValue:[text coerceValue:contentsValue forKey:SKTTextScriptingContentsKey] forKey:SKTTextScriptingContentsKey];
+			}
+			for (NSString *fontKey in fontKeys) {
+				id value = properties[fontKey];
+				if (value) {
+					[text setValue:[text coerceValue:value forKey:fontKey] forKey:fontKey];
+				}
+			}
+		}
+		return text;
 	}
 	return [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:contentsValue properties:properties];
 

@@ -410,17 +410,20 @@
 			<property name="y position" code="ypos" type="real"/>
 			<property name="width" code="widt" type="real"/>
 			<property name="height" code="heig" type="real"/>
+
 			<property name="fill color" code="fclr">
 				<cocoa key="scriptingFillColor"/>
 				<type type="RGB color"/>
 				<type type="missing value"/>
 			</property>
+
 			<property name="stroke color" code="sclr">
 				<cocoa key="scriptingStrokeColor"/>
 				<type type="RGB color"/>
 				<type type="missing value"/>
 			</property>
-			<property name="stroke thickness" code="slwd">
+
+			<property name="stroke size" code="slwd">
 				<cocoa key="scriptingStrokeWidth"/>
 				<type type="real"/>
 				<type type="missing value"/>
@@ -437,7 +440,7 @@
 
 		<class name="image" code="d2im" inherits="graphic" description="A placed image.">
 			<cocoa class="SKTImage"/>
-			<property name="imagefile" code="imgf" type="file" access="w" description="The file containing the image. This is just for use when creating a new placed image using the make command.">
+			<property name="imagefile" code="imgf" type="file" access="w" description="The file containing the image. This is only used when creating a new placed image using the make command.">
 				<cocoa key="fileURL"/>
 			</property>
 		</class>
@@ -446,11 +449,39 @@
 			<cocoa class="SKTLine"/>
 		</class>
 
-		<class name="text area" code="d2ta" inherits="graphic" description="A text graphic.">
+		<class name="text area" code="d2ta" inherits="graphic" description="A graphic that contains rich text.">
 			<cocoa class="SKTText"/>
-			<contents name="text contents" code="tact" type="rich text" description="Its contents.">
+
+			<!--
+			Cocoa converts `make … with data` to the type of the class's <contents> element.
+			Without a <contents> element the command fails with -10000.
+			It is hidden under another name so scripts use the `contents` property below,
+			whose own code keeps `contents of t` (where `t` is a variable) from compiling to
+			AppleScript's built-in `contents` operator.
+			That property's code must not be `pcnt`; otherwise getting and setting `contents of t` both fail with -1700.
+			-->
+
+			<!-- `contents` ELEMENT: its name does not matter; its code MUST BE `pcnt`, it is hidden and should not be used in a script  -->
+
+			<contents name="CONTENTS ELEMENT" code="pcnt" access="rw" hidden="yes" description="The textbox's rich text, used by Cocoa Scripting to specify the type of the `make` command's `with data ...` element.">
 				<cocoa key="scriptingContents"/>
+				<type type="rich text" />
 			</contents>
+
+			<!-- `contents` PROPERTY is used to get/set the `contents` of a text area; its code MUST NOT be `pcnt` -->
+
+			<property name="contents" code="PCNT" access="rw" description="The textbox's rich text">
+				<cocoa key="scriptingContents"/>
+				<type type="rich text" />
+			</property>
+
+			<property name="font" code="font" type="text" description="The PostScript name of the font of its first character. Setting it changes the font of all of its text.">
+				<cocoa key="scriptingFontName"/>
+			</property>
+
+			<property name="size" code="ptsz" type="integer" description="The size in points of its first character. Setting it changes the size of all of its text.">
+				<cocoa key="scriptingFontSize"/>
+			</property>
 		</class>
 
 	</suite>

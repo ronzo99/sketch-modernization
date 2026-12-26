@@ -76,6 +76,19 @@ static NSString *const SKTTextContentsKey = @"contents";
 @synthesize contents = _contents;
 
 
+// An override of the superclass' designated initializer.
+- (instancetype)init {
+
+	// A text area can have a stroke, but a new one doesn't, unlike other kinds of graphics.
+	self = [super init];
+	if (self) {
+		self.drawingStroke = NO;
+	}
+	return self;
+
+}
+
+
 - (NSTextStorage *)contents {
 
 	// Never return nil.
@@ -235,14 +248,6 @@ static NSString *const SKTTextContentsKey = @"contents";
 }
 
 
-- (BOOL)isDrawingStroke {
-
-	// We never draw a stroke on this kind of graphic.
-	return NO;
-
-}
-
-
 - (NSRect)drawingBounds {
 
 	// The drawing bounds must take into account the focus ring that might be drawn by this class' override of -drawContentsInView:isBeingCreatedOrEdited:. It can't forget to take into account drawing done by -drawHandleInView:atPoint: though. Because this class doesn't override -drawHandleInView:atPoint:, it should invoke super to let SKTGraphic take care of that, and then alter the results.
@@ -258,6 +263,14 @@ static NSString *const SKTTextContentsKey = @"contents";
 	if (self.drawingFill) {
 		[self.fillColor set];
 		NSRectFill(bounds);
+	}
+
+	// Draw the stroke if appropriate. Like the other graphics, the stroke is centered on the bounds.
+	if (self.drawingStroke) {
+		NSBezierPath *path = [NSBezierPath bezierPathWithRect:bounds];
+		[path setLineWidth:self.strokeWidth];
+		[self.strokeColor set];
+		[path stroke];
 	}
 
 	// If this graphic is being created it has no text. If it is being edited then the editor returned by -newEditingViewWithSuperviewBounds: will draw the text.
@@ -288,14 +301,6 @@ static NSString *const SKTTextContentsKey = @"contents";
 		}
 
 	}
-
-}
-
-
-- (BOOL)canSetDrawingStroke {
-
-	// Don't let the user think we would even try to draw a stroke on this kind of graphic.
-	return NO;
 
 }
 

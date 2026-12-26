@@ -7,6 +7,7 @@
 #import "SKTLine.h"
 #import "SKTOval.h"
 #import "SKTText.h"
+#import "SKTText+Scripting.h"
 
 
 // Counts notifications for a key.
@@ -309,6 +310,52 @@
 	XCTAssertEqualObjects([document valueForKey:@"lines"], @[graphics[2]]);
 	XCTAssertEqualObjects([document valueForKey:@"textAreas"], @[graphics[4]]);
 	XCTAssertEqualObjects([document valueForKey:@"images"], @[graphics[5]]);
+}
+
+
+// "make new text area with data ... with properties ..." uses the data as the text contents.
+- (void)testMakingATextAreaWithDataSetsItsContents {
+	SKTDocument *document = self.document;
+	SKTText *text = [document newScriptingObjectOfClass:[SKTText class] forValueForKey:@"textAreas" withContentsValue:@"Hello, Sketch!" properties:@{SKTGraphicWidthKey: @600.0}];
+	XCTAssertTrue([text isKindOfClass:[SKTText class]]);
+	XCTAssertEqualObjects([[text valueForKey:SKTTextUndoContentsKey] string], @"Hello, Sketch!");
+	XCTAssertEqual(NSWidth(text.bounds), 600.0);
+
+	NSAttributedString *styled = [[NSAttributedString alloc] initWithString:@"Bold" attributes:@{NSFontAttributeName: [NSFont boldSystemFontOfSize:40.0]}];
+	text = [document newScriptingObjectOfClass:[SKTText class] forValueForKey:@"textAreas" withContentsValue:styled properties:@{}];
+	XCTAssertEqualObjects([text valueForKey:SKTTextUndoContentsKey], styled);
+}
+
+
+// "make new text area with data ... with properties {font:..., size:...}" styles the new contents.
+- (void)testMakingATextAreaWithFontAndSizeStylesItsContents {
+	NSDictionary *properties = @{SKTGraphicWidthKey: @600.0, SKTTextScriptingFontNameKey: @"Helvetica-Bold", SKTTextScriptingFontSizeKey: @40};
+	SKTText *text = [self.document newScriptingObjectOfClass:[SKTText class] forValueForKey:@"textAreas" withContentsValue:@"Hello, Sketch!" properties:properties];
+	XCTAssertEqualObjects([[text valueForKey:SKTTextUndoContentsKey] string], @"Hello, Sketch!");
+	XCTAssertEqualObjects(text.scriptingFontName, @"Helvetica-Bold");
+	XCTAssertEqualObjects(text.scriptingFontSize, @40);
+	XCTAssertEqual(NSWidth(text.bounds), 600.0);
+}
+
+
+// A text area inherits "stroke color" and "fill color" from graphic, so they can be in a "make" command's properties record.
+- (void)testMakingATextAreaWithStrokeAndFillColors {
+	NSColor *strokeColor = [NSColor colorWithSRGBRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+	NSColor *fillColor = [NSColor colorWithSRGBRed:0.0 green:1.0 blue:1.0 alpha:1.0];
+	NSDictionary *properties = @{SKTGraphicWidthKey: @600.0, @"scriptingStrokeColor": strokeColor, @"scriptingFillColor": fillColor};
+	SKTText *text = [self.document newScriptingObjectOfClass:[SKTText class] forValueForKey:@"textAreas" withContentsValue:@"Hello, Sketch!" properties:properties];
+	XCTAssertTrue(text.drawingStroke);
+	XCTAssertTrue(text.drawingFill);
+	XCTAssertEqualObjects(text.strokeColor, strokeColor);
+	XCTAssertEqualObjects(text.fillColor, fillColor);
+}
+
+
+// A text area's "font" and "size" are its own properties, so they can be in a "make" command's properties record.
+- (void)testTextAreaDeclaresFontAndSize {
+	NSScriptClassDescription *description = [NSScriptClassDescription classDescriptionForClass:[SKTText class]];
+	XCTAssertEqualObjects([description keyWithAppleEventCode:'font'], SKTTextScriptingFontNameKey);
+	XCTAssertEqualObjects([description keyWithAppleEventCode:'ptsz'], SKTTextScriptingFontSizeKey);
 }
 
 

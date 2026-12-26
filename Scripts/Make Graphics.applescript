@@ -8,14 +8,14 @@ tell application "Sketch"
 		
 		set aBox to make new box with properties {x position:20, y position:40, width:100, height:80}
 		tell aBox
-			set stroke thickness to 3
+			set stroke size to 3
 			set stroke color to {65535, 0, 0}
 			set fill color to {0, 65535, 0}
 		end tell
 		
 		set anOval to make new oval with properties {x position:140, y position:40, width:100, height:100}
 		tell anOval
-			set stroke thickness to 3
+			set stroke size to 3
 			set stroke color to {65535, 65535, 0}
 			set fill color to {0, 65535, 65535}
 		end tell
@@ -23,21 +23,21 @@ tell application "Sketch"
 		set aLine to make new line with properties {x position:260, y position:40, width:100, height:100}
 		tell aLine
 			set stroke color to {0, 0, 0}
-			set stroke thickness to 3
+			set stroke size to 5
 			# can't set fill color on a line
 		end tell
 		
+		set taProps to {x position:20, y position:200, width:400, height:100}
+		set taProps to taProps & {font:"Helvetica-Bold", size:40}
+		set taProps to taProps & {stroke size:3, stroke color:{0, 0, 0}, fill color:{0, 65535, 65535}}
+		
 		set aTextArea to make new text area ¬
-			with properties {x position:20, y position:340, width:600, height:100} ¬
+			with properties taProps ¬
 			with data "Hello, Sketch!"
 		
-		tell aTextArea
-			set text contents to "Hello, Sketch!"
-			set font to "Helvetica-Bold"
-			set size to 40
-		end tell
+		properties of aTextArea
 		
-		set aList to graphic objects
+		set aList to graphics
 		
 	end tell
 end tell

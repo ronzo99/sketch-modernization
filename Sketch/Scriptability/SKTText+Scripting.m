@@ -46,10 +46,13 @@
  */
 
 #import "SKTText+Scripting.h"
+#import "Scripting.h"
 
 
-// The string constant declared in the header. Only the unit tests use it.
+// The string constants declared in the header.
 NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
+NSString *const SKTTextScriptingFontNameKey = @"scriptingFontName";
+NSString *const SKTTextScriptingFontSizeKey = @"scriptingFontSize";
 
 // Private properties that SKTText.m implements.
 @interface SKTText ()
@@ -131,6 +134,75 @@ NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
 	}
 	[self didChangeScriptingContents];
 
+}
+
+
+// The font of the first character, or nil if there are no characters. Text with no font attribute is drawn in 12-point Helvetica.
+- (nullable NSFont *)scriptingFirstFont {
+	NSTextStorage *contents = self.contents;
+	if (contents.length==0) {
+		return nil;
+	}
+	NSFont *font = [contents attribute:NSFontAttributeName atIndex:0 effectiveRange:NULL];
+	return font ?: [NSFont fontWithName:@"Helvetica" size:12.0];
+}
+
+
+// Replace every font in the contents with the one that the block returns for it. This changes the contents, so it notifies observers of "undoContents" to make the change undoable.
+- (void)convertScriptingFontsUsingBlock:(NSFont *(^)(NSFont *font))convert {
+	[self willChangeScriptingContents];
+	NSTextStorage *contents = self.contents;
+	[contents beginEditing];
+	[contents enumerateAttribute:NSFontAttributeName inRange:NSMakeRange(0, contents.length) options:0 usingBlock:^(NSFont *font, NSRange range, BOOL *stop) {
+		NSFont *newFont = convert(font ?: [NSFont fontWithName:@"Helvetica" size:12.0]);
+		if (newFont) {
+			[contents addAttribute:NSFontAttributeName value:newFont range:range];
+		}
+	}];
+	[contents endEditing];
+	[self didChangeScriptingContents];
+}
+
+
+- (nullable NSString *)scriptingFontName {
+	return self.scriptingFirstFont.fontName;
+}
+
+
+// Change the face of all of the text, keeping each run's size.
+- (void)setScriptingFontName:(nullable NSString *)fontName {
+	if (!fontName) {
+		return;
+	}
+	if (![NSFont fontWithName:fontName size:0.0]) {
+		SKTSetCurrentScriptCommandError(errAECoercionFail, [NSString stringWithFormat:NSLocalizedStringFromTable(@"There is no font named \"%@\".", @"Scripting", @"A scripting error message."), fontName]);
+		return;
+	}
+	[self convertScriptingFontsUsingBlock:^NSFont *(NSFont *font) {
+		return [NSFont fontWithName:fontName size:font.pointSize];
+	}];
+}
+
+
+- (nullable NSNumber *)scriptingFontSize {
+	NSFont *font = self.scriptingFirstFont;
+	return font ? @(font.pointSize) : nil;
+}
+
+
+// Change the size of all of the text, keeping each run's face.
+- (void)setScriptingFontSize:(nullable NSNumber *)fontSize {
+	if (!fontSize) {
+		return;
+	}
+	CGFloat pointSize = fontSize.doubleValue;
+	if (pointSize<=0.0) {
+		SKTSetCurrentScriptCommandError(errAECoercionFail, NSLocalizedStringFromTable(@"A font size must be greater than zero.", @"Scripting", @"A scripting error message."));
+		return;
+	}
+	[self convertScriptingFontsUsingBlock:^NSFont *(NSFont *font) {
+		return [NSFont fontWithDescriptor:font.fontDescriptor size:pointSize];
+	}];
 }
 
 

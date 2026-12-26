@@ -49,14 +49,18 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// The key described down below. Only the unit tests use this constant. Sketch.sdef names the key directly.
+// The keys described down below. SKTDocument+Scripting and the unit tests use these constants. Sketch.sdef names the keys directly.
 extern NSString *const SKTTextScriptingContentsKey;
+extern NSString *const SKTTextScriptingFontNameKey;
+extern NSString *const SKTTextScriptingFontSizeKey;
 
 @interface SKTText (Scripting)
 
-/* This category makes the class KVC but not KVO compliant for this key, which Sketch.sdef uses:
+/* This category makes the class KVC but not KVO compliant for these keys, which Sketch.sdef uses:
 
 "scriptingContents" (an NSTextStorage; read-write; coercible from NSString) -  The text being presented by this object. This is a to-one relationship, so it's meaningful to get an SKTText's "scriptingContents" and mutate it, which is exactly what Cocoa's built-in support for text scripting does.
+
+"scriptingFontName" (an NSString; read-write) and "scriptingFontSize" (an NSNumber; read-write) - The font name and point size of the first character of the contents. Setting either one changes all of the contents. The sdef declares them as the text area's "font" and "size" so that they can be used in the properties record of a "make" command. A "set font of aTextArea" would otherwise be forwarded to the contents (the rich text's own "font" and "size"), but a properties record can only hold the text area's own properties.
 
 The class inherits SKTGraphic(Scripting)'s overrides of -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
 
@@ -65,6 +69,9 @@ The class inherits SKTGraphic(Scripting)'s overrides of -valueForUndefinedKey: a
 // The getter returns the text storage itself. The setter takes an NSAttributedString or an NSString, so these aren't declared as a property.
 - (NSTextStorage *)scriptingContents;
 - (void)setScriptingContents:(id)newContents;
+
+@property (nonatomic, copy, nullable) NSString *scriptingFontName;
+@property (nonatomic, copy, nullable) NSNumber *scriptingFontSize;
 
 @end
 
