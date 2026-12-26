@@ -2,6 +2,8 @@
 
 Update the Sketch demo project to Xcode 27 to run on macOS 27 or later.
 
+For how the app is put together, see [Architecture.md](Architecture.md).
+
 ## The Journey
 
 This project started with Apple's classic **Sketch** sample code (version 1.8, 2012). Sketch is a small vector drawing app written in Objective-C with AppKit. It shows the document architecture, KVO and Cocoa bindings, undo, copy and paste, drag and drop, printing, and AppleScript support. The goal was to make it build without warnings with Xcode 27 and run on macOS 27, while staying close to the original design. Most of the work was done with large language model (LLM) coding assistants working inside Xcode. A person set the direction, reviewed every change, and decided what to commit.
