@@ -24,7 +24,7 @@ Sketch is an Objective-C AppKit app built on the document architecture. It follo
 | `Sketch/Views/` | `SKTGraphicView`, `SKTZoomingScrollView` and `SKTRenderingView`. |
 | `Sketch/Scriptability/` | `Sketch.sdef`, the `+Scripting` categories, `NSColor+Scripting`, and the shared helpers in `Scripting.h`. |
 | `Supporting Files/` | `SKTMain.m` and `SKTInfo.plist`. |
-| `Resources/` | The Icon Composer app icon `Sketch.icon`, the document icon `Draw2File.icns`, `Assets.xcassets` with the tool images and crosshairs cursor, and `English.lproj` with the `.xib` files and `.strings` tables. |
+| `Resources/` | The Icon Composer app icon `Sketch.icon`, the document icon `Draw2File.icns`, `Assets.xcassets` with the tool images and crosshairs cursor, the String Catalogs `InfoPlist.xcstrings`, `SKTError.xcstrings` and `GraphicClassNames.xcstrings`, and `en.lproj` with the `.xib` files. |
 | `Unit Tests/` | XCTest cases, run inside the app. |
 | `Scripts/` | `Make Graphics.applescript`, a sample script. |
 
@@ -181,7 +181,7 @@ The `Unit Tests` target holds the XCTest cases, run inside the app with the `Ske
 2. Override `-bezierPathForDrawing`, or `-drawContentsInView:isBeingCreateOrEdited:` for anything other than a simple shape.
 3. Add its own properties to `-properties`, `-initWithProperties:`, the drawing key path methods, and the undo keys.
 4. Add a tool button and tag in `ToolPalette.xib` and `SKTToolPaletteController`.
-5. Name it in `GraphicClassNames.strings`.
+5. Name it in `GraphicClassNames.xcstrings`.
 6. Make it scriptable, as described in [Scriptability.md](Scriptability.md#how-to-extend-scripting).
 
 **Add an undoable property:** make it KVO-compliant, add it to `keysForValuesToObserveForUndo` and `+presentablePropertyNameForKey:`, and to the drawing key path methods if it changes how the graphic looks.

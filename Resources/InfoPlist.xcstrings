@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Apple Sketch document" : {
+      "comment" : "Localization of the UTTypeDescription of com.apple.sketch2 in the Info.plist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sketch document"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "For the app's menu bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sketch"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "For the app's About panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright © 1998-2012, Apple Inc.\nAll rights reserved.\nModernized for macOS 27 in 2026."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

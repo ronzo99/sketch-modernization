@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -40,17 +40,19 @@
 	<string>Draw2</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSSupportsSuddenTermination</key>
+	<true/>
 	<key>OSAScriptingDefinition</key>
 	<string>Sketch.sdef</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
-			<key>UTTypeDescription</key>
-			<string>Apple Sketch document</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
 			</array>
+			<key>UTTypeDescription</key>
+			<string>Apple Sketch document</string>
 			<key>UTTypeIconFile</key>
 			<string>Draw2File</string>
 			<key>UTTypeIdentifier</key>
@@ -64,7 +66,5 @@
 			</dict>
 		</dict>
 	</array>
-	<key>NSSupportsSuddenTermination</key>
-	<true/>
 </dict>
 </plist>

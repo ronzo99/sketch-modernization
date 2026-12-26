@@ -1,0 +1,126 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "description1" : {
+      "comment" : "SKTUnknownFileReadError: In Sketch this particular localized description won't be presented to the user, but it's always a good idea to provide a decent description that's a full sentence, just in case the error gets reused in a new way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sketch document data could not be read because it is corrupted."
+          }
+        }
+      }
+    },
+    "description2" : {
+      "comment" : "SKTUnknownPasteboardReadError: In Sketch this localized description will be presented to the user by -[SKTGraphicView paste:].",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sketch pasteboard data could not be read for an unknown reason."
+          }
+        }
+      }
+    },
+    "description3" : {
+      "comment" : "SKTWriteCouldntMakeTIFFError: In Sketch this particular localized description won't be presented to the user, but it's always a good idea to provide a decent description that's a full sentence, just in case the error gets reused in a new way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TIFF image could not be made because it would be empty."
+          }
+        }
+      }
+    },
+    "description4" : {
+      "comment" : "SKTReadNewerVersionError: In Sketch this particular localized description won't be presented to the user, but it's always a good idea to provide a decent description that's a full sentence, just in case the error gets reused in a new way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Sketch document could not be read because it was made by a newer version of Sketch."
+          }
+        }
+      }
+    },
+    "description5" : {
+      "comment" : "SKTWriteTIFFTooLargeError: In Sketch this particular localized description won't be presented to the user, but it's always a good idea to provide a decent description that's a full sentence, just in case the error gets reused in a new way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TIFF image could not be made because it would be too large."
+          }
+        }
+      }
+    },
+    "failureReason1" : {
+      "comment" : "SKTUnknownFileReadError: In Sketch this localized failure reason will be presented to the user if we're trying to open a document. When -[SKTDocument readFromData:ofType:error:] returns an error NSDocumentController will take the failure reason and tack it onto the end of a \"The document \"so-and-so\" could not be opened.\" message and use the whole thing as an error description. Full sentence!",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It appears to be corrupted."
+          }
+        }
+      }
+    },
+    "failureReason2" : {
+      "comment" : "SKTUnknownPasteboardReadError: In Sketch this particular localized failure reason won't be presented to the user, but it's always a good idea to provide a decent failure reason that's a full sentence, just in case the error gets reused in a new way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An unknown error occured."
+          }
+        }
+      }
+    },
+    "failureReason3" : {
+      "comment" : "SKTWriteCouldntMakeTIFFError: In Sketch this localized failure reason will be presented to the user. When -[SKTDocument dataOfType:error:] returns an error NSDocument will take the error reason and tack it onto the end of a \"The document \"so-and-so\" could not be saved.\" message and use the whole thing as an error description. Full sentence!",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The TIFF image would be empty."
+          }
+        }
+      }
+    },
+    "failureReason4" : {
+      "comment" : "SKTReadNewerVersionError: In Sketch this localized failure reason will be presented to the user if we're trying to open a document. NSDocumentController tacks it onto the end of a \"The document \"so-and-so\" could not be opened.\" message. Full sentence!",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was made by a newer version of Sketch."
+          }
+        }
+      }
+    },
+    "failureReason5" : {
+      "comment" : "SKTWriteTIFFTooLargeError: In Sketch this localized failure reason will be presented to the user. NSDocument tacks it onto the end of a \"The document \"so-and-so\" could not be saved.\" message. Full sentence!",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The TIFF image would be too large."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

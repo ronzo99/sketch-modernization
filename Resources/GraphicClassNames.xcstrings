@@ -1,0 +1,66 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "SKTBox" : {
+      "comment" : "The names of the kinds of graphics, as they appear in undo action names like \"Create Box\". The keys are SKTGraphic subclass names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box"
+          }
+        }
+      }
+    },
+    "SKTImage" : {
+      "comment" : "The names of the kinds of graphics, as they appear in undo action names like \"Create Box\". The keys are SKTGraphic subclass names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "SKTLine" : {
+      "comment" : "The names of the kinds of graphics, as they appear in undo action names like \"Create Box\". The keys are SKTGraphic subclass names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "SKTOval" : {
+      "comment" : "The names of the kinds of graphics, as they appear in undo action names like \"Create Box\". The keys are SKTGraphic subclass names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oval"
+          }
+        }
+      }
+    },
+    "SKTText" : {
+      "comment" : "The names of the kinds of graphics, as they appear in undo action names like \"Create Box\". The keys are SKTGraphic subclass names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

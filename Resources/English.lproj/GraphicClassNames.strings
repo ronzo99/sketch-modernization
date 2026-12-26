@@ -1,7 +1,0 @@
-/* The names of the kinds of graphics, as they appear in undo action names like "Create Box". The keys are SKTGraphic subclass names. */
-
-"SKTOval" = "Oval";
-"SKTImage" = "Image";
-"SKTLine" = "Line";
-"SKTBox" = "Box";
-"SKTText" = "Text";

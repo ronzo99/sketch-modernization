@@ -104,6 +104,10 @@ The app menu's Preferences item is now Settings, with the standard Command-comma
 
 Apple's original sample has some menu items that it never implemented: Group, Ungroup, Lock and Unlock in the Format menu, and Paste As ASCII or Rich Text in the Edit menu. Grouping and locking are listed as future work in the sample's to-do list, `Notes/ToDo-Legacy.txt`. This project doesn't implement them either, because of goal 4. They were always dimmed before. Now they are enabled, and choosing one shows an alert that says the command isn't implemented.
 
+### Step 11: Localization
+
+The interface files moved from `English.lproj` to `en.lproj`, which uses the language code that current macOS expects. The three strings tables, `InfoPlist`, `SKTError` and `GraphicClassNames`, became String Catalogs (`.xcstrings`), with their original comments. The build still turns each catalog into a `.strings` table in `en.lproj`, so the code didn't change. The project.s development language changed from the deprecated `English` to `en`, and `CFBundleDevelopmentRegion` now comes from it. The app is still English only.
+
 ### How LLMs were used
 
 Two assistants did the work:

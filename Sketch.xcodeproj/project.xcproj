@@ -5,10 +5,7 @@
     "Release",
   ],
   "localizations": {
-    "development": "English",
-    "supported": [
-      "en",
-    ],
+    "development": "en",
   },
   "files": [
     { "path": "AGENTS.md" },
