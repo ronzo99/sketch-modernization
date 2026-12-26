@@ -46,7 +46,7 @@
                                     <constraint firstAttribute="width" constant="42" id="32w"/>
                                     <constraint firstAttribute="height" constant="42" id="32h"/>
                                 </constraints>
-                                <buttonCell key="cell" type="bevel" title="Rectangle" bezelStyle="regularSquare" image="Rectangle" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="33">
+                                <buttonCell key="cell" type="bevel" title="Box" bezelStyle="regularSquare" image="Box" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="33">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
@@ -60,7 +60,7 @@
                                     <constraint firstAttribute="width" constant="42" id="34w"/>
                                     <constraint firstAttribute="height" constant="42" id="34h"/>
                                 </constraints>
-                                <buttonCell key="cell" type="bevel" title="Circle" bezelStyle="regularSquare" image="Circle" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="35">
+                                <buttonCell key="cell" type="bevel" title="Oval" bezelStyle="regularSquare" image="Oval" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="35">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
@@ -88,7 +88,7 @@
                                     <constraint firstAttribute="width" constant="42" id="38w"/>
                                     <constraint firstAttribute="height" constant="42" id="38h"/>
                                 </constraints>
-                                <buttonCell key="cell" type="bevel" title="Text" bezelStyle="regularSquare" image="TextGraphic" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="39">
+                                <buttonCell key="cell" type="bevel" title="Text" bezelStyle="regularSquare" image="TextArea" imagePosition="only" alignment="center" borderStyle="border" inset="2" id="39">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                     <font key="font" metaFont="system" size="14"/>
                                 </buttonCell>
@@ -128,9 +128,9 @@
     </objects>
     <resources>
         <image name="Arrow" width="32" height="32"/>
-        <image name="Circle" width="32" height="32"/>
+        <image name="Box" width="32" height="32"/>
         <image name="Line" width="32" height="32"/>
-        <image name="Rectangle" width="32" height="32"/>
-        <image name="TextGraphic" width="32" height="32"/>
+        <image name="Oval" width="32" height="32"/>
+        <image name="TextArea" width="32" height="32"/>
     </resources>
 </document>

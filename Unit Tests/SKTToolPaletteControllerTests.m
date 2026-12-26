@@ -62,7 +62,7 @@
 
 - (void)testPaletteHasAButtonForEachTool {
 	NSSet *imageNames = [NSSet setWithArray:[[self toolButtonsByImageName] allKeys]];
-	NSSet *expectedImageNames = [NSSet setWithObjects:@"Arrow", @"Rectangle", @"Circle", @"Line", @"TextGraphic", nil];
+	NSSet *expectedImageNames = [NSSet setWithObjects:@"Arrow", @"Box", @"Oval", @"Line", @"TextArea", nil];
 	XCTAssertEqualObjects(imageNames, expectedImageNames);
 }
 
@@ -82,7 +82,7 @@
 
 
 - (void)testClickingEachToolButtonSelectsItsGraphicClass {
-	NSDictionary *classesByImageName = @{@"Rectangle": [SKTBox class], @"Circle": [SKTOval class], @"Line": [SKTLine class], @"TextGraphic": [SKTText class]};
+	NSDictionary *classesByImageName = @{@"Box": [SKTBox class], @"Oval": [SKTOval class], @"Line": [SKTLine class], @"TextArea": [SKTText class]};
 	for (NSString *imageName in classesByImageName) {
 		[[self toolButtonWithImageName:imageName] performClick:nil];
 		XCTAssertEqualObjects([_controller currentGraphicClass], [classesByImageName objectForKey:imageName], @"%@", imageName);
@@ -92,7 +92,7 @@
 
 
 - (void)testClickingTheArrowToolButtonSelectsNoGraphicClass {
-	[[self toolButtonWithImageName:@"Circle"] performClick:nil];
+	[[self toolButtonWithImageName:@"Oval"] performClick:nil];
 	[[self toolButtonWithImageName:@"Arrow"] performClick:nil];
 	XCTAssertNil([_controller currentGraphicClass]);
 	XCTAssertEqualObjects([self imageNamesOfButtonsThatAreOn], [NSSet setWithObject:@"Arrow"]);
@@ -110,13 +110,13 @@
 
 - (void)testClickingAToolButtonPostsANotification {
 	[self expectationForNotification:SKTSelectedToolDidChangeNotification object:_controller handler:nil];
-	[[self toolButtonWithImageName:@"Rectangle"] performClick:nil];
+	[[self toolButtonWithImageName:@"Box"] performClick:nil];
 	[self waitForExpectationsWithTimeout:1.0 handler:nil];
 }
 
 
 - (void)testSelectArrowToolSelectsTheArrowButtonAndPostsANotification {
-	[[self toolButtonWithImageName:@"TextGraphic"] performClick:nil];
+	[[self toolButtonWithImageName:@"TextArea"] performClick:nil];
 	[self expectationForNotification:SKTSelectedToolDidChangeNotification object:_controller handler:nil];
 	[_controller selectArrowTool];
 	[self waitForExpectationsWithTimeout:1.0 handler:nil];

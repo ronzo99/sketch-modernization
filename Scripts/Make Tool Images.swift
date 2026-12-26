@@ -1,8 +1,8 @@
 // Make Tool Images.swift
 //
-// Draws the tool palette images (Arrow, Rectangle, Circle, Line, TextGraphic) and the crosshairs
-// cursor (Cross) as vector shapes, and writes each one into Resources/ as a TIFF with a 1x and a
-// 2x image. The shapes, colors and layout follow Apple's original 32 by 32 pixel art, so the tools
+// Draws the tool palette images (Arrow, Box, Oval, Line, TextArea) and the crosshairs
+// cursor (Cross) as vector shapes, and writes each one into Resources/Assets.xcassets as an image
+// set with a 1x and a 2x PNG. The shapes, colors and layout follow Apple's original 32 by 32 pixel art, so the tools
 // keep their classic look but stay sharp on Retina displays.
 //
 // Run it from the project folder:
@@ -40,15 +40,42 @@ func bitmap(size: CGSize, scale: CGFloat, drawing: Drawing) -> NSBitmapImageRep 
 	return rep
 }
 
-// Write the drawing as a TIFF with 1x and 2x images.
+let assetCatalogURL = URL(fileURLWithPath: "Resources/Assets.xcassets")
+
+// Write the drawing as an image set in the asset catalog, with a 1x and a 2x PNG.
 func writeImage(named name: String, size: CGSize, drawing: @escaping Drawing) throws {
-	let reps = [1.0, 2.0].map { bitmap(size: size, scale: $0, drawing: drawing) }
-	guard let data = NSBitmapImageRep.tiffRepresentationOfImageReps(in: reps, using: .lzw, factor: 0.0) else {
-		throw CocoaError(.fileWriteUnknown)
+	let imageSetURL = assetCatalogURL.appendingPathComponent(name).appendingPathExtension("imageset")
+	try FileManager.default.createDirectory(at: imageSetURL, withIntermediateDirectories: true)
+	var images: [String] = []
+	for scale in [1, 2] {
+		let rep = bitmap(size: size, scale: CGFloat(scale), drawing: drawing)
+		guard let data = rep.representation(using: .png, properties: [:]) else {
+			throw CocoaError(.fileWriteUnknown)
+		}
+		let fileName = scale == 1 ? "\(name).png" : "\(name)@\(scale)x.png"
+		try data.write(to: imageSetURL.appendingPathComponent(fileName))
+		images.append("""
+		    {
+		      "filename" : "\(fileName)",
+		      "idiom" : "mac",
+		      "scale" : "\(scale)x"
+		    }
+		""")
 	}
-	let url = URL(fileURLWithPath: "Resources").appendingPathComponent(name).appendingPathExtension("tiff")
-	try data.write(to: url)
-	print("Wrote \(url.path)")
+	let contents = """
+	{
+	  "images" : [
+	\(images.joined(separator: ",\n"))
+	  ],
+	  "info" : {
+	    "author" : "xcode",
+	    "version" : 1
+	  }
+	}
+
+	"""
+	try contents.write(to: imageSetURL.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
+	print("Wrote \(imageSetURL.path)")
 }
 
 // Fill and outline a shape the way the original art does, with a one-point dark edge.
@@ -97,7 +124,7 @@ try writeImage(named: "Arrow", size: toolSize) { context in
 }
 
 // The box tool: a black square behind a brown box and a cyan box. The edges sit on whole points.
-try writeImage(named: "Rectangle", size: toolSize) { context in
+try writeImage(named: "Box", size: toolSize) { context in
 	context.setFillColor(black)
 	context.fill(CGRect(x: 4.0, y: 4.0, width: 13.0, height: 12.0))
 	fillAndOutline(context, CGPath(rect: CGRect(x: 13.5, y: 6.5, width: 14.0, height: 14.0), transform: nil), fill: color(0.67, 0.43, 0.32))
@@ -105,7 +132,7 @@ try writeImage(named: "Rectangle", size: toolSize) { context in
 }
 
 // The oval tool: overlapping orange, blue, white and yellow circles.
-try writeImage(named: "Circle", size: toolSize) { context in
+try writeImage(named: "Oval", size: toolSize) { context in
 	func circle(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ fill: CGColor) {
 		fillAndOutline(context, CGPath(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2.0, height: radius * 2.0), transform: nil), fill: fill)
 	}
@@ -127,7 +154,7 @@ try writeImage(named: "Line", size: toolSize) { context in
 }
 
 // The text tool: a calligraphic capital A with a swash crossbar. A thin white edge keeps it visible on dark buttons.
-try writeImage(named: "TextGraphic", size: toolSize) { context in
+try writeImage(named: "TextArea", size: toolSize) { context in
 	func strokes(_ lineColor: CGColor, extra: CGFloat) {
 		line(context, from: CGPoint(x: 23.4, y: 8.2), to: CGPoint(x: 7.0, y: 23.9), width: 1.8 + extra, color: lineColor)
 		line(context, from: CGPoint(x: 23.7, y: 8.4), to: CGPoint(x: 20.0, y: 22.4), width: 3.0 + extra, color: lineColor)

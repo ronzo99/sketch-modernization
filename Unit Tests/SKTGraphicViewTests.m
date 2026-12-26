@@ -804,7 +804,7 @@
 
 - (void)testCreatingAGraphicWithATool {
 	[self addThreeSelectedBoxes];
-	[self selectToolWithImageName:@"Circle"];
+	[self selectToolWithImageName:@"Oval"];
 	[self dragFromPoint:NSMakePoint(300.0, 20.0) toPoint:NSMakePoint(340.0, 50.0)];
 	XCTAssertEqual(self.graphics.count, 4);
 	XCTAssertEqualObjects(self.graphics[0].className, @"SKTOval");
@@ -816,7 +816,7 @@
 
 
 - (void)testCreatingAGraphicOfNoSizeLeavesNothingToUndo {
-	[self selectToolWithImageName:@"Rectangle"];
+	[self selectToolWithImageName:@"Box"];
 	[self dragThroughPoints:@[[NSValue valueWithPoint:NSMakePoint(300.0, 20.0)]]];
 	XCTAssertEqual(self.graphics.count, 0);
 	XCTAssertFalse(self.undoManager.canUndo);
@@ -825,7 +825,7 @@
 
 
 - (void)testCreatingTextStartsEditingItAndRemovingItStopsEditing {
-	[self selectToolWithImageName:@"TextGraphic"];
+	[self selectToolWithImageName:@"TextArea"];
 	[self dragFromPoint:NSMakePoint(20.0, 20.0) toPoint:NSMakePoint(220.0, 120.0)];
 	XCTAssertEqual(self.graphics.count, 1);
 	NSTextView *editingView = (NSTextView *)self.view.subviews.firstObject;
