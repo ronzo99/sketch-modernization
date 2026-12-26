@@ -11,7 +11,7 @@ Sketch is an Objective-C AppKit app built on the document architecture. It follo
 - **View controller:** `SKTWindowController` sets up the bindings between the document, the selection and the views of one window.
 - **Views:** `SKTGraphicView` draws the graphics and handles the mouse, the keyboard, copy and paste, and drag and drop. `SKTZoomingScrollView` zooms it. `SKTRenderingView` draws graphics for export and printing.
 - **Panels:** the tool palette, the graphics inspector, the grid panel and the preferences panel. `SKTAppDelegate` owns all four.
-- **Scripting:** `Sketch.sdef` and the `<Class>+Scripting` categories make the document and its graphics scriptable with AppleScript.
+- **Scripting:** `Sketch.sdef` and the `<Class>+Scripting` categories make the document and its graphics scriptable with AppleScript. See [Scriptability.md](Scriptability.md).
 
 ## Source layout
 
@@ -162,28 +162,7 @@ Copy uses the same PDF and TIFF code, so the pasteboard gets the same images as 
 
 ## Scripting
 
-`Sketch.sdef` is the only scripting definition, named by `OSAScriptingDefinition` in `SKTInfo.plist`. A build phase checks it against the system's `sdef.dtd`. Cocoa Scripting maps the terms in the sdef to KVC keys:
-
-| AppleScript | Cocoa |
-|---|---|
-| `document` | `SKTDocument` |
-| `graphics`, `boxes`, `ovals`, `lines`, `text areas`, `images` | `graphics`, and typed subsets of it, in `SKTDocument+Scripting` |
-| `box`, `oval`, `line`, `text area`, `image` | `SKTBox`, `SKTOval`, `SKTLine`, `SKTText`, `SKTImage` |
-| `x position`, `y position`, `width`, `height` | `xPosition`, `yPosition`, `width`, `height` |
-| `fill color`, `stroke color`, `stroke size` | `scriptingFillColor`, `scriptingStrokeColor`, `scriptingStrokeWidth` |
-| `id` | `uniqueID` |
-| a text area's `contents`, `font` and `size` | `scriptingContents`, `scriptingFontName`, `scriptingFontSize` |
-| an image's `imagefile` | `fileURL` |
-
-All scripting code lives in `<Class>+Scripting` categories. Some details:
-
-- **Object specifiers.** A graphic's `-objectSpecifier` asks its `scriptingContainer`, the document, which returns a unique ID specifier on the typed subset, such as `oval id "..."`. A specifier made this way doesn't change when the drawing order changes.
-- **Typed subsets.** Inserting into a subset keeps the new graphic next to others of its kind. A graphic inserted into an empty subset goes in front of all graphics.
-- **Making text areas.** `-newScriptingObjectOfClass:...` lets `make new text area with data ...` set the text, font and size in one command.
-- **Errors.** `SKTSetCurrentScriptCommandError()` fails the running command with an Apple event error and a message. While a command runs, an undefined key fails the command instead of raising, through `SKTReportUndefinedKeyToCurrentScriptCommand()`.
-- **Colors.** `NSColor+Scripting` converts colors to and from AppleScript RGB lists in sRGB.
-
-Script changes go through the same KVC properties as the user interface, so they are undoable and redrawn in the same way.
+`Sketch.sdef` and the `<Class>+Scripting` categories in `Sketch/Scriptability/` make the document and its graphics scriptable with AppleScript. Script changes go through the same KVC properties as the user interface, so they are undoable and redrawn in the same way. For the details, see [Scriptability.md](Scriptability.md).
 
 ## Threads
 
@@ -202,8 +181,8 @@ The `Unit Tests` target holds the XCTest cases, run inside the app with the `Ske
 3. Add its own properties to `-properties`, `-initWithProperties:`, the drawing key path methods, and the undo keys.
 4. Add a tool button and tag in `ToolPalette.xib` and `SKTToolPaletteController`.
 5. Name it in `GraphicClassNames.strings`.
-6. For scripting, add a class and an element to `Sketch.sdef`, and a typed subset to `SKTDocument+Scripting`.
+6. Make it scriptable, as described in [Scriptability.md](Scriptability.md#how-to-extend-scripting).
 
 **Add an undoable property:** make it KVO-compliant, add it to `keysForValuesToObserveForUndo` and `+presentablePropertyNameForKey:`, and to the drawing key path methods if it changes how the graphic looks.
 
-**Add a scripting property:** declare it in `Sketch.sdef` and implement its Cocoa key in the class's `+Scripting` category. Report bad values with `SKTSetCurrentScriptCommandError()` rather than raising an exception.
+**Add a scripting property:** see [Scriptability.md](Scriptability.md#how-to-extend-scripting).

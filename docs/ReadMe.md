@@ -2,7 +2,7 @@
 
 Update the Sketch demo project to Xcode 27 to run on macOS 27 or later.
 
-For how the app is put together, see [Architecture.md](Architecture.md).
+For how the app is put together, see [Architecture.md](Architecture.md). For its AppleScript support, see [Scriptability.md](Scriptability.md).
 
 ## The Journey
 
