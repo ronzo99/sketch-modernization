@@ -1,12 +1,6 @@
 #import <XCTest/XCTest.h>
 #import <Cocoa/Cocoa.h>
-
-
-// The conversion methods that Cocoa Scripting finds by name for the "RGB color" type in Sketch.sdef. No header declares them.
-@interface NSColor (SKTScripting)
-+ (NSColor *)scriptingRGBColorWithDescriptor:(NSAppleEventDescriptor *)descriptor;
-- (NSAppleEventDescriptor *)scriptingRGBColorDescriptor;
-@end
+#import "NSColor+Scripting.h"
 
 
 @interface SKTColorScriptingTests : XCTestCase

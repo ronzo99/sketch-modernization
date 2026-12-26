@@ -64,7 +64,7 @@ extern NSString *const SKTImageFileURLKey;
 
 "flippedHorizontally" and "flippedVertically" (boolean NSNumbers; read-only) - Whether or not the image is flipped relative to its natural orientation.
 
-"fileURL" (a file NSURL locating an image file; write-only) - the scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript.
+"fileURL" (a file NSURL locating an image file; write-only) - Described in SKTImage+Scripting.h.
 
 In Sketch "flippedHorizontally" and "flippedVertically" are two more of the properties that SKTDocument observes so it can register undo actions when they change. Also, "fileURL" is scriptable.
 

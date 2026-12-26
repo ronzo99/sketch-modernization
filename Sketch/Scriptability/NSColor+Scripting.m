@@ -1,5 +1,5 @@
 /*
-     File: NSColor_SKTScripting.m
+     File: NSColor+Scripting.m
  Abstract: Scripting support for colors.
   Version: 1.8
  
@@ -45,7 +45,7 @@
  
  */
 
-#import <Cocoa/Cocoa.h>
+#import "NSColor+Scripting.h"
 
 
 // The Apple event descriptor <-> Objective-C object conversion methods for the "RGB color" value type declared in Sketch.sdef. Cocoa Scripting starts with the type name, condenses it by capitalizing the first letter of each word and removing the spaces, and uses the result to find a class method whose name matches the pattern +scripting<CondensedTypeName>WithDescriptor: and an instance method whose name matches the pattern -scripting<CondensedTypeName>Descriptor.

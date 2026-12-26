@@ -46,6 +46,7 @@
  */
 
 #import "SKTText.h"
+#import "SKTText+Scripting.h"
 
 
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
@@ -176,77 +177,6 @@ static NSString *const SKTTextContentsKey = @"contents";
 
 
 #pragma mark *** Private KVC-Compliance for Public Properties ***
-
-
-- (void)willChangeScriptingContents {
-
-	// Tell any object that would observe this one to record undo operations to start observing. In Sketch, each SKTDocument is observing all of its graphics' "keysForValuesToObserveForUndo" values.
-	[self willChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
-	_contentsBeingChangedByScripting = YES;
-	[self didChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
-
-	// Do the first part of notifying observers. It's OK if no changes are actually done by scripting before the matching invocation of -didChangeValueForKey:. Key-value observers aren't allowed to assume that every observer notification is about a real change (that's why the KVO notification method's name starts with -observeValueForKeyPath:, not -observeChangeOfValueForKeyPath:).
-	[self willChangeValueForKey:SKTTextUndoContentsKey];
-
-}
-
-
-- (void)didChangeScriptingContents {
-
-	// Any changes that might have been done by the scripting command are done.
-	[self didChangeValueForKey:SKTTextUndoContentsKey];
-
-	// Tell observers to stop observing to record undo operations.
-	// This isn't strictly necessary in Sketch: we could just let the SKTDocument keep observing, because we know that no other objects are observing "undoContents." Partial KVO-compliance like this that only works some of the time is a dangerous game though, and it's a good idea to be very explicit about it. This class is very explictily only KVO-compliant for "undoContents" while -keysForValuesToObserveForUndo is returning a set that contains "undoContents."
-	[self willChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
-	_contentsBeingChangedByScripting = NO;
-	[self didChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
-
-}
-
-
-- (NSTextStorage *)scriptingContents {
-
-	// Before returning an NSTextStorage that Cocoa's scripting support can work with, do the first part of notifying observers, and then schedule the second part of notifying observers for after all potential scripted changes caused by the current scripting command have been done.
-	// An alternative to the way we notify key-value observers here would be to return an NSTextStorage that's a proxy to the one held by this object, and make it send this object the -willChangeValueForKey:/-didChangeValueForKey: messages around forwarding of mutation messages (sort of like what the collection proxy objects returned by KVC for sets and arrays do), but that wouldn't gain us anything as far as we know right now, and might even lead to performance problems (because one scripting command could result in potentially many KVO notifications).
-	[self willChangeScriptingContents];
-	dispatch_async(dispatch_get_main_queue(), ^{
-		[self didChangeScriptingContents];
-	});
-	return self.contents;
-
-}
-
-
-- (id)coerceValueForScriptingContents:(id)contents {
-
-	// Make sure that NSStrings aren't coerced to NSAttributedStrings by Cocoa's coercion machinery. -setScriptingContents: will do something special with them.
-	id coercedContents;
-	if ([contents isKindOfClass:[NSString class]]) {
-		coercedContents = contents;
-	} else {
-		coercedContents = [[NSScriptCoercionHandler sharedCoercionHandler] coerceValue:contents toClass:[NSTextStorage class]];
-	}
-	return coercedContents;
-
-}
-
-
-- (void)setScriptingContents:(id)newContents {
-
-	// If an attributed string is passed then then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
-	// By the way, if this method actually changed the value of _contents we would have to move any layout managers attached to the old value of _contents to the new value, so as not to break editing if it's being done at this moment.
-	[self willChangeScriptingContents];
-	NSMutableAttributedString *contents = self.contents;
-	NSRange allContentsRange = NSMakeRange(0, [contents length]);
-	if ([newContents isKindOfClass:[NSAttributedString class]]) {
-		[contents replaceCharactersInRange:allContentsRange withAttributedString:newContents];
-	} else {
-		[contents replaceCharactersInRange:allContentsRange withString:newContents];
-	}
-	[self didChangeScriptingContents];
-
-}
 
 
 - (NSAttributedString *)undoContents {

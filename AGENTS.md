@@ -47,7 +47,7 @@ Document types are UTIs (`com.apple.sketch2`, `com.apple.sketch1`), checked with
 
 ### Scripting
 
-AppleScript support is defined only by `Sketch.sdef` (`OSAScriptingDefinition` in `SKTInfo.plist`). The legacy `.scriptSuite`/`.scriptTerminology` files were removed, so add new scripting terminology to the sdef. `SKTDocument` exposes typed subsets of `graphics` (`rectangles`, `circles`, `lines`, `textAreas`, `images`) with custom object-specifier handling. `SKTGraphic` implements `-objectSpecifier`. `NSColor_SKTScripting.m` converts colors to and from AppleScript RGB descriptors.
+AppleScript support is defined only by `Sketch.sdef` (`OSAScriptingDefinition` in `SKTInfo.plist`). The legacy `.scriptSuite`/`.scriptTerminology` files were removed, so add new scripting terminology to the sdef. Scripting code lives in `<Class>+Scripting.h/.m` categories in `Sketch/Scriptability/`, so put new scripting code there. `SKTDocument+Scripting` exposes typed subsets of `graphics` (`rectangles`, `circles`, `lines`, `textAreas`, `images`) with custom object-specifier handling. `SKTGraphic+Scripting` implements `-objectSpecifier` and the `scripting...` fill and stroke properties. `SKTText+Scripting` handles `scriptingContents`, and `SKTImage+Scripting` handles `fileURL`. `NSColor+Scripting` converts colors to and from AppleScript RGB descriptors. Categories can't add storage, so `SKTGraphic`'s `scriptingContainer` property stays in the class. When a category needs a private property of its class, it redeclares that property in a class extension at the top of its `.m` file.
 
 ## Git
 

@@ -84,28 +84,6 @@ static NSString *const SKTImageContentsKey = @"contents";
 }
 
 
-#pragma mark *** Private KVC-Compliance for Public Properties ***
-
-
-- (void)setFileURL:(nullable NSURL *)fileURL {
-
-	// Scripting sets this to create an image from a file. Sketch.sdef declares the property's type as file, which Cocoa Scripting passes as an NSURL. No file means no image, and so does a URL that isn't a file URL. Resolve any references to parent directories before loading.
-	NSImage *contents = nil;
-	if ([fileURL isKindOfClass:[NSURL class]] && fileURL.fileURL) {
-		contents = [[NSImage alloc] initWithContentsOfURL:fileURL.URLByStandardizingPath];
-	}
-	self.contents = contents;
-
-	// Make the graphic the size of the image, leaving it where it is, the way -initWithPosition:contents: does. Otherwise an image made by a script would be invisible.
-	if (contents) {
-		NSRect bounds = self.bounds;
-		bounds.size = contents.size;
-		self.bounds = bounds;
-	}
-
-}
-
-
 #pragma mark *** Public Methods ***
 
 

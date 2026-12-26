@@ -90,10 +90,10 @@ id _Nullable SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data)
 @property (nonatomic, readonly) BOOL canMakeNaturalSize;
 @property (nonatomic, readonly) NSSet<NSString *> *keysForValuesToObserveForUndo;
 
-// The object that contains the graphic, from the point of view of scriptability. It's weak because the container owns the graphic. This is here only for use by this class' override of scripting's -objectSpecifier method. In Sketch this is an SKTDocument.
+// The object that contains the graphic, from the point of view of scriptability. It's weak because the container owns the graphic. This is here only for use by the override of scripting's -objectSpecifier method in SKTGraphic+Scripting.m. It's declared here instead of in that category because a category can't add storage. In Sketch this is an SKTDocument.
 @property (nonatomic, weak, nullable) NSObject *scriptingContainer;
 
-/* This class is KVC (except for "drawingContents") and KVO (except for the scripting-only properties) compliant for these keys:
+/* This class is KVC (except for "drawingContents") and KVO compliant for these keys:
 
 "canSetDrawingFill" and "canSetDrawingStroke" (boolean NSNumbers; read-only) - Whether or not it even makes sense to try to change the value of the "drawingFill" or "drawingStroke" property.
 
@@ -119,9 +119,7 @@ id _Nullable SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data)
 
 "keysForValuesToObserveForUndo" (an NSSet of NSStrings; read-only) - See the comment for -keysForValuesToObserveForUndo below.
 
-"scriptingFillColor" and "scriptingStrokeColor" (NSColors; read-write) - The colors that will be used to fill or stroke this graphic when it's drawn, or nil if filling or stroking is not being done. These attributes are computed from "drawingFill"/"fillColor" and "drawingStroke"/"strokeColor." They're here because, even though the separate boolean properties are OK for presenting in checkboxes in the UI, we don't want to make scripters deal with them. For scripters a color of nil ("missing value") is what's used to turn off filling or stroking.
-
-"scriptingStrokeWidth" (a floating point NSNumber; read-write) - The width of the stroke that will be used for this graphic when it's drawn, or nil if stroking is not being done. This attribute is derived from "strokeWidth." It's here because we want to accurately report "missing value" when stroking is not being done. Since it's here we might as well let scripters turn off stroking by setting "missing value" too.
+The scripting-only keys are described in SKTGraphic+Scripting.h.
 
 In Sketch various properties of the controls of the grid inspector are bound to the properties of the selection of the graphics controller belonging to the window controller of the main window. Each SKTGraphicView observes the "drawingBounds" and "drawingContents" properties of every graphic that it's displaying so it knows when they need redrawing. Each SKTDocument observes many properties of every of one of its graphics so it can register undo actions when they change; for each graphic the exact set of such properties is determined by the current value of the "keysForValuesToObserveForUndo" property. Also, many of these properties are scriptable.
 
@@ -231,13 +229,6 @@ In Sketch various properties of the controls of the grid inspector are bound to 
 
 // Given a key from the set returned by a previous invocation of -keysForValuesToObserveForUndo, return the human-readable, title-capitalized, localized, name of the property identified by the key, or nil for invalid keys (invokers should throw exceptions if nil is returned, because nil indicates a programming mistake). In Sketch SKTDocument uses this to create an undo action name when the user has changed the value of the property.
 + (nullable NSString *)presentablePropertyNameForKey:(NSString *)key;
-
-@end
-
-@interface NSObject(SKTGraphicScriptingContainer)
-
-// An informal protocol to which scriptable containers of SKTGraphics must conform. We declare this instead of just making it an SKTDocument method because that would needlessly reduce SKTGraphic's reusability (they would only be containable by SKTDocuments).
-- (nullable NSScriptObjectSpecifier *)objectSpecifierForGraphic:(SKTGraphic *)graphic;
 
 @end
 

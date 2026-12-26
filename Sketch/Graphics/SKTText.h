@@ -55,9 +55,7 @@ extern NSString *const SKTTextUndoContentsKey;
 
 @interface SKTText : SKTGraphic<NSTextStorageDelegate>
 
-/* This class is KVC but not KVO compliant for this key:
-
-"scriptingContents" (an NSTextStorage; read-write; coercible from NSString) -  The text being presented by this object. This is a to-one relationship, so it's meaningful to get an SKTText's "scriptingContents" and mutate it, which is exactly what Cocoa's built-in support for text scripting does.
+/* The scripting-only "scriptingContents" key is described in SKTText+Scripting.h.
 
 This class is KVC and KVO (kind of) compliant for this key:
 
