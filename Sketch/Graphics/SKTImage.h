@@ -52,7 +52,6 @@ NS_ASSUME_NONNULL_BEGIN
 // The keys described down below.
 extern NSString *const SKTImageIsFlippedHorizontallyKey;
 extern NSString *const SKTImageIsFlippedVerticallyKey;
-extern NSString *const SKTImageFileURLKey;
 
 @interface SKTImage : SKTGraphic
 

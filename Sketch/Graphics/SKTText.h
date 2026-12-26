@@ -50,7 +50,6 @@
 NS_ASSUME_NONNULL_BEGIN
 
 // The keys described down below.
-extern NSString *const SKTTextScriptingContentsKey;
 extern NSString *const SKTTextUndoContentsKey;
 
 @interface SKTText : SKTGraphic<NSTextStorageDelegate>

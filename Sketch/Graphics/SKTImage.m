@@ -51,7 +51,6 @@
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
 NSString *const SKTImageIsFlippedHorizontallyKey = @"flippedHorizontally";
 NSString *const SKTImageIsFlippedVerticallyKey = @"flippedVertically";
-NSString *const SKTImageFileURLKey = @"fileURL";
 
 // Another key, which is just used in persistent property dictionaries.
 static NSString *const SKTImageContentsKey = @"contents";

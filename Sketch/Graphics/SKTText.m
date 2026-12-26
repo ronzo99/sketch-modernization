@@ -50,7 +50,6 @@
 
 
 // String constants declared in the header. They may not be used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
 NSString *const SKTTextUndoContentsKey = @"undoContents";
 
 // A key that's used in Sketch's property-list-based file and pasteboard formats.

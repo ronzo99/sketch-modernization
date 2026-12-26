@@ -49,6 +49,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// The key described down below. Only the unit tests use this constant. Sketch.sdef names the key directly.
+extern NSString *const SKTImageFileURLKey;
+
 @interface SKTImage (Scripting)
 
 /* This category makes the class KVC and KVO compliant for this key, which Sketch.sdef uses:

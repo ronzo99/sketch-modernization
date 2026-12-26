@@ -48,6 +48,9 @@
 #import "SKTText+Scripting.h"
 
 
+// The string constant declared in the header. Only the unit tests use it.
+NSString *const SKTTextScriptingContentsKey = @"scriptingContents";
+
 // Private properties that SKTText.m implements.
 @interface SKTText ()
 

@@ -3,9 +3,11 @@
 #import "SKTError.h"
 #import "SKTGraphic.h"
 #import "SKTImage.h"
+#import "SKTImage+Scripting.h"
 #import "SKTLine.h"
 #import "SKTRectangle.h"
 #import "SKTText.h"
+#import "SKTText+Scripting.h"
 
 
 // Counts notifications without asking KVO for values, because "drawingContents" has no value.

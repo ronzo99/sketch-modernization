@@ -48,6 +48,9 @@
 #import "SKTImage+Scripting.h"
 
 
+// The string constant declared in the header. Only the unit tests use it.
+NSString *const SKTImageFileURLKey = @"fileURL";
+
 // A private property that SKTImage.m implements.
 @interface SKTImage ()
 
