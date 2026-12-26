@@ -261,7 +261,7 @@ static NSString *const SKTAppAutosavingDelayPreferenceKey = @"autosavingDelay";
 // Conformance to the NSMenuItemValidation protocol.
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
 
-	// A few menu item's names change between starting with "Show" and "Hide." Don't create panel controllers just to find out that their panels aren't shown.
+	// A few menu items' names change between starting with "Show" and "Hide." Don't create panel controllers just to find out that their panels aren't shown.
 	SEL action = menuItem.action;
 	if (action==@selector(showOrHideGraphicsInspector:)) {
 		menuItem.title = _graphicsInspectorController.skt_isWindowShown ? NSLocalizedStringFromTable(@"Hide Inspector", @"SKTAppDelegate", @"A main menu item title.") : NSLocalizedStringFromTable(@"Show Inspector", @"SKTAppDelegate", @"A main menu item title.");

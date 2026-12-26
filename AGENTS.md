@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to coding agents and human when working with code in this repository.
+This file provides guidance to coding agents and humans when working with code in this repository.
 
 ## Project
 

@@ -61,13 +61,13 @@ static NSString *const SKTTextContentsKey = @"contents";
 // The text storage underlying the key-value coding (KVC) and observing (KVO) compliance described in the header. It's created lazily, and is never nil.
 @property (nonatomic, readonly) NSTextStorage *contents;
 
-// Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
+// Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undoable.
 @property (nonatomic) BOOL contentsBeingChangedByScripting;
 
 // Whether or not a script got the contents, so observers have been told they might change, and will be told that the change is done after the current script command. SKTText+Scripting.m uses this.
 @property (nonatomic) BOOL scriptingContentsChangeIsPending;
 
-// Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
+// Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undoable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
 @property (nonatomic) BOOL boundsBeingChangedToMatchContents;
 
 @end
@@ -204,7 +204,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 
 - (void)setUndoContents:(NSAttributedString *)newContents {
 
-	// When undoing a change that could have only been done by scripting, behave exactly if scripting is doing another change, for the benefit of redo.
+	// When undoing a change that could have only been done by scripting, behave exactly as if scripting is doing another change, for the benefit of redo.
 	[self setScriptingContents:newContents];
 
 }
@@ -219,7 +219,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 	self = [super initWithProperties:properties];
 	if (self) {
 
-		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
+		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an uninitialized object.
 		NSData *contentsData = properties[SKTTextContentsKey];
 		if ([contentsData isKindOfClass:[NSData class]]) {
 			NSTextStorage *contents = SKTUnarchivedObjectOfClassFromData([NSTextStorage class], contentsData);
@@ -289,7 +289,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 		NSTextStorage *contents = self.contents;
 		if ([contents length]>0) {
 
-			// Get a layout manager, size its text container, and use it to draw text. -glyphRangeForTextContainer: forces layout and tells us how much of text fits in the container.
+			// Get a layout manager, size its text container, and use it to draw text. -glyphRangeForTextContainer: forces layout and tells us how much of the text fits in the container.
 			NSLayoutManager *layoutManager = [[self class] sharedLayoutManager];
 			NSTextContainer *textContainer = layoutManager.textContainers[0];
 			[textContainer setContainerSize:bounds.size];
@@ -337,7 +337,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 
 - (NSView *)newEditingViewWithSuperviewBounds:(NSRect)superviewBounds {
 
-	// Create a text view that has the same frame as this graphic. We use -[NSTextView initWithFrame:textContainer:] instead of -[NSTextView initWithFrame:] because the latter method creates the entire collection of objects associated with an NSTextView - its NSTextContainer, NSLayoutManager, and NSTextStorage - and we already have an NSTextStorage. The text container should be the width of this graphic but very high to accomodate whatever text is typed into it.
+	// Create a text view that has the same frame as this graphic. We use -[NSTextView initWithFrame:textContainer:] instead of -[NSTextView initWithFrame:] because the latter method creates the entire collection of objects associated with an NSTextView - its NSTextContainer, NSLayoutManager, and NSTextStorage - and we already have an NSTextStorage. The text container should be the width of this graphic but very high to accommodate whatever text is typed into it.
 	NSRect bounds = self.bounds;
 	NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(bounds.size.width, 1.0e7)];
 	NSTextView *textView = [[NSTextView alloc] initWithFrame:bounds textContainer:textContainer];
@@ -355,12 +355,12 @@ static NSString *const SKTTextContentsKey = @"contents";
 	[textView setDrawsBackground:NO];
 
 /*
-    // This is has been handy for debugging text editing view size problems though.
+    // This has been handy for debugging text editing view size problems though.
     [textView setBackgroundColor:NSColor.greenColor];
     [textView setDrawsBackground:YES];
 */
 
-	// Start off with the all of the text selected.
+	// Start off with all of the text selected.
 	[textView setSelectedRange:NSMakeRange(0, [contents length])];
 
 	// Specify that the text view should grow and shrink to fit the text as text is added and removed, but only in the vertical direction. With these settings the NSTextView will always be large enough to show an extra line fragment but never so large that the user won't be able to see just-typed text on the screen. Sending -setVerticallyResizable:YES to the text view without also sending -setMinSize: or -setMaxSize: would be useless by the way; the default minimum and maximum sizes of a text view are the size of the frame that is specified at initialization time.
@@ -383,7 +383,7 @@ static NSString *const SKTTextContentsKey = @"contents";
 
 - (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
-	// Observation of "undoContents," and the observer's resulting registration of changes with the undo manager, is only valid when changes are made to text contents via scripting. When changes are made directly by the user in a text view the text view will register better, more specific, undo actions. Also, we don't want some changes of bounds to result in undo actions.
+	// Observation of "undoContents," and the observer's resulting registration of changes with the undo manager, is only valid when changes are made to text contents via scripting. When changes are made directly by the user in a text view the text view will register better, more specific undo actions. Also, we don't want some changes of bounds to result in undo actions.
 	NSSet<NSString *> *keysToReturn = super.keysForValuesToObserveForUndo;
 	if (_contentsBeingChangedByScripting || _boundsBeingChangedToMatchContents) {
 		NSMutableSet<NSString *> *keys = [keysToReturn mutableCopy];

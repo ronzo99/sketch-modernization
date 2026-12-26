@@ -48,7 +48,7 @@
 #import "SKTGrid.h"
 
 
-// A string constant declared in the header. We haven't bother declaring string constants for the other keys mentioned in the header yet because no one would be using them. Those keys are all typed directly into Interface Builder's bindings inspector.
+// A string constant declared in the header. We haven't bothered declaring string constants for the other keys mentioned in the header yet because no one would be using them. Those keys are all typed directly into Interface Builder's bindings inspector.
 NSString *const SKTGridAnyKey = @"any";
 
 

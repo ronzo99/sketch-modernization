@@ -65,9 +65,9 @@ extern NSString *const SKTDocumentGraphicsKey;
 
 "canvasSize" (an NSSize-containing NSValue; read-only) - The size of the document's canvas. This is derived from the currently selected paper size and document margins.
 
-"graphics" (an NSArray of SKTGraphics; read-write) - the graphics of the document.
+"graphics" (an NSArray of SKTGraphics; read-write) - The graphics of the document.
 
-In Sketch the graphics property of each SKTGraphicView is bound to the graphics property of the document whose contents its presented. Also, the graphics relationship of an SKTDocument is scriptable.
+In Sketch the graphics property of each SKTGraphicView is bound to the graphics property of the document whose contents it presents. Also, the graphics relationship of an SKTDocument is scriptable.
 
 */
 

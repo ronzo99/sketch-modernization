@@ -65,7 +65,7 @@ enum {
 @property (nonatomic, readwrite) NSPoint beginPoint;
 @property (nonatomic, readwrite) NSPoint endPoint;
 
-// YES if the line's ending is to the right or below, respectively, it's beginning, NO otherwise. Because we reuse SKTGraphic's "bounds" property, we have to keep track of the corners of the bounds at which the line begins and ends. A more natural thing to do would be to just record two points, but then we'd be wasting an NSRect's worth of ivar space per instance, and have to override more SKTGraphic methods to boot. This of course raises the question of why SKTGraphic has a bounds property when it's not readily applicable to every conceivable subclass. Perhaps in the future it won't, but right now in Sketch it's the handy thing to do for four out of five subclasses.
+// YES if the line's ending is to the right or below, respectively, its beginning, NO otherwise. Because we reuse SKTGraphic's "bounds" property, we have to keep track of the corners of the bounds at which the line begins and ends. A more natural thing to do would be to just record two points, but then we'd be wasting an NSRect's worth of ivar space per instance, and have to override more SKTGraphic methods to boot. This of course raises the question of why SKTGraphic has a bounds property when it's not readily applicable to every conceivable subclass. Perhaps in the future it won't, but right now in Sketch it's the handy thing to do for four out of five subclasses.
 @property (nonatomic) BOOL pointsRight;
 @property (nonatomic) BOOL pointsDown;
 
@@ -167,7 +167,7 @@ enum {
 	self = [super initWithProperties:properties];
 	if (self) {
 
-		// This object still doesn't have a bounds (because of what we do in our override of -properties), so set one and record the other information we need to place the begin and end points. The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
+		// This object still doesn't have a bounds (because of what we do in our override of -properties), so set one and record the other information we need to place the begin and end points. The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an uninitialized object.
 		Class stringClass = [NSString class];
 		NSString *beginPointString = properties[SKTLineBeginPointKey];
 		NSPoint beginPoint = [beginPointString isKindOfClass:stringClass] ? NSPointFromString(beginPointString) : NSZeroPoint;
@@ -183,7 +183,7 @@ enum {
 
 - (NSMutableDictionary<NSString *, id> *)properties {
 
-	// Let SKTGraphic do its job but throw out the bounds entry in the dictionary it returned and add begin and end point entries insteads. We do this instead of simply recording the currnet value of _pointsRight and _pointsDown because bounds+pointsRight+pointsDown is just too unnatural to immortalize in a file format. The dictionary must contain nothing but values that can be written in old-style property lists.
+	// Let SKTGraphic do its job but throw out the bounds entry in the dictionary it returned and add begin and end point entries instead. We do this instead of simply recording the current value of _pointsRight and _pointsDown because bounds+pointsRight+pointsDown is just too unnatural to immortalize in a file format. The dictionary must contain nothing but values that can be written in old-style property lists.
 	NSMutableDictionary<NSString *, id> *properties = [super properties];
 	[properties removeObjectForKey:SKTGraphicBoundsKey];
 	properties[SKTLineBeginPointKey] = NSStringFromPoint(self.beginPoint);
@@ -253,7 +253,7 @@ enum {
 
 - (BOOL)canSetDrawingStroke {
 
-	// Don't let the user think can ever not stroke a line.
+	// Don't let the user think we can ever not stroke a line.
 	return NO;
 
 }

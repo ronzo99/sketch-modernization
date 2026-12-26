@@ -205,7 +205,7 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-// These are methods that wouldn't be here if this class weren't scriptable for relationships like "ovals," "boxes," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect, KVO autonotification would be done.
+// These are methods that wouldn't be here if this class weren't scriptable for relationships like "ovals," "boxes," etc. The first two methods are redundant with the -insertGraphics:atIndexes: and -removeGraphicsAtIndexes: methods up above, except they're a little more convenient for invoking in all of the code down below. They don't have KVO-compliant names (-insertObject:inGraphicsAtIndex: and -removeObjectFromGraphicsAtIndex:) on purpose. If they did then extra, incorrect KVO autonotification would be done.
 
 
 - (void)insertGraphic:(SKTGraphic *)graphic atIndex:(NSUInteger)index {
@@ -326,8 +326,8 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 }
 
 
-// The following "indicesOf..." methods are in support of scripting. They allow more flexible range and relative specifiers to be used with the different graphic keys of a SKTDocument.
-// The scripting engine does not know about the fact that the "boxes" key is really just a subset of the "graphics" key, so script code like "boxes from oval 1 to line 4" don't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
+// The following "indicesOf..." methods are in support of scripting. They allow more flexible range and relative specifiers to be used with the different graphic keys of an SKTDocument.
+// The scripting engine does not know about the fact that the "boxes" key is really just a subset of the "graphics" key, so script code like "boxes from oval 1 to line 4" doesn't make sense to it. But Sketch does know and can answer such questions itself, with a little work.
 - (nullable NSArray<NSNumber *> *)indicesOfObjectsByEvaluatingRangeSpecifier:(NSRangeSpecifier *)rangeSpec {
 	NSString *key = rangeSpec.key;
 	NSScriptObjectSpecifier *startSpec = rangeSpec.startSpecifier;
@@ -437,7 +437,7 @@ static SKTGraphic *_Nullable SKTGraphicWithUniqueID(NSArray<SKTGraphic *> *graph
 
 - (NSArray<NSNumber *> *)indicesOfObjectsByEvaluatingObjectSpecifier:(NSScriptObjectSpecifier *)specifier {
 
-	// We want to handle some range and relative specifiers ourselves in order to support such things as "graphics from oval 3 to oval 5" or "ovals from graphic 1 to graphic 10" or "oval before rectangle 3". Returning nil from this method will cause the specifier to try to evaluate itself using its default evaluation strategy.
+	// We want to handle some range and relative specifiers ourselves in order to support such things as "graphics from oval 3 to oval 5" or "ovals from graphic 1 to graphic 10" or "oval before box 3". Returning nil from this method will cause the specifier to try to evaluate itself using its default evaluation strategy.
 	NSArray<NSNumber *> *indices = nil;
 	if ([specifier isKindOfClass:[NSRangeSpecifier class]]) {
 		indices = [self indicesOfObjectsByEvaluatingRangeSpecifier:(NSRangeSpecifier *)specifier];

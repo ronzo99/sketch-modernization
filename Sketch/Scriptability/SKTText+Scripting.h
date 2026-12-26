@@ -61,7 +61,7 @@ BOOL SKTTextIsScriptingContents(id _Nullable value);
 
 /* This category makes the class KVC but not KVO compliant for these keys, which Sketch.sdef uses:
 
-"scriptingContents" (an NSTextStorage; read-write; coercible from NSString) -  The text being presented by this object. This is a to-one relationship, so it's meaningful to get an SKTText's "scriptingContents" and mutate it, which is exactly what Cocoa's built-in support for text scripting does.
+"scriptingContents" (an NSTextStorage; read-write; coercible from NSString) - The text being presented by this object. This is a to-one relationship, so it's meaningful to get an SKTText's "scriptingContents" and mutate it, which is exactly what Cocoa's built-in support for text scripting does.
 
 "scriptingFontName" (an NSString; read-write) and "scriptingFontSize" (an NSNumber; read-write) - The font name and point size of the first character of the contents. Setting either one changes all of the contents. The sdef declares them as the text area's "font" and "size" so that they can be used in the properties record of a "make" command. A "set font of aTextArea" would otherwise be forwarded to the contents (the rich text's own "font" and "size"), but a properties record can only hold the text area's own properties.
 

@@ -160,7 +160,7 @@ static const NSEventMask SKTGraphicViewMouseTrackingEventMask = NSEventMaskLeftM
 		// Specify what kind of pasteboard types this view can handle being dropped on it.
 		[self registerForDraggedTypes:[@[NSPasteboardTypeColor, NSPasteboardTypeFileURL] arrayByAddingObjectsFromArray:NSImage.imageTypes]];
 
-		// Initalize the cascading of pasted graphics.
+		// Initialize the cascading of pasted graphics.
 		_pasteboardChangeCount = -1;
 		_pasteCascadeNumber = 0;
 		_pasteCascadeDelta = NSMakePoint(SKTGraphicViewDefaultPasteCascadeDelta, SKTGraphicViewDefaultPasteCascadeDelta);
@@ -259,11 +259,11 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 - (void)startObservingGraphics:(NSArray<SKTGraphic *> *)graphics {
 
-	// Start observing "drawingBounds" in each of the graphics. Use KVO's options for getting the old and new values in change notifications so we can invalidate just the old and new drawing bounds of changed graphics when they move or change size, instead of the whole view. (The new drawing bounds is easy to otherwise get using regular KVC, but the old one would otherwise have been forgotten by the time we get the notification.) Instances of SKTGraphic must therefore be KVC- and KVO-compliant for drawingBounds. SKTGraphics's use of KVO's dependency mechanism means that being KVO-compliant for drawingBounds when subclassing is as easy as overriding -drawingBounds (to compute an accurate value) and +keyPathsForValuesAffectingDrawingBounds (to trigger KVO's dependency mechanism) though.
+	// Start observing "drawingBounds" in each of the graphics. Use KVO's options for getting the old and new values in change notifications so we can invalidate just the old and new drawing bounds of changed graphics when they move or change size, instead of the whole view. (The new drawing bounds is easy to otherwise get using regular KVC, but the old one would otherwise have been forgotten by the time we get the notification.) Instances of SKTGraphic must therefore be KVC- and KVO-compliant for drawingBounds. SKTGraphic's use of KVO's dependency mechanism means that being KVO-compliant for drawingBounds when subclassing is as easy as overriding -drawingBounds (to compute an accurate value) and +keyPathsForValuesAffectingDrawingBounds (to trigger KVO's dependency mechanism) though.
 	NSIndexSet *allGraphicIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, graphics.count)];
 	[graphics addObserver:self toObjectsAtIndexes:allGraphicIndexes forKeyPath:SKTGraphicDrawingBoundsKey options:(NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld) context:SKTGraphicViewIndividualGraphicObservationContext];
 
-	// Start observing "drawingContents" in each of the graphics. Don't bother using KVO's options for getting the old and new values because there is no value for drawingContents. It's just something that depends on all of the properties that affect drawing of a graphic but don't affect the drawing bounds of the graphic. Similar to what we do for drawingBounds, SKTGraphics' use of KVO's dependency mechanism means that being KVO-compliant for drawingContents when subclassing is as easy as overriding +keyPathsForValuesAffectingDrawingContents (there is no -drawingContents method to override).
+	// Start observing "drawingContents" in each of the graphics. Don't bother using KVO's options for getting the old and new values because there is no value for drawingContents. It's just something that depends on all of the properties that affect drawing of a graphic but don't affect the drawing bounds of the graphic. Similar to what we do for drawingBounds, SKTGraphic's use of KVO's dependency mechanism means that being KVO-compliant for drawingContents when subclassing is as easy as overriding +keyPathsForValuesAffectingDrawingContents (there is no -drawingContents method to override).
 	[graphics addObserver:self toObjectsAtIndexes:allGraphicIndexes forKeyPath:SKTGraphicDrawingContentsKey options:0 context:SKTGraphicViewIndividualGraphicObservationContext];
 
 }
@@ -411,7 +411,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 				[self setNeedsDisplayInRect:graphic.drawingBounds];
 			}
 
-			// If undoing or redoing is being done we have to select the graphics that are being added. For NSKeyValueChangeSetting the change dictionary has no NSKeyValueChangeIndexesKey entry, so we have to figure out the indexes ourselves, which is easy. For NSKeyValueChangeRemoval the indexes are not the indexes of anything being added. You might notice that this is only place in this entire method that we check the value of the NSKeyValueChangeKindKey entry. In general, doing so should be pretty uncommon in overrides of -observeValueForKeyPath:ofObject:change:context:, because the values of the other entries are usually all you need, and handling all of the possible NSKeyValueChange values requires care. In Sketch we'll never see NSKeyValueChangeSetting or NSKeyValueChangeReplacement but we want to demonstrate a reusable class so we handle them anyway.
+			// If undoing or redoing is being done we have to select the graphics that are being added. For NSKeyValueChangeSetting the change dictionary has no NSKeyValueChangeIndexesKey entry, so we have to figure out the indexes ourselves, which is easy. For NSKeyValueChangeRemoval the indexes are not the indexes of anything being added. You might notice that this is the only place in this entire method that we check the value of the NSKeyValueChangeKindKey entry. In general, doing so should be pretty uncommon in overrides of -observeValueForKeyPath:ofObject:change:context:, because the values of the other entries are usually all you need, and handling all of the possible NSKeyValueChange values requires care. In Sketch we'll never see NSKeyValueChangeSetting or NSKeyValueChangeReplacement but we want to demonstrate a reusable class so we handle them anyway.
 			NSIndexSet *additionalUndoSelectionIndexes = nil;
 			NSKeyValueChange changeKind = [change[NSKeyValueChangeKindKey] unsignedIntegerValue];
 			if (changeKind==NSKeyValueChangeSetting) {
@@ -457,7 +457,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 
 	} else if (context==SKTGraphicViewSelectionIndexesObservationContext) {
 
-		// Some selection indexes might have been removed, some might have been added. Redraw the selection handles for any graphic whose selectedness has changed, unless the binding is changing completely (signalled by null old or new value), in which case just redraw the whole view.
+		// Some selection indexes might have been removed, some might have been added. Redraw the selection handles for any graphic whose selectedness has changed, unless the binding is changing completely (signaled by null old or new value), in which case just redraw the whole view.
 		NSIndexSet *oldSelectionIndexes = change[NSKeyValueChangeOldKey];
 		NSIndexSet *newSelectionIndexes = change[NSKeyValueChangeNewKey];
 		if ([oldSelectionIndexes isKindOfClass:[NSIndexSet class]] && [newSelectionIndexes isKindOfClass:[NSIndexSet class]]) {
@@ -508,7 +508,7 @@ A person who assumes that a -set... method always succeeds, and always sets the 
 // An override of the NSView method.
 - (void)drawRect:(NSRect)rect {
 
-	// Draw the background background.
+	// Draw the background.
 	[NSColor.whiteColor set];
 	NSRectFill(rect);
 
@@ -872,7 +872,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 		// Select it.
 		[self changeSelectionIndexes:[NSIndexSet indexSetWithIndex:0]];
 
-		// The graphic wasn't sized to nothing during mouse tracking. Present its editing interface it if it's that kind of graphic (like Sketch's SKTTexts). Invokers of the method we're in right now should have already cleared out the editing view.
+		// The graphic wasn't sized to nothing during mouse tracking. Present its editing interface if it's that kind of graphic (like Sketch's SKTTexts). Invokers of the method we're in right now should have already cleared out the editing view.
 		[self startEditingGraphic:creatingGraphic];
 
 		// Overwrite whatever undo action name was registered during all of that with a more specific one.
@@ -912,7 +912,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 		[self autoscroll:trackedEvent];
 		NSPoint currentMouseLocation = [self locationOfEvent:trackedEvent];
 
-		// Figure out a new a selection rectangle based on the mouse location.
+		// Figure out a new selection rectangle based on the mouse location.
 		NSRect newMarqueeSelectionBounds = NSMakeRect(fmin(originalMouseLocation.x, currentMouseLocation.x), fmin(originalMouseLocation.y, currentMouseLocation.y), fabs(currentMouseLocation.x - originalMouseLocation.x), fabs(currentMouseLocation.y - originalMouseLocation.y));
 		if (!NSEqualRects(newMarqueeSelectionBounds, self.marqueeSelectionBounds)) {
 
@@ -1028,7 +1028,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 // An override of the NSResponder method.
 - (void)mouseDown:(NSEvent *)event {
 
-	// If a graphic has been being edited (in Sketch SKTTexts are the only ones that are "editable" in this sense) then end editing.
+	// If a graphic is being edited (in Sketch SKTTexts are the only ones that are "editable" in this sense) then end editing.
 	[self stopEditing];
 
 	// Is a tool other than the Selection tool selected?
@@ -1392,7 +1392,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 
 	} else if (action==@selector(undo:) || action==@selector(redo:)) {
 
-		// Because we implement -undo: and redo: action methods we must validate the actions too. Messaging the window directly like this is not strictly correct, because there may be other responders in the chain between this view and the window (superviews maybe?) that want control over undoing and redoing, but there's no AppKit method we can invoke to simply find the next responder that responds to -undo: and -redo:.
+		// Because we implement -undo: and -redo: action methods we must validate the actions too. Messaging the window directly like this is not strictly correct, because there may be other responders in the chain between this view and the window (superviews maybe?) that want control over undoing and redoing, but there's no AppKit method we can invoke to simply find the next responder that responds to -undo: and -redo:.
 		return [self.window validateMenuItem:item];
 
 	} else if (action==@selector(showOrHideRulers:)) {
@@ -1410,7 +1410,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 // Undo or redo, by sending the action to the window, and then select the graphics that were added or changed.
 - (void)performUndoOrRedo:(void (^)(void))undoOrRedo {
 
-	// Applications are supposed to update the selection during undo and redo operations. Start keeping track of which graphics are added or changed during this operation so we can select them afterward. We don't do have to do anything when graphics are removed because the bound-to array controller keeps the selection indexes consistent when that happens. (This is the one place where SKTGraphicView assumes anything about the class of an object to which its bound, and it's not really assuming that it's bound to an array controller. It's just assuming that the bound-to object is somehow keeping the bound-to indexes property consistent with the bound-to graphics.)
+	// Applications are supposed to update the selection during undo and redo operations. Start keeping track of which graphics are added or changed during this operation so we can select them afterward. We don't have to do anything when graphics are removed because the bound-to array controller keeps the selection indexes consistent when that happens. (This is the one place where SKTGraphicView assumes anything about the class of an object to which it's bound, and it's not really assuming that it's bound to an array controller. It's just assuming that the bound-to object is somehow keeping the bound-to indexes property consistent with the bound-to graphics.)
 	NSMutableIndexSet *undoSelectionIndexes = [[NSMutableIndexSet alloc] init];
 	self.undoSelectionIndexes = undoSelectionIndexes;
 
@@ -1431,7 +1431,7 @@ static const SKTRulerlineLocations SKTNoRulerlineLocations = {{-1.0, -1.0, -1.0}
 // An action method that isn't declared in any AppKit header, despite the fact that NSWindow implements it. Because this is here we have to handle the action in our override of -validateMenuItem:, and we do.
 - (IBAction)undo:(id)sender {
 
-	// Unfortunately, before you saw this there was no easy way for you know what "the regular Cocoa thing" is, but now you know: NSWindow has -undo: and -redo: methods, and is usually the object in the responder chain that performs these actions when the user chooses the corresponding items in the Edit menu. It would be more correct to write this as [[self nextResponder] tryToPerform:_cmd with:sender], because perhaps someday this class will be reused in a situation where the superview has opinions of its own about what should be done during undoing. We message the window directly just to be consistent with what we do in our implementation of -validateMenuItem:, where we have no choice.
+	// Unfortunately, before you saw this there was no easy way for you to know what "the regular Cocoa thing" is, but now you know: NSWindow has -undo: and -redo: methods, and is usually the object in the responder chain that performs these actions when the user chooses the corresponding items in the Edit menu. It would be more correct to write this as [[self nextResponder] tryToPerform:_cmd with:sender], because perhaps someday this class will be reused in a situation where the superview has opinions of its own about what should be done during undoing. We message the window directly just to be consistent with what we do in our implementation of -validateMenuItem:, where we have no choice.
 	[self performUndoOrRedo:^{
 		[self.window undo:sender];
 	}];

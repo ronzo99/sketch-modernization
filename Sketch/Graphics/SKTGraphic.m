@@ -73,7 +73,7 @@ id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data) {
 
 
 // String constants declared in the header. A lot of them aren't used by any other class in the project, but it's a good idea to provide and use them, if only to help prevent typos in source code.
-// Why are there @"drawingFill" and @"drawingStroke" keys here when @"isDrawingFill" and @"isDrawingStroke" would be a little more consistent with Cocoa convention for boolean values? Because key-value coding isn't smart enough to ignore "is" when looking for setter methods, and having to give methods ugly names -setIsDrawingFill: and -setIsDrawingStroke: would be irritating. In general it's best to leave the "is" off the front of keys that identify boolean values, and put it on the getter instead, as the property declarations in the header do.
+// Why are there @"drawingFill" and @"drawingStroke" keys here when @"isDrawingFill" and @"isDrawingStroke" would be a little more consistent with Cocoa convention for boolean values? Because key-value coding isn't smart enough to ignore "is" when looking for setter methods, and having to give methods ugly names like -setIsDrawingFill: and -setIsDrawingStroke: would be irritating. In general it's best to leave the "is" off the front of keys that identify boolean values, and put it on the getter instead, as the property declarations in the header do.
 NSString *const SKTGraphicCanSetDrawingFillKey = @"canSetDrawingFill";
 NSString *const SKTGraphicCanSetDrawingStrokeKey = @"canSetDrawingStroke";
 NSString *const SKTGraphicIsDrawingFillKey = @"drawingFill";
@@ -97,7 +97,7 @@ const NSInteger SKTGraphicNoHandle = 0;
 // A key that's used in Sketch's property-list-based file and pasteboard formats.
 static NSString *const SKTGraphicClassNameKey = @"className";
 
-// The values that might be returned by -[SKTGraphic creationSizingHandle] and -[SKTGraphic handleUnderPoint:], and that are understood by -[SKTGraphic resizeByMovingHandle:toPoint:]. We provide specific indexes in this enumeration so make sure none of them are zero (that's SKTGraphicNoHandle) and to make sure the flipping arrays in -[SKTGraphic resizeByMovingHandle:toPoint:] work.
+// The values that might be returned by -[SKTGraphic creationSizingHandle] and -[SKTGraphic handleUnderPoint:], and that are understood by -[SKTGraphic resizeByMovingHandle:toPoint:]. We provide specific indexes in this enumeration to make sure none of them are zero (that's SKTGraphicNoHandle) and to make sure the flipping arrays in -[SKTGraphic resizeByMovingHandle:toPoint:] work.
 enum {
 	SKTGraphicUpperLeftHandle = 1,
 	SKTGraphicUpperMiddleHandle = 2,
@@ -161,7 +161,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 // An override of the NSObject(NSKeyValueObservingCustomization) method.
 + (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
 
-	// We don't want KVO autonotification for these properties. Because the setters for all of them invoke -setBounds:, and this class is KVO-compliant for "bounds," and we declared that the values of these properties depend on "bounds," we would up end up with double notifications for them. That would probably be unnoticable, but it's a little wasteful. Something you have to think about with codependent mutable properties like these (regardless of what notification mechanism you're using).
+	// We don't want KVO autonotification for these properties. Because the setters for all of them invoke -setBounds:, and this class is KVO-compliant for "bounds," and we declared that the values of these properties depend on "bounds," we would end up with double notifications for them. That would probably be unnoticeable, but it's a little wasteful. Something you have to think about with codependent mutable properties like these (regardless of what notification mechanism you're using).
 	BOOL automaticallyNotifies;
 	if ([@[SKTGraphicXPositionKey, SKTGraphicYPositionKey, SKTGraphicWidthKey, SKTGraphicHeightKey] containsObject:key]) {
 		automaticallyNotifies = NO;
@@ -347,7 +347,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 + (NSArray<NSMutableDictionary<NSString *, id> *> *)propertiesWithGraphics:(NSArray<SKTGraphic *> *)graphics {
 
-	// Convert the array of graphics dictionaries into an array of graphic property dictionaries.
+	// Convert the array of graphics into an array of graphic property dictionaries.
 	NSMutableArray<NSMutableDictionary<NSString *, id> *> *propertiesArray = [[NSMutableArray alloc] initWithCapacity:graphics.count];
 	for (SKTGraphic *graphic in graphics) {
 
@@ -368,7 +368,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 	self = [self init];
 	if (self) {
 
-		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
+		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an uninitialized object.
 		Class dataClass = [NSData class];
 		Class numberClass = [NSNumber class];
 		Class stringClass = [NSString class];
@@ -446,7 +446,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 + (NSSet<NSString *> *)keyPathsForValuesAffectingDrawingBounds {
 
-	// The only properties managed by SKTGraphic that affect the drawing bounds are the bounds and the the stroke width.
+	// The only properties managed by SKTGraphic that affect the drawing bounds are the bounds and the stroke width.
 	return [NSSet setWithObjects:SKTGraphicBoundsKey, SKTGraphicStrokeWidthKey, nil];
 
 }
@@ -483,7 +483,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 - (void)drawContentsInView:(NSView *)view isBeingCreateOrEdited:(BOOL)isBeingCreatedOrEditing {
 
-	// If the graphic is so so simple that it can be boiled down to a bezier path then just draw a bezier path. It's -bezierPathForDrawing's responsibility to return a path with the current stroke width.
+	// If the graphic is so simple that it can be boiled down to a bezier path then just draw a bezier path. It's -bezierPathForDrawing's responsibility to return a path with the current stroke width.
 	NSBezierPath *path = [self bezierPathForDrawing];
 	if (path) {
 		if (self.drawingFill) {
@@ -500,7 +500,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 - (NSBezierPath *)bezierPathForDrawing {
 
-	// Live to be overriden.
+	// Live to be overridden.
 	[NSException raise:NSInternalInconsistencyException format:@"Neither -drawContentsInView: nor -bezierPathForDrawing has been overridden."];
 	return nil;
 
@@ -796,7 +796,7 @@ static const CGFloat SKTGraphicHandleHalfWidth = 6.0 / 2.0;
 
 - (NSSet<NSString *> *)keysForValuesToObserveForUndo {
 
-	// Of the properties managed by SKTGraphic, "drawingingBounds," "drawingContents," "canSetDrawingFill," and "canSetDrawingStroke" aren't anything that the user changes, so changes of their values aren't registered undo operations. "xPosition," "yPosition," "width," and "height" are all derived from "bounds," so we don't need to register those either. Changes of any other property are undoable.
+	// Of the properties managed by SKTGraphic, "drawingBounds," "drawingContents," "canSetDrawingFill," and "canSetDrawingStroke" aren't anything that the user changes, so changes of their values aren't registered undo operations. "xPosition," "yPosition," "width," and "height" are all derived from "bounds," so we don't need to register those either. Changes of any other property are undoable.
 	return [NSSet setWithObjects:SKTGraphicIsDrawingFillKey, SKTGraphicFillColorKey, SKTGraphicIsDrawingStrokeKey, SKTGraphicStrokeColorKey, SKTGraphicStrokeWidthKey, SKTGraphicBoundsKey, nil];
 
 }

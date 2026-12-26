@@ -112,7 +112,7 @@ NSString *const SKTImageContentsKey = @"contents";
 	self = [super initWithProperties:properties];
 	if (self) {
 
-		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an unitialized object.
+		// The dictionary entries are all instances of the classes that can be written in property lists. Don't trust the type of something you get out of a property list unless you know your process created it or it was read from your application or framework's resources. We don't have to worry about KVO-compliance in initializers like this by the way; no one should be observing an uninitialized object.
 		NSData *contentsData = properties[SKTImageContentsKey];
 		if ([contentsData isKindOfClass:[NSData class]]) {
 			NSImage *contents = SKTUnarchivedObjectOfClassFromData([NSImage class], contentsData);
@@ -204,7 +204,7 @@ NSString *const SKTImageContentsKey = @"contents";
 	NSSize contentsSize = contents.size;
 	[transform scaleXBy:(bounds.size.width / contentsSize.width) yBy:(bounds.size.height / contentsSize.height)];
 
-	// Flipping to accomodate -[NSImage drawAtPoint:fromRect:operation:fraction:]'s odd behavior. Ask the graphics context, not the view, because a TIFF is drawn in a flipped context with no view.
+	// Flipping to accommodate -[NSImage drawAtPoint:fromRect:operation:fraction:]'s odd behavior. Ask the graphics context, not the view, because a TIFF is drawn in a flipped context with no view.
 	if (NSGraphicsContext.currentContext.flipped) {
 		[transform translateXBy:0.0 yBy:contentsSize.height];
 		[transform scaleXBy:1.0 yBy:-1.0];
@@ -229,7 +229,7 @@ NSString *const SKTImageContentsKey = @"contents";
 
 - (BOOL)canSetDrawingStroke {
 
-	// Don't let the user think we would even try to draw a stroke on image.
+	// Don't let the user think we would even try to draw a stroke on an image.
 	return NO;
 
 }

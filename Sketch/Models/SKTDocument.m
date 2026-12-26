@@ -187,7 +187,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 }
 
 
-// There's no need for a -setGraphics: method right now, because [thisDocument mutableArrayValueForKey:@"graphics"] will happily return a mutable collection proxy that invokes our insertion and removal methods when necessary. A pitfall to watch out for is that -setValue:forKey: is _not_ bright enough to invoke our insertion and removal methods when you would think it should. If we ever catch anyone sending this object -setValue:forKey: messages for "graphics" then we have to add -setGraphics:. When we do, there's another pitfall to watch out for: if -setGraphics: is implemented in terms of -insertGraphics:atIndexes: and -removeGraphicsAtIndexes:, or vice versa, then KVO autonotification will cause observers to get redundant, incorrect, notifications (because all of the methods involved have KVC-compliant names).
+// There's no need for a -setGraphics: method right now, because [thisDocument mutableArrayValueForKey:@"graphics"] will happily return a mutable collection proxy that invokes our insertion and removal methods when necessary. A pitfall to watch out for is that -setValue:forKey: is _not_ bright enough to invoke our insertion and removal methods when you would think it should. If we ever catch anyone sending this object -setValue:forKey: messages for "graphics" then we have to add -setGraphics:. When we do, there's another pitfall to watch out for: if -setGraphics: is implemented in terms of -insertGraphics:atIndexes: and -removeGraphicsAtIndexes:, or vice versa, then KVO autonotification will cause observers to get redundant, incorrect notifications (because all of the methods involved have KVC-compliant names).
 
 
 #pragma mark *** Simple Property Getting ***
@@ -195,7 +195,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 
 - (NSSize)canvasSize {
 
-	// A Sketch's canvas size is the size of the piece of paper that the user selects in the Page Setup panel for it, minus the document margins that are set.
+	// A Sketch document's canvas size is the size of the piece of paper that the user selects in the Page Setup panel for it, minus the document margins that are set.
 	NSPrintInfo *printInfo = self.printInfo;
 	NSSize canvasSize = printInfo.paperSize;
 	canvasSize.width -= (printInfo.leftMargin + printInfo.rightMargin);
@@ -274,7 +274,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 	// doesn't - override +writableTypes or +isNativeType: (which the default implementation of -writableTypesForSaveOperation: invokes),
 	// and because:
 	// - Sketch has a "Save a Copy As..." file menu item that results in NSSaveToOperations,
-	// we know that that the type names we have to handle here include:
+	// we know that the type names we have to handle here include:
 	// - SKTDocumentNewTypeName (or the legacy SKTDocumentOldTypeName), because this application's Info.plist file declares that instances of this class can play the "editor" role for it, and
 	// - NSPasteboardTypePDF and NSPasteboardTypeTIFF, because according to the Info.plist a Sketch document is exportable as them.
 	// We use Uniform Type Identifiers conformance checks; the arguments are reversed here so this method accepts supertypes of its supported output formats. Think about it: this method doesn't know how to write any particular subtype of the supported types, so it should assert if it's asked to. It does however effectively know how to write all of the supertypes of the supported types (like public.data), and there's no reason for it to refuse to do so. Not particularly useful in the context of an app like Sketch, but correct.
@@ -436,7 +436,7 @@ static BOOL SKTTypeNameConformsToType(NSString *typeName, NSString *supertypeIde
 		SKTGraphic *graphic = observedObject;
 		if (![self.undoGroupInsertedGraphics containsObject:graphic]) {
 
-			// Ignore changes that aren't really changes. Sketch's inspector panel allows you to change a property of all selected graphics at once, so it's easy for the user to cause a big batch of SKTGraphics to be sent -setValue:forKeyPath: messages that don't do anything useful. Try this simple example: create 10 circles, and set all but one to be filled. Select them all. In the inspector panel the Fill checkbox will show the mixed state indicator (a dash). Click on it. Cocoa's bindings machinery sends [theCircle setValue:@YES forKeyPath:SKTGraphicIsDrawingFillKey] to each selected circle. KVO faithfully notifies this SKTDocument, which is observing all of its graphics, for each circle object, even though the old value of the SKTGraphicIsDrawingFillKey property for 9 out of the 10 circles was already YES. If we didn't actively filter out useless notifications like these we would be wasting memory by recording undo operations that don't actually do anything.
+			// Ignore changes that aren't really changes. Sketch's inspector panel allows you to change a property of all selected graphics at once, so it's easy for the user to cause a big batch of SKTGraphics to be sent -setValue:forKeyPath: messages that don't do anything useful. Try this simple example: create 10 ovals, and set all but one to be filled. Select them all. In the inspector panel the Fill checkbox will show the mixed state indicator (a dash). Click on it. Cocoa's bindings machinery sends [theOval setValue:@YES forKeyPath:SKTGraphicIsDrawingFillKey] to each selected oval. KVO faithfully notifies this SKTDocument, which is observing all of its graphics, for each oval object, even though the old value of the SKTGraphicIsDrawingFillKey property for 9 out of the 10 ovals was already YES. If we didn't actively filter out useless notifications like these we would be wasting memory by recording undo operations that don't actually do anything.
 			// How much processor time does this memory optimization cost? We don't know, because we haven't measured it. The use of NSKeyValueObservingOptionNew in -startObservingGraphics:, which makes NSKeyValueChangeNewKey entries appear in change dictionaries, definitely costs something when KVO notifications are sent (it costs virtually nothing at observer registration time). Regardless, it's probably a good idea to do simple memory optimizations like this as they're discovered and debug just enough to confirm that they're saving the expected memory (and not introducing bugs). Later on it will be easier to test for good responsiveness and sample to hunt down processor time problems than it will be to figure out where all the darn memory went when your app turns out to be notably RAM-hungry (and therefore slowing down _other_ apps on your user's computers too, if the problem is bad enough to cause paging).
 			// Is this a premature optimization? No. Leaving out this very simple check, because we're worried about the processor time cost of using NSKeyValueChangeNewKey, would be a premature optimization.
 			id newValue = change[NSKeyValueChangeNewKey];

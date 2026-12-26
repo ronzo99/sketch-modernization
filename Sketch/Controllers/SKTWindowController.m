@@ -174,7 +174,7 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
 	// We're already observing the document's canvas size in case it changes, but we haven't been able to size the graphic view to match until now.
 	[self observeDocumentCanvasSize:((SKTDocument *)self.document).canvasSize];
 
-	// Bind the graphic view's selection indexes to the controller's selection indexes. The graphics controller's content array is bound to the document's graphics in the nib, so it knows when graphics are added and remove, so it can keep the selection indexes consistent.
+	// Bind the graphic view's selection indexes to the controller's selection indexes. The graphics controller's content array is bound to the document's graphics in the nib, so it knows when graphics are added and removed, so it can keep the selection indexes consistent.
 	[self.graphicView bind:SKTGraphicViewSelectionIndexesBindingName toObject:self.graphicsController withKeyPath:@"selectionIndexes" options:nil];
 
 	// Bind the graphic view's graphics to the document's graphics. We do this instead of binding to the graphics controller because NSArrayController is not KVC-compliant enough for "arrangedObjects" to work properly when the graphic view sends its bound-to object a -mutableArrayValueForKeyPath: message. The binding to self's "document.graphics" is 1) easy and 2) appropriate for a window controller that may someday be able to show one of several documents in its window. If we instead bound the graphic view to [self document] then we would have to redo the binding in -setDocument:.
@@ -183,7 +183,7 @@ static void *SKTWindowControllerCanvasSizeObservationContext = &SKTWindowControl
 	// Bind the graphic view's grid to this window controller's grid.
 	[self.graphicView bind:SKTGraphicViewGridBindingName toObject:self withKeyPath:@"grid" options:nil];
 
-	// Bind the zooming scroll view's factor to this window's controller's zoom factor.
+	// Bind the zooming scroll view's factor to this window controller's zoom factor.
 	[self.zoomingScrollView bind:SKTZoomingScrollViewFactor toObject:self withKeyPath:@"zoomFactor" options:nil];
     
 	// Start observing the tool palette.

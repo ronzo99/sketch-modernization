@@ -92,7 +92,7 @@ BOOL SKTTextIsScriptingContents(id _Nullable value) {
 	[self didChangeValueForKey:SKTTextUndoContentsKey];
 
 	// Tell observers to stop observing to record undo operations.
-	// This isn't strictly necessary in Sketch: we could just let the SKTDocument keep observing, because we know that no other objects are observing "undoContents." Partial KVO-compliance like this that only works some of the time is a dangerous game though, and it's a good idea to be very explicit about it. This class is very explictily only KVO-compliant for "undoContents" while -keysForValuesToObserveForUndo is returning a set that contains "undoContents."
+	// This isn't strictly necessary in Sketch: we could just let the SKTDocument keep observing, because we know that no other objects are observing "undoContents." Partial KVO-compliance like this that only works some of the time is a dangerous game though, and it's a good idea to be very explicit about it. This class is very explicitly only KVO-compliant for "undoContents" while -keysForValuesToObserveForUndo is returning a set that contains "undoContents."
 	[self willChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
 	self.contentsBeingChangedByScripting = NO;
 	[self didChangeValueForKey:SKTGraphicKeysForValuesToObserveForUndoKey];
@@ -152,7 +152,7 @@ BOOL SKTTextIsScriptingContents(id _Nullable value) {
 		return;
 	}
 
-	// If an attributed string is passed then then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
+	// If an attributed string is passed in then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
 	// By the way, if this method actually changed the value of _contents we would have to move any layout managers attached to the old value of _contents to the new value, so as not to break editing if it's being done at this moment.
 	NSMutableAttributedString *contents = self.contents;
 	[self changeScriptingContentsUsingBlock:^{

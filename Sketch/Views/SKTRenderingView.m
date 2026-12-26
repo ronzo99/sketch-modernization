@@ -87,7 +87,7 @@ static const CGFloat SKTRenderingViewTIFFMaximumPixelCount = 8192.0 * 8192.0;
 
 + (NSData *)tiffDataWithGraphics:(NSArray<SKTGraphic *> *)graphics error:(NSError **)outError {
 
-	// How big a of a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...) In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive errror message.
+	// How big a TIFF are we going to make? Regardless of what NSImage supports, Sketch doesn't support the creation of TIFFs that are 0 by 0 pixels. (We have to demonstrate a custom saving error somewhere, and this is an easy place to do it...) In Sketch there are lots of places to catch this situation earlier. For example, we could have overridden -writableTypesForSaveOperation: and made it not return NSPasteboardTypeTIFF, but then the user would have no idea why TIFF isn't showing up in the save panel's File Format popup. This way we can present a nice descriptive error message.
 	NSRect bounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
 	if (NSIsEmptyRect(bounds)) {
 		if (outError) {
@@ -96,7 +96,7 @@ static const CGFloat SKTRenderingViewTIFFMaximumPixelCount = 8192.0 * 8192.0;
 		return nil;
 	}
 
-	// Graphics can be far apart, or huge, especially ones made by scripts or read from damaged files, so don't try to make a TIFF that would exhaust memory. Check the size in floating point, before converting it to whole pixels can overflow.
+	// Graphics can be far apart, or huge, especially ones made by scripts or read from damaged files, so don't try to make a TIFF that would exhaust memory. Check the size in floating point, before converting it to whole pixels, which can overflow.
 	CGFloat pixelsWideFloat = ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
 	CGFloat pixelsHighFloat = ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
 	if (!isfinite(pixelsWideFloat) || !isfinite(pixelsHighFloat) || !isfinite(NSMinX(bounds)) || !isfinite(NSMinY(bounds)) || pixelsWideFloat * pixelsHighFloat>SKTRenderingViewTIFFMaximumPixelCount) {
@@ -168,7 +168,7 @@ static const CGFloat SKTRenderingViewTIFFMaximumPixelCount = 8192.0 * 8192.0;
 // An override of the NSView method.
 - (void)drawRect:(NSRect)rect {
 
-	// Draw the background background.
+	// Draw the background.
 	[NSColor.whiteColor set];
 	NSRectFill(rect);
     
