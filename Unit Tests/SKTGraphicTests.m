@@ -514,6 +514,19 @@
 }
 
 
+// The crosshairs are 15 points square, so the hot spot is in the middle of their one-point lines, and they have a Retina image.
+- (void)testCreationCursorHotSpotIsTheCenterOfTheCrosshairs {
+	NSCursor *cursor = SKTGraphic.creationCursor;
+	XCTAssertTrue(NSEqualSizes(cursor.image.size, NSMakeSize(15.0, 15.0)));
+	XCTAssertTrue(NSEqualPoints(cursor.hotSpot, NSMakePoint(7.5, 7.5)));
+	NSMutableSet<NSNumber *> *pixelWidths = [NSMutableSet set];
+	for (NSImageRep *rep in cursor.image.representations) {
+		[pixelWidths addObject:@(rep.pixelsWide)];
+	}
+	XCTAssertEqualObjects(pixelWidths, ([NSSet setWithObjects:@15, @30, nil]));
+}
+
+
 #pragma mark *** Deferred Updates ***
 
 

@@ -67,6 +67,20 @@
 }
 
 
+// Each tool image is 32 points square and has a Retina image, so it stays sharp at both scales.
+- (void)testToolImagesHaveRetinaRepresentations {
+	[[self toolButtonsByImageName] enumerateKeysAndObjectsUsingBlock:^(NSString *imageName, NSButton *button, BOOL *stop) {
+		NSImage *image = button.image;
+		XCTAssertTrue(NSEqualSizes(image.size, NSMakeSize(32.0, 32.0)), @"%@", imageName);
+		NSMutableSet<NSNumber *> *pixelWidths = [NSMutableSet set];
+		for (NSImageRep *rep in image.representations) {
+			[pixelWidths addObject:@(rep.pixelsWide)];
+		}
+		XCTAssertEqualObjects(pixelWidths, ([NSSet setWithObjects:@32, @64, nil]), @"%@", imageName);
+	}];
+}
+
+
 - (void)testClickingEachToolButtonSelectsItsGraphicClass {
 	NSDictionary *classesByImageName = @{@"Rectangle": [SKTBox class], @"Circle": [SKTOval class], @"Line": [SKTLine class], @"TextGraphic": [SKTText class]};
 	for (NSString *imageName in classesByImageName) {
