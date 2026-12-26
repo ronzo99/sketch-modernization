@@ -46,7 +46,7 @@ A document is a binary property list: a version number (`SKTDocumentCurrentVersi
 
 Document types are UTIs (`com.apple.sketch2`, `com.apple.sketch1`), checked with `UTType` conformance in `SKTDocument.m`. Legacy pre-UTI type names are still matched by string.
 
-Printing doesn't spawn a separate thread: the rendering view draws the document's live graphics, and `SKTText` shares one layout manager for drawing, so drawing off the main thread would race with edits.
+TIFF export (`+[SKTRenderingView tiffDataWithGraphics:error:]`) draws into a *flipped* bitmap context, because images and text check whether the context is flipped. `SKTImage` asks `NSGraphicsContext.currentContext`, not the view, which is `nil` for a TIFF. Printing doesn't spawn a separate thread: the rendering view draws the document's live graphics, and `SKTText` shares one layout manager for drawing, so drawing off the main thread would race with edits.
 
 ### Scripting
 

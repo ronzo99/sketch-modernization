@@ -203,8 +203,8 @@ static NSString *const SKTImageContentsKey = @"contents";
 	NSSize contentsSize = contents.size;
 	[transform scaleXBy:(bounds.size.width / contentsSize.width) yBy:(bounds.size.height / contentsSize.height)];
 
-	// Flipping to accomodate -[NSImage drawAtPoint:fromRect:operation:fraction:]'s odd behavior.
-	if (view.flipped) {
+	// Flipping to accomodate -[NSImage drawAtPoint:fromRect:operation:fraction:]'s odd behavior. Ask the graphics context, not the view, because a TIFF is drawn in a flipped context with no view.
+	if (NSGraphicsContext.currentContext.flipped) {
 		[transform translateXBy:0.0 yBy:contentsSize.height];
 		[transform scaleXBy:1.0 yBy:-1.0];
 	}

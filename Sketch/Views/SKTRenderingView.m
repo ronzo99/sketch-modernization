@@ -98,12 +98,12 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
 		bitmap.size = bounds.size;
 
-		// Prepare to draw in the bitmap.
+		// Prepare to draw in the bitmap. Sketch's coordinate system is flipped, so tell the graphics context that it is, the way a flipped view does. Images and text check that to draw the right way up. Make the bitmap's own context after setting its size, which it uses to scale points to pixels.
 		[NSGraphicsContext saveGraphicsState];
-		NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+		NSGraphicsContext *currentContext = [NSGraphicsContext graphicsContextWithCGContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap].CGContext flipped:YES];
 		NSGraphicsContext.currentContext = currentContext;
 
-		// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place. Sketch's coordinate system is flipped, so flip it.
+		// We're not drawing a page image here, just the rectangle that contains the graphics being drawn, so make sure they get drawn in the right place, and flip the coordinates to match the flipped context.
 		NSAffineTransform *transform = [NSAffineTransform transform];
 		[transform translateXBy:0.0 yBy:NSHeight(bounds)];
 		[transform scaleXBy:1.0 yBy:-1.0];
