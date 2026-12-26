@@ -27,13 +27,18 @@ tell application "Sketch"
 			# can't set fill color on a line
 		end tell
 		
-		set taProps to {x position:20, y position:200, width:400, height:100}
-		set taProps to taProps & {font:"Helvetica-Bold", size:40}
+		set taProps to {x position:20, y position:200, width:300, height:100}
+		set taProps to taProps & {font:"Helvetica", size:40}
 		set taProps to taProps & {stroke size:3, stroke color:{0, 0, 0}, fill color:{0, 65535, 65535}}
 		
 		set aTextArea to make new text area ¬
 			with properties taProps ¬
 			with data "Hello, Sketch!"
+		
+		tell aTextArea
+			set font of word 2 to "Helvetica-Bold"
+			set color of word 2 to {65535, 0, 0}
+		end tell
 		
 		properties of aTextArea
 		
