@@ -113,9 +113,7 @@
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't set the fill color of this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't set the fill color of this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 				canSetFillColor = NO;
 
 			}
@@ -130,9 +128,7 @@
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't remove the fill from this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't remove the fill from this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 
 			}
 		}
@@ -149,9 +145,7 @@
 			if (self.canSetDrawingStroke) {
 				self.drawingStroke = YES;
 			} else {
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't set the stroke color of this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't set the stroke color of this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 				canSetStrokeColor = NO;
 			}
 		}
@@ -163,9 +157,7 @@
 			if (self.canSetDrawingStroke) {
 				self.drawingStroke = NO;
 			} else {
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't remove the stroke from this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't remove the stroke from this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 			}
 		}
 	}
@@ -183,9 +175,7 @@
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't set the stroke thickness of this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't set the stroke thickness of this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 				canSetStrokeWidth = NO;
 
 			}
@@ -200,9 +190,7 @@
 			} else {
 
 				// Not allowed. Tell the scripter what happened.
-				NSScriptCommand *currentScriptCommand = [NSScriptCommand currentCommand];
-				[currentScriptCommand setScriptErrorNumber:errAEEventFailed];
-				[currentScriptCommand setScriptErrorString:NSLocalizedStringFromTable(@"You can't remove the stroke from this kind of graphic.", @"SKTGraphic", @"A scripting error message.")];
+				SKTSetCurrentScriptCommandError(errAEEventFailed, NSLocalizedStringFromTable(@"You can't remove the stroke from this kind of graphic.", @"SKTGraphic", @"A scripting error message."));
 
 			}
 		}
