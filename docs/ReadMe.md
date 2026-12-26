@@ -28,6 +28,7 @@ The original sample was a good example of Cocoa programming at the time, but mor
 - AppleScript support in both a `.sdef` and the older `.scriptSuite` and `.scriptTerminology` files.
 - A prefix header, a flat source folder, and mixed space-and-tab indentation.
 - Many APIs that are now deprecated: old event masks and pasteboard type names, `NSArchiver`, `-[NSImage lockFocus]`, `NSMatrix`, `-[NSDocument fileName]`, informal delegate protocols, and more.
+- No accessibility support beyond what standard AppKit controls provide.
 - No unit tests.
 
 ### Step 1: A clean build
@@ -106,7 +107,7 @@ Apple's original sample has some menu items that it never implemented: Group, Un
 
 ### Step 11: Localization
 
-The interface files moved from `English.lproj` to `en.lproj`, which uses the language code that current macOS expects. The three strings tables, `InfoPlist`, `SKTError` and `GraphicClassNames`, became String Catalogs (`.xcstrings`), with their original comments. The build still turns each catalog into a `.strings` table in `en.lproj`, so the code didn't change. The project.s development language changed from the deprecated `English` to `en`, and `CFBundleDevelopmentRegion` now comes from it. The app is still English only.
+The interface files moved from `English.lproj` to `en.lproj`, which uses the language code that current macOS expects. The three strings tables, `InfoPlist`, `SKTError` and `GraphicClassNames`, became String Catalogs (`.xcstrings`), with their original comments. The build still turns each catalog into a `.strings` table in `en.lproj`, so the code didn't change. The project's development language changed from the deprecated `English` to `en`, and `CFBundleDevelopmentRegion` now comes from it. The app is still English only.
 
 ### Step 12: Accessibility
 
@@ -118,7 +119,7 @@ An audit against the VoiceOver criteria of Apple's accessibility nutrition label
 - **The zoom pop-up.** The pop-up button that the zooming scroll view creates in code is now labeled Zoom.
 - **The drawing.** The drawing view was one unnamed view with no children, so VoiceOver users couldn't find the graphics. It is now a layout area named Drawing. Each graphic is a layout item inside it, named by its kind (Box, Oval, Line, Text or Image), with its frame on the screen and whether it is selected. A text area also reports its text. VoiceOver users can select and deselect graphics, and the view tells VoiceOver when graphics are added or removed and when the selection changes.
 
-The tool palette buttons already had titles that VoiceOver reads (see step 4). Tests check the drawing view's elements, their selection, and the zoom pop-up's label.
+The tool palette buttons already had titles that VoiceOver reads (see step 4). Tests check the drawing view's elements, their selection, and the zoom pop-up's label. VoiceOver custom actions on graphics, such as Delete or Bring to Front, aren't implemented. A VoiceOver user selects a graphic and then uses the menus or the keyboard.
 
 ### How LLMs were used
 
