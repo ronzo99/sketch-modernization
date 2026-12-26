@@ -92,6 +92,9 @@ static const CGFloat SKTRenderingViewTIFFPixelsPerPoint = 2.0;
 		// Create a bitmap to draw in. Its resolution and color space are fixed, so the TIFF doesn't depend on the screen that Sketch happens to run on. Its size is in points, so the TIFF also records the size of the graphics.
 		NSInteger pixelsWide = (NSInteger)ceil(NSWidth(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
 		NSInteger pixelsHigh = (NSInteger)ceil(NSHeight(bounds) * SKTRenderingViewTIFFPixelsPerPoint);
+
+		// Round the size up to whole pixels too, so the scale is the same on both axes even when the graphics have fractional bounds. The extra fraction of a point is transparent.
+		bounds.size = NSMakeSize((pixelsWide / SKTRenderingViewTIFFPixelsPerPoint), (pixelsHigh / SKTRenderingViewTIFFPixelsPerPoint));
 		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:pixelsWide pixelsHigh:pixelsHigh bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] bitmapImageRepByRetaggingWithColorSpace:[NSColorSpace sRGBColorSpace]];
 		bitmap.size = bounds.size;
 

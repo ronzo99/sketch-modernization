@@ -58,7 +58,14 @@ NSData *SKTArchivedDataForObject(id<NSSecureCoding> object) {
 
 // Returns nil if the data is damaged, isn't a keyed archive, or doesn't hold an objectClass. Document and pasteboard data can come from outside this process, so a bad value must not crash the app, and secure coding makes sure no class other than objectClass is instantiated; callers skip any value they can't read.
 id SKTUnarchivedObjectOfClassFromData(Class objectClass, NSData *data) {
-	id object = [NSKeyedUnarchiver unarchivedObjectOfClass:objectClass fromData:data error:NULL];
+
+	// Damaged data usually makes the unarchiver return nil with an error, but an -initWithCoder: method can still raise an exception, as NSImage's does for some damage. Reading a document happens on a background thread, where an uncaught exception would crash the app.
+	id object = nil;
+	@try {
+		object = [NSKeyedUnarchiver unarchivedObjectOfClass:objectClass fromData:data error:NULL];
+	} @catch (NSException *exception) {
+		return nil;
+	}
 
 	// Secure coding still lets basic property list values like strings and numbers through, so check the class.
 	return [object isKindOfClass:objectClass] ? object : nil;

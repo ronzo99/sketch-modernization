@@ -89,9 +89,20 @@ static NSString *const SKTImageContentsKey = @"contents";
 
 - (void)setFilePath:(NSString *)filePath {
 
-	// Scripting sets this to create an image from a file. Paths from scripts aren't necessarily tidy, so expand any tilde and resolve any references to parent directories before loading.
-	NSURL *fileURL = [NSURL fileURLWithPath:filePath.stringByExpandingTildeInPath].URLByStandardizingPath;
-	self.contents = [[NSImage alloc] initWithContentsOfURL:fileURL];
+	// Scripting sets this to create an image from a file. No path means no image. Paths from scripts aren't necessarily tidy, so expand any tilde and resolve any references to parent directories before loading.
+	NSImage *contents = nil;
+	if (filePath.length>0) {
+		NSURL *fileURL = [NSURL fileURLWithPath:filePath.stringByExpandingTildeInPath].URLByStandardizingPath;
+		contents = [[NSImage alloc] initWithContentsOfURL:fileURL];
+	}
+	self.contents = contents;
+
+	// Make the graphic the size of the image, leaving it where it is, the way -initWithPosition:contents: does. Otherwise an image made by a script would be invisible.
+	if (contents) {
+		NSRect bounds = self.bounds;
+		bounds.size = contents.size;
+		self.bounds = bounds;
+	}
 
 }
 

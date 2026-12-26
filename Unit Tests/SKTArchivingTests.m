@@ -189,4 +189,56 @@ static BOOL SKTArchivingTestsCanaryWasDecoded = NO;
 }
 
 
+#pragma mark *** Damaged Archives ***
+
+
+// Keyed archives of an image, each damaged in a different way: one of its strings replaced by a number, or one of its data objects replaced by bytes that aren't an image.
+- (NSArray<NSData *> *)damagedImageArchives {
+	NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(4.0, 3.0)];
+	[image addRepresentation:[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:4 pixelsHigh:3 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0]];
+	NSData *archive = SKTArchivedDataForObject(image);
+	NSDictionary *archiveTree = [NSPropertyListSerialization propertyListWithData:archive options:NSPropertyListImmutable format:NULL error:NULL];
+	NSArray *objects = archiveTree[@"$objects"];
+	XCTAssertNotNil(objects);
+
+	NSMutableArray<NSData *> *damagedArchives = [NSMutableArray array];
+	[objects enumerateObjectsUsingBlock:^(id object, NSUInteger index, BOOL *stop) {
+		id replacement = nil;
+		if ([object isKindOfClass:[NSString class]] && ![object isEqualToString:@"$null"]) {
+			replacement = @42;
+		} else if ([object isKindOfClass:[NSData class]]) {
+			replacement = [@"This is not an image." dataUsingEncoding:NSUTF8StringEncoding];
+		}
+		if (replacement) {
+			NSMutableArray *damagedObjects = [objects mutableCopy];
+			damagedObjects[index] = replacement;
+			NSMutableDictionary *damagedTree = [archiveTree mutableCopy];
+			damagedTree[@"$objects"] = damagedObjects;
+			[damagedArchives addObject:[NSPropertyListSerialization dataWithPropertyList:damagedTree format:NSPropertyListBinaryFormat_v1_0 options:0 error:NULL]];
+		}
+	}];
+	XCTAssertGreaterThan(damagedArchives.count, 0);
+	return damagedArchives;
+}
+
+
+// Unarchiving can raise an exception from inside a class's -initWithCoder:, even with secure coding. Damaged document or pasteboard data must be skipped, not crash the app.
+- (void)testDamagedArchivesDontThrow {
+	for (NSData *damagedArchive in [self damagedImageArchives]) {
+		id object = nil;
+		XCTAssertNoThrow(object = SKTUnarchivedObjectOfClassFromData([NSImage class], damagedArchive));
+		XCTAssertTrue(!object || [object isKindOfClass:[NSImage class]]);
+	}
+}
+
+
+- (void)testImageWithDamagedContentsCanBeRead {
+	for (NSData *damagedArchive in [self damagedImageArchives]) {
+		NSMutableDictionary *properties = [[[[SKTImage alloc] init] properties] mutableCopy];
+		properties[SKTArchivingTestsContentsKey] = damagedArchive;
+		XCTAssertNoThrow([SKTGraphic graphicsWithProperties:@[properties]]);
+	}
+}
+
+
 @end

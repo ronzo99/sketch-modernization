@@ -62,6 +62,19 @@
 }
 
 
+// Fractional drawing bounds, which are common, mustn't make the two axes scale differently.
+- (void)testTIFFOfFractionalBoundsHasTwoPixelsPerPointOnBothAxes {
+	NSArray *graphics = @[[self rectangleWithBounds:NSMakeRect(0.3, 0.0, 10.15, 20.0) color:[NSColor redColor]]];
+	NSRect drawingBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
+	XCTAssertNotEqual(NSWidth(drawingBounds) * 2.0, ceil(NSWidth(drawingBounds) * 2.0), @"The test needs fractional bounds");
+	NSBitmapImageRep *bitmap = [self bitmapFromTIFFData:[SKTRenderingView tiffDataWithGraphics:graphics error:NULL]];
+	XCTAssertEqual(bitmap.pixelsWide / bitmap.size.width, 2.0);
+	XCTAssertEqual(bitmap.pixelsHigh / bitmap.size.height, 2.0);
+	XCTAssertGreaterThanOrEqual(bitmap.size.width, NSWidth(drawingBounds));
+	XCTAssertLessThan(bitmap.size.width, NSWidth(drawingBounds) + 0.5);
+}
+
+
 - (void)testTIFFHasTwoPixelsPerPointAndThePointSizeOfTheDrawingBounds {
 	NSArray *graphics = [self redAndBlueSquares];
 	NSRect drawingBounds = [SKTGraphic drawingBoundsOfGraphics:graphics];
