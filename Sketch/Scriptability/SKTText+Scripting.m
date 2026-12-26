@@ -59,6 +59,7 @@ NSString *const SKTTextScriptingFontSizeKey = @"scriptingFontSize";
 
 @property (nonatomic, readonly) NSTextStorage *contents;
 @property (nonatomic) BOOL contentsBeingChangedByScripting;
+@property (nonatomic) BOOL scriptingContentsChangeIsPending;
 
 @end
 
@@ -99,14 +100,31 @@ BOOL SKTTextIsScriptingContents(id _Nullable value) {
 }
 
 
+// Change the contents in a block, notifying observers of "undoContents" around it, unless a script got the contents and observers are already waiting for the change to be done. Nesting another pair of notifications inside that one would record the wrong old value for undo, and the inner pair would stop the observing before the outer pair is done.
+- (void)changeScriptingContentsUsingBlock:(void (^)(void))block {
+	BOOL changeIsPending = self.scriptingContentsChangeIsPending;
+	if (!changeIsPending) {
+		[self willChangeScriptingContents];
+	}
+	block();
+	if (!changeIsPending) {
+		[self didChangeScriptingContents];
+	}
+}
+
+
 - (NSTextStorage *)scriptingContents {
 
-	// Before returning an NSTextStorage that Cocoa's scripting support can work with, do the first part of notifying observers, and then schedule the second part of notifying observers for after all potential scripted changes caused by the current scripting command have been done.
+	// Before returning an NSTextStorage that Cocoa's scripting support can work with, do the first part of notifying observers, and then schedule the second part of notifying observers for after all potential scripted changes caused by the current scripting command have been done. Do that only once, however many times the contents are gotten before then: the first part copies the whole text for undo.
 	// An alternative to the way we notify key-value observers here would be to return an NSTextStorage that's a proxy to the one held by this object, and make it send this object the -willChangeValueForKey:/-didChangeValueForKey: messages around forwarding of mutation messages (sort of like what the collection proxy objects returned by KVC for sets and arrays do), but that wouldn't gain us anything as far as we know right now, and might even lead to performance problems (because one scripting command could result in potentially many KVO notifications).
-	[self willChangeScriptingContents];
-	dispatch_async(dispatch_get_main_queue(), ^{
-		[self didChangeScriptingContents];
-	});
+	if (!self.scriptingContentsChangeIsPending) {
+		self.scriptingContentsChangeIsPending = YES;
+		[self willChangeScriptingContents];
+		dispatch_async(dispatch_get_main_queue(), ^{
+			self.scriptingContentsChangeIsPending = NO;
+			[self didChangeScriptingContents];
+		});
+	}
 	return self.contents;
 
 }
@@ -136,15 +154,15 @@ BOOL SKTTextIsScriptingContents(id _Nullable value) {
 
 	// If an attributed string is passed then then do a simple replacement. If a string is passed in then reuse the character style that's already there. Either way, we must notify observers of "undoContents" that its value is changing here.
 	// By the way, if this method actually changed the value of _contents we would have to move any layout managers attached to the old value of _contents to the new value, so as not to break editing if it's being done at this moment.
-	[self willChangeScriptingContents];
 	NSMutableAttributedString *contents = self.contents;
-	NSRange allContentsRange = NSMakeRange(0, [contents length]);
-	if ([newContents isKindOfClass:[NSAttributedString class]]) {
-		[contents replaceCharactersInRange:allContentsRange withAttributedString:newContents];
-	} else {
-		[contents replaceCharactersInRange:allContentsRange withString:newContents];
-	}
-	[self didChangeScriptingContents];
+	[self changeScriptingContentsUsingBlock:^{
+		NSRange allContentsRange = NSMakeRange(0, [contents length]);
+		if ([newContents isKindOfClass:[NSAttributedString class]]) {
+			[contents replaceCharactersInRange:allContentsRange withAttributedString:newContents];
+		} else {
+			[contents replaceCharactersInRange:allContentsRange withString:newContents];
+		}
+	}];
 
 }
 
@@ -162,17 +180,17 @@ BOOL SKTTextIsScriptingContents(id _Nullable value) {
 
 // Replace every font in the contents with the one that the block returns for it. This changes the contents, so it notifies observers of "undoContents" to make the change undoable.
 - (void)convertScriptingFontsUsingBlock:(NSFont *(^)(NSFont *font))convert {
-	[self willChangeScriptingContents];
 	NSTextStorage *contents = self.contents;
-	[contents beginEditing];
-	[contents enumerateAttribute:NSFontAttributeName inRange:NSMakeRange(0, contents.length) options:0 usingBlock:^(NSFont *font, NSRange range, BOOL *stop) {
-		NSFont *newFont = convert(font ?: [NSFont fontWithName:@"Helvetica" size:12.0]);
-		if (newFont) {
-			[contents addAttribute:NSFontAttributeName value:newFont range:range];
-		}
+	[self changeScriptingContentsUsingBlock:^{
+		[contents beginEditing];
+		[contents enumerateAttribute:NSFontAttributeName inRange:NSMakeRange(0, contents.length) options:0 usingBlock:^(NSFont *font, NSRange range, BOOL *stop) {
+			NSFont *newFont = convert(font ?: [NSFont fontWithName:@"Helvetica" size:12.0]);
+			if (newFont) {
+				[contents addAttribute:NSFontAttributeName value:newFont range:range];
+			}
+		}];
+		[contents endEditing];
 	}];
-	[contents endEditing];
-	[self didChangeScriptingContents];
 }
 
 

@@ -11,6 +11,25 @@
 #import "SKTText+Scripting.h"
 
 
+// The getter that the document's undo observation reads, which SKTText.m implements.
+@interface SKTText (SKTDocumentTests)
+- (NSAttributedString *)undoContents;
+@end
+
+
+// A text area that counts how many times its contents are copied for undo.
+@interface SKTDocumentTestsCountingText : SKTText
+@property (nonatomic) NSUInteger undoContentsCount;
+@end
+
+@implementation SKTDocumentTestsCountingText
+- (NSAttributedString *)undoContents {
+	self.undoContentsCount++;
+	return [super undoContents];
+}
+@end
+
+
 // Counts notifications for a key.
 @interface SKTDocumentTestsObserver : NSObject
 @property (nonatomic) NSUInteger notificationCount;
@@ -75,6 +94,15 @@
 		[NSFileManager.defaultManager removeItemAtURL:fileURL error:NULL];
 	}];
 	return fileURL;
+}
+
+
+// Spin the run loop until something that's deferred to it has happened.
+- (void)waitUntil:(BOOL (^)(void))condition {
+	NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(id object, NSDictionary *bindings) {
+		return condition();
+	}];
+	[self waitForExpectations:@[[[XCTNSPredicateExpectation alloc] initWithPredicate:predicate object:nil]] timeout:5.0];
 }
 
 
@@ -210,6 +238,46 @@
 	[document.undoManager undo];
 	XCTAssertEqual([image valueForKey:SKTImageContentsKey], originalContents);
 	XCTAssertTrue(NSEqualRects(image.bounds, NSMakeRect(0.0, 0.0, 4.0, 2.0)), @"%@", NSStringFromRect(image.bounds));
+}
+
+
+// A script that gets a text area's contents several times before the command is done copies the old contents for undo only once.
+- (void)testGettingTextContentsAgainBeforeTheCommandIsDoneDoesntCopyThemAgain {
+	SKTDocument *document = self.document;
+	SKTDocumentTestsCountingText *text = [[SKTDocumentTestsCountingText alloc] init];
+	[self addGraphics:@[text] toDocument:document];
+	[text valueForKey:SKTTextScriptingContentsKey];
+	[text valueForKey:SKTTextScriptingContentsKey];
+	XCTAssertEqual(text.undoContentsCount, 1U);
+	[self waitUntil:^BOOL{
+		return ![text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey];
+	}];
+
+	// The next command starts over.
+	text.undoContentsCount = 0;
+	[text valueForKey:SKTTextScriptingContentsKey];
+	XCTAssertEqual(text.undoContentsCount, 1U);
+	[self waitUntil:^BOOL{
+		return ![text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey];
+	}];
+}
+
+
+// Changing the contents that a script got is still undoable.
+- (void)testChangingTextContentsGotByAScriptIsUndoable {
+	SKTDocument *document = self.document;
+	SKTText *text = [[SKTText alloc] init];
+	[self addGraphics:@[text] toDocument:document];
+	[self inUndoGroupOfDocument:document do:^{
+		[[text valueForKey:SKTTextScriptingContentsKey] replaceCharactersInRange:NSMakeRange(0, 0) withString:@"Hello"];
+		[[text valueForKey:SKTTextScriptingContentsKey] replaceCharactersInRange:NSMakeRange(5, 0) withString:@", Sketch"];
+		[self waitUntil:^BOOL{
+			return ![text.keysForValuesToObserveForUndo containsObject:SKTTextUndoContentsKey];
+		}];
+	}];
+	XCTAssertEqualObjects([[text valueForKey:SKTTextUndoContentsKey] string], @"Hello, Sketch");
+	[document.undoManager undo];
+	XCTAssertEqualObjects([[text valueForKey:SKTTextUndoContentsKey] string], @"");
 }
 
 

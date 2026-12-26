@@ -57,7 +57,6 @@ extern NSString *const SKTTextScriptingFontSizeKey;
 // Whether a value can be a text area's contents: an NSString or an NSAttributedString. Cocoa Scripting can pass anything it couldn't coerce.
 BOOL SKTTextIsScriptingContents(id _Nullable value);
 
-
 @interface SKTText (Scripting)
 
 /* This category makes the class KVC but not KVO compliant for these keys, which Sketch.sdef uses:
@@ -70,7 +69,7 @@ The class inherits SKTGraphic(Scripting)'s overrides of -valueForUndefinedKey: a
 
 */
 
-// The getter returns the text storage itself. The setter takes an NSAttributedString or an NSString, so these aren't declared as a property. The setter fails the current script command, and changes nothing, if it's given anything else.
+// The getter returns the text storage itself. The setter takes an NSAttributedString or an NSString, so these aren't declared as a property. Getting the contents tells observers once that they might change during the current script command. The setter fails the current script command, and changes nothing, if it's given anything else.
 - (NSTextStorage *)scriptingContents;
 - (void)setScriptingContents:(nullable id)newContents;
 

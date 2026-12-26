@@ -64,6 +64,9 @@ static NSString *const SKTTextContentsKey = @"contents";
 // Whether or not this graphic's contents might be being changed by scripting, so the changes will be made undable.
 @property (nonatomic) BOOL contentsBeingChangedByScripting;
 
+// Whether or not a script got the contents, so observers have been told they might change, and will be told that the change is done after the current script command. SKTText+Scripting.m uses this.
+@property (nonatomic) BOOL scriptingContentsChangeIsPending;
+
 // Whether or not this graphic is automatically changing its own bounds to maintain consistency with its contents, so the changing will not be made undable (because that would be a spurious undo action, and actually defeat the undo action coalescing that NSTextView's undo support does).
 @property (nonatomic) BOOL boundsBeingChangedToMatchContents;
 
