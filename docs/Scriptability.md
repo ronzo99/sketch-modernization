@@ -171,7 +171,7 @@ Cocoa Scripting runs commands on the main thread, and `+[NSScriptCommand current
 
 ## Sample script
 
-`Scripts/Make Graphics.applescript` closes every document, makes a new one, and adds a box, an oval, a line and a text area with stroke and fill colors, a font and a size. Then it styles one word, and adds an image made from the document icon in Sketch's bundle. It also tries to fill the line and to stroke and fill the image, and logs the errors that Sketch returns. It is a quick way to check scripting by hand.
+`Scripts/Make Graphics.applescript` closes every document, makes a new one, and adds a box, an oval, a line and a text area with stroke and fill colors, a font and a size. Then it styles one word, and adds an image made from the document icon in Sketch's bundle, with its width and height in the `make` command's properties. Commented-out lines show the fill and stroke settings that a line or an image can't have. Uncommenting one of them fails the script with Sketch's error. It is a quick way to check scripting by hand.
 
 ## Tests
 
