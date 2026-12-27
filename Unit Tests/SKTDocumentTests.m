@@ -241,6 +241,14 @@
 }
 
 
+// The write-only file property still has a getter, because a script that gets an image's properties gets every property.
+- (void)testGettingAnImagesFileReturnsNil {
+	SKTImage *image = [[SKTImage alloc] initWithPosition:NSMakePoint(2.0, 1.0) contents:self.image];
+	[image setValue:self.imageFile forKey:SKTImageFileURLKey];
+	XCTAssertNil([image valueForKey:SKTImageFileURLKey]);
+}
+
+
 // A script that gets a text area's contents several times before the command is done copies the old contents for undo only once.
 - (void)testGettingTextContentsAgainBeforeTheCommandIsDoneDoesntCopyThemAgain {
 	SKTDocument *document = self.document;
@@ -453,6 +461,19 @@
 	XCTAssertEqualObjects([document valueForKey:@"lines"], @[graphics[2]]);
 	XCTAssertEqualObjects([document valueForKey:@"textAreas"], @[graphics[4]]);
 	XCTAssertEqualObjects([document valueForKey:@"images"], @[graphics[5]]);
+}
+
+
+// "make new image with properties {imagefile:..., width:..., height:...}" uses the width and height, whatever order the properties are set in. Without them the image takes the file's size.
+- (void)testMakingAnImageWithAFileKeepsItsWidthAndHeight {
+	SKTDocument *document = self.document;
+	NSDictionary *properties = @{SKTImageFileURLKey: self.imageFile, SKTGraphicXPositionKey: @5.0, SKTGraphicWidthKey: @100.0, SKTGraphicHeightKey: @50.0};
+	SKTImage *image = [document newScriptingObjectOfClass:[SKTImage class] forValueForKey:@"images" withContentsValue:nil properties:properties];
+	XCTAssertNotNil([image valueForKey:SKTImageContentsKey]);
+	XCTAssertTrue(NSEqualRects(image.bounds, NSMakeRect(5.0, 0.0, 100.0, 50.0)), @"%@", NSStringFromRect(image.bounds));
+
+	image = [document newScriptingObjectOfClass:[SKTImage class] forValueForKey:@"images" withContentsValue:nil properties:@{SKTImageFileURLKey: self.imageFile}];
+	XCTAssertTrue(NSEqualSizes(image.bounds.size, NSMakeSize(30.0, 20.0)), @"%@", NSStringFromRect(image.bounds));
 }
 
 

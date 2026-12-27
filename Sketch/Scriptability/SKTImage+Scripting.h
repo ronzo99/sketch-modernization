@@ -49,19 +49,20 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// The key described down below. Only the unit tests use this constant. Sketch.sdef names the key directly.
+// The key described down below. SKTDocument+Scripting and the unit tests use this constant. Sketch.sdef names the key directly.
 extern NSString *const SKTImageFileURLKey;
 
 @interface SKTImage (Scripting)
 
 /* This category makes the class KVC and KVO compliant for this key, which Sketch.sdef uses:
 
-"fileURL" (a file NSURL locating an image file; write-only) - The scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript. Setting it on an existing image gives it new contents, undoably. A file that can't be read as an image fails the current script command and leaves the image alone.
+"fileURL" (a file NSURL locating an image file; write-only) - The scriptable property that can be specified as a file in the record passed as the "with properties" parameter of a "make" command, so you can create images via AppleScript. Setting it on an existing image gives it new contents, undoably. A file that can't be read as an image fails the current script command and leaves the image alone. The getter always returns nil, which a script sees as missing value, because Cocoa Scripting gets every property, even a write-only one, when a script asks for an image's properties.
 
 The class inherits SKTGraphic(Scripting)'s overrides of -valueForUndefinedKey: and -setValue:forUndefinedKey: (see Scripting.h).
 
 */
 
+- (nullable NSURL *)fileURL;
 - (void)setFileURL:(nullable NSURL *)fileURL;
 
 @end

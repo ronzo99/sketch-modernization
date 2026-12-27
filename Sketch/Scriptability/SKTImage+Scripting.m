@@ -49,7 +49,7 @@
 #import "Scripting.h"
 
 
-// The string constant declared in the header. Only the unit tests use it.
+// The string constant declared in the header. SKTDocument+Scripting and the unit tests use it.
 NSString *const SKTImageFileURLKey = @"fileURL";
 
 // A private property that SKTImage.m implements.
@@ -61,6 +61,14 @@ NSString *const SKTImageFileURLKey = @"fileURL";
 
 
 @implementation SKTImage (Scripting)
+
+
+- (nullable NSURL *)fileURL {
+
+	// The property is write-only, and an image doesn't remember the file it was read from. Cocoa Scripting still gets it when a script asks for an image's properties, so return nil (missing value) instead of failing the command with an undefined key.
+	return nil;
+
+}
 
 
 - (void)setFileURL:(nullable NSURL *)fileURL {

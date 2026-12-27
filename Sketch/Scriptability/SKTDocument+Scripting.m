@@ -47,6 +47,7 @@
 
 #import "SKTDocument+Scripting.h"
 #import "SKTGraphic+Scripting.h"
+#import "SKTImage+Scripting.h"
 #import "SKTText+Scripting.h"
 #import "Scripting.h"
 #import "SKTBox.h"
@@ -144,6 +145,29 @@ static NSString *SKTDocumentScriptingKeyForGraphic(SKTGraphic *graphic) {
 			}
 		}
 		return text;
+	}
+
+	// Setting an image's file sizes the image to the file's picture, and Cocoa sets the properties in no particular order, so a width or height in the same "with properties" record could be lost. Make the image with its other properties, then set the file, then the width and height.
+	if ([objectClass isSubclassOfClass:[SKTImage class]]) {
+		NSArray<NSString *> *laterKeys = @[SKTImageFileURLKey, SKTGraphicWidthKey, SKTGraphicHeightKey];
+		NSMutableDictionary<NSString *, id> *otherProperties = [properties mutableCopy];
+		[otherProperties removeObjectsForKeys:laterKeys];
+		SKTImage *image = [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:contentsValue properties:otherProperties];
+		if (image) {
+			for (NSString *laterKey in laterKeys) {
+				id value = properties[laterKey];
+				if (value) {
+					[image setValue:[image coerceValue:value forKey:laterKey] forKey:laterKey];
+				}
+			}
+
+			// A file that can't be read as an image has already failed the command. Don't add an empty image to the document.
+			if (![image valueForKey:SKTImageContentsKey]) {
+				return nil;
+			}
+
+		}
+		return image;
 	}
 	return [super newScriptingObjectOfClass:objectClass forValueForKey:key withContentsValue:contentsValue properties:properties];
 

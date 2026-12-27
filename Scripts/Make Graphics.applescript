@@ -24,23 +24,35 @@ tell application "Sketch"
 		tell aLine
 			set stroke color to {0, 0, 0}
 			set stroke size to 5
-			# can't set fill color on a line
+			-- can't set fill color on a line
 		end tell
 		
-		set taProps to {x position:20, y position:200, width:300, height:100}
-		set taProps to taProps & {font:"Helvetica", size:40}
+		set taProps to {x position:20, y position:200, width:400, height:100}
+		set taProps to taProps & {font:"Helvetica", size:36}
 		set taProps to taProps & {stroke size:3, stroke color:{0, 0, 0}, fill color:{0, 65535, 65535}}
 		
 		set aTextArea to make new text area ¬
 			with properties taProps ¬
-			with data "Hello, Sketch!"
+			with data "Hello, Modern Sketch!"
 		
 		tell aTextArea
-			set font of word 2 to "Helvetica-Bold"
-			set color of word 2 to {65535, 0, 0}
+			set font of word 2 to "Helvetica-BoldOblique"
+			set color of word 2 to {0, 0, 65535}
 		end tell
 		
 		properties of aTextArea
+		
+		# An image needs a file to read. Use the document icon in Sketch's own bundle, which is always there.
+		set theImageFile to path to resource "Draw2File.icns" in bundle (path to application "Sketch")
+		# Without a width and height, the image takes the size of the picture in the file.
+		set anImage to make new image with properties {x position:40, y position:300, width:100, height:100, imagefile:theImageFile}
+		tell anImage
+			-- set stroke size to 3
+			-- set stroke color to {0, 0, 65535}
+			-- can't set fill color on an image
+		end tell
+		
+		properties of anImage
 		
 		set aList to graphics
 		

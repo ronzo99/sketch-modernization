@@ -143,8 +143,10 @@ While the user types, the text view registers its own, more specific undo action
 `SKTImage+Scripting` implements the write-only `imagefile` property with the Cocoa key `fileURL`. It takes a file, such as `POSIX file "/path/to/picture.png"` or an alias. Setting it:
 
 - loads the image from the file and sizes the graphic to the image, keeping its position;
-- works with `make new image with properties {imagefile: ...}` and on an existing image, where the change is undoable;
+- works with `make new image with properties {imagefile: ...}` and on an existing image, where the change is undoable. In `make`, the document's `-newScriptingObjectOfClass:...` override sets the file before `width` and `height`, so a size in the same record is kept;
 - fails the command with `errAEEventFailed` and leaves the image unchanged when there is no file or the file can't be read as an image.
+
+Getting `imagefile` returns `missing value`, because an image doesn't remember its file. The getter exists because `properties of` an image gets every property, even a write-only one.
 
 ## Errors
 
@@ -169,7 +171,7 @@ Cocoa Scripting runs commands on the main thread, and `+[NSScriptCommand current
 
 ## Sample script
 
-`Scripts/Make Graphics.applescript` closes every document, makes a new one, and adds a box, an oval, a line and a text area with stroke and fill colors, a font and a size. Then it makes one word bold and red. It is a quick way to check scripting by hand.
+`Scripts/Make Graphics.applescript` closes every document, makes a new one, and adds a box, an oval, a line and a text area with stroke and fill colors, a font and a size. Then it styles one word, and adds an image made from the document icon in Sketch's bundle. It also tries to fill the line and to stroke and fill the image, and logs the errors that Sketch returns. It is a quick way to check scripting by hand.
 
 ## Tests
 
