@@ -86,7 +86,7 @@
           ],
         }, {
           "kind": "script",
-          "name": "Run Script",
+          "name": "Validate SDEF",
           "log-environment-variables": true,
           "input-paths": [
             "$(SRCROOT)/Sketch/Scriptability/Sketch.sdef",
