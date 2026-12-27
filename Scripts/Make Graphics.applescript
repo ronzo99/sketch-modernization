@@ -24,7 +24,7 @@ tell application "Sketch"
 		tell aLine
 			set stroke color to {0, 0, 0}
 			set stroke size to 5
-			-- set fill color on a line
+			-- set fill color on a line # set not supported for line
 		end tell
 		
 		set taProps to {x position:20, y position:200, width:400, height:100}
@@ -51,6 +51,7 @@ tell application "Sketch"
 		set anImage to make new image with properties {x position:40, y position:300, width:100, height:100, imagefile:theImageFile}
 		
 		tell anImage
+			# set not supported for images
 			-- set stroke size to 3
 			-- set stroke color to {0, 0, 65535}
 			-- set fill color on an image
