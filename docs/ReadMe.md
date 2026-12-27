@@ -3,9 +3,8 @@
 Goals: 
 
 1. Update the Sketch demo project from Apple to Xcode 27 to run on macOS 27 or later. 
-2. An effort was made to preserve the look-and-feel of the original app. 
-3. No liquid glass was harmed in the development of this application.
-4. Try valiantly to not introduce new features. The exception is accessibility, which the original sample didn't have (see step 12).
+2. Preserve the look-and-feel and behavior of the original app. 
+3. Avoid introducing new features. The exception is accessibility, which the original sample didn't have (see step 12).
 
 For how the app is put together, see [Architecture.md](Architecture.md). 
 
